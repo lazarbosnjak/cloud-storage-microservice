@@ -23,6 +23,9 @@ type Config struct {
 	UserServiceTimeout time.Duration
 
 	PingDelay time.Duration
+
+	TracingOTLPEndpoint string
+	TracingServiceName  string
 }
 
 func NewConfig() (*Config, error) {
@@ -86,6 +89,16 @@ func NewConfig() (*Config, error) {
 		return nil, err
 	}
 
+	tracingServiceName, err := readRequired("TRACING_SERVICE_NAME")
+	if err != nil {
+		return nil, err
+	}
+
+	tracingOTLPEndpoint, err := readRequired("TRACING_OTLP_ENDPOINT")
+	if err != nil {
+		return nil, err
+	}
+
 	return &Config{
 		GRPCPort:                port,
 		GracefulShutdownTimeout: gracefulTimeout,
@@ -101,6 +114,9 @@ func NewConfig() (*Config, error) {
 		UserServiceAddress: userServiceAddress,
 		UserServiceTimeout: userServiceTimeout,
 		PingDelay:          pingDelay,
+
+		TracingOTLPEndpoint: tracingOTLPEndpoint,
+		TracingServiceName:  tracingServiceName,
 	}, nil
 }
 
