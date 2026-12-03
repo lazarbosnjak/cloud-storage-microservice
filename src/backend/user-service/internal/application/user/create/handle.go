@@ -4,7 +4,12 @@ import (
 	"context"
 
 	"user-service/internal/domain"
+
+	"go.opentelemetry.io/otel"
+	otelcodes "go.opentelemetry.io/otel/codes"
 )
+
+var tracer = otel.Tracer("user-service/internal/application/user/create")
 
 type RegisterUser interface {
 	Create(context.Context, domain.User) error
@@ -29,7 +34,16 @@ func NewHandler(repository RegisterUser, defaultStorageQuota int64) *Handler {
 	}
 }
 
-func (h *Handler) Register(ctx context.Context, query Query) error {
+func (h *Handler) Register(ctx context.Context, query Query) (err error) {
+	ctx, span := tracer.Start(ctx, "Handler.Register")
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(otelcodes.Error, err.Error())
+		}
+		span.End()
+	}()
+
 	user := domain.User{
 		ID:           query.ID,
 		Email:        query.Email,
