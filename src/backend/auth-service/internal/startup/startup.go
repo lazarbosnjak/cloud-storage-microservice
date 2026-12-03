@@ -1,13 +1,6 @@
 package startup
 
 import (
-	"auth-service/internal/handler"
-	"auth-service/internal/infrastructure/db"
-	"auth-service/internal/infrastructure/mailhog"
-	"auth-service/internal/infrastructure/repository"
-	"auth-service/internal/service"
-	"auth-service/internal/startup/config"
-	"auth-service/internal/token"
 	"context"
 	"fmt"
 	"log/slog"
@@ -17,8 +10,20 @@ import (
 	"syscall"
 	"time"
 
+	"auth-service/internal/handler"
+	"auth-service/internal/infrastructure/db"
+	"auth-service/internal/infrastructure/mailhog"
+	"auth-service/internal/infrastructure/repository"
+	"auth-service/internal/infrastructure/tracing"
+	"auth-service/internal/service"
+	"auth-service/internal/startup/config"
+	"auth-service/internal/token"
+
 	pb "proto/auth"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
@@ -51,6 +56,19 @@ func run() error {
 		return err
 	}
 
+	tp, err := tracing.NewTracerProvider(ctx, cfg.Tracing.ServiceName, cfg.Tracing.OTLPEndpoint)
+	if err != nil {
+		slog.Error("init tracing", "error", err)
+		return err
+	}
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := tp.Shutdown(shutdownCtx); err != nil {
+			slog.Error("shutdown tracer provider", "error", err)
+		}
+	}()
+
 	// Initializing connection pool
 	pool, err := db.CreateNewPooling(ctx, cfg.Postgres)
 	if err != nil {
@@ -74,6 +92,7 @@ func run() error {
 	userConn, err := grpc.NewClient(
 		cfg.Service.UserServiceGRPCAddr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)
@@ -113,7 +132,10 @@ func run() error {
 	}
 
 	// Setting up grpc server and allowing direct access to external network via grpc
-	grpcServer := grpc.NewServer(grpc.UnaryInterceptor(handler.LoggingInterceptor))
+	grpcServer := grpc.NewServer(
+		grpc.UnaryInterceptor(handler.LoggingInterceptor),
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+	)
 	pb.RegisterAuthServer(grpcServer, authHandler)
 	reflection.Register(grpcServer)
 
@@ -138,35 +160,51 @@ func run() error {
 			}
 		}
 	}
-	go runCleanup(ctx)
 
-	// Rest of the code is mainly starting services correctly and gracefully shutting them down if
-	serveErr := make(chan error, 1)
-	go func() {
+	g, gctx := errgroup.WithContext(ctx)
+
+	g.Go(func() error {
 		slog.Info("service started", "port", cfg.Service.GRPCPort)
-		serveErr <- grpcServer.Serve(lis)
-	}()
+		if err := grpcServer.Serve(lis); err != nil {
+			return fmt.Errorf("grpc serve: %w", err)
+		}
+		return nil
+	})
 
-	select {
-	case err := <-serveErr:
-		slog.Error("starting grcp", "error", err)
-		return err
-	case <-ctx.Done():
-		slog.Info("gracefully shutting down...")
-	}
+	g.Go(func() error {
+		runCleanup(gctx)
+		return nil
+	})
 
-	shutdownDone := make(chan struct{})
+	g.Go(func() error {
+		<-gctx.Done()
+		shutdown(grpcServer, tp, time.Duration(cfg.Service.GracefulShutdownTimeout)*time.Second)
+		return nil
+	})
+
+	return g.Wait()
+}
+
+func shutdown(grpcServer *grpc.Server, tp *sdktrace.TracerProvider, timeout time.Duration) {
+	slog.Info("gracefully shutting down...")
+
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+
+	done := make(chan struct{})
 	go func() {
 		grpcServer.GracefulStop()
-		close(shutdownDone)
+		close(done)
 	}()
 
 	select {
-	case <-shutdownDone:
-	case <-time.After(time.Duration(cfg.Service.GracefulShutdownTimeout)):
+	case <-done:
+	case <-ctx.Done():
 		slog.Warn("graceful shutdown timeout exceeded; forcing stop")
 		grpcServer.Stop()
 	}
 
-	return nil
+	if err := tp.Shutdown(ctx); err != nil {
+		slog.Error("shutdown tracer provider", "error", err)
+	}
 }

@@ -12,7 +12,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/codes"
 )
+
+var tracer = otel.Tracer("auth-service/internal/infrastructure/repository")
 
 type CredentialRepository struct {
 	pool *pgxpool.Pool
@@ -22,7 +26,20 @@ func NewCredentialRepository(pool *pgxpool.Pool) *CredentialRepository {
 	return &CredentialRepository{pool: pool}
 }
 
-func (r *CredentialRepository) Create(ctx context.Context, email string, passwordHash string, userRole domain.Role) (string, error) {
+func (r *CredentialRepository) Create(
+	ctx context.Context,
+	email string,
+	passwordHash string,
+	userRole domain.Role,
+) (_ string, err error) {
+	ctx, span := tracer.Start(ctx, "CredentialRepository.Create")
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, err.Error())
+		}
+		defer span.End()
+	}()
 	const query = `
 		INSERT INTO credentials (email, password_hash, user_role)
 		VALUES ($1, $2, $3)
@@ -30,7 +47,7 @@ func (r *CredentialRepository) Create(ctx context.Context, email string, passwor
 
 	var id string
 
-	err := r.pool.QueryRow(ctx, query, email, passwordHash, userRole).Scan(&id)
+	err = r.pool.QueryRow(ctx, query, email, passwordHash, userRole).Scan(&id)
 	if err != nil {
 		var pgErr *pgconn.PgError
 		if errors.As(err, &pgErr) && pgErr.Code == "23505" {
