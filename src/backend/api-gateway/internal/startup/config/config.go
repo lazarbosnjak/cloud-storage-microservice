@@ -15,7 +15,7 @@ type Config struct {
 	AuthServiceGRPCAddr         string
 	JwtPublicKeyPath            string
 	FileServiceGRPCAddr         string
-	NotificaitonServiceGRPCAddr string
+	NotificationServiceGRPCAddr string
 
 	RateLimitRPS        uint
 	RateLimitBucketSize uint
@@ -56,7 +56,7 @@ func NewConfig(logger *slog.Logger) *Config {
 		AuthServiceGRPCAddr:         authServiceGRPCAddr,
 		JwtPublicKeyPath:            jwtPublicKeyPath,
 		FileServiceGRPCAddr:         fileServiceGRPCAddr,
-		NotificaitonServiceGRPCAddr: notifServiceGRPCAddr,
+		NotificationServiceGRPCAddr: notifServiceGRPCAddr,
 
 		RateLimitRPS:        uint(rateLimitRPS),
 		RateLimitBucketSize: uint(rateLimitBucketSize),

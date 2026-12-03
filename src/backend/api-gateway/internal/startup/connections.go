@@ -1,0 +1,73 @@
+package startup
+
+import (
+	"fmt"
+
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials/insecure"
+)
+
+type serviceConns struct {
+	user         *grpc.ClientConn
+	auth         *grpc.ClientConn
+	file         *grpc.ClientConn
+	notification *grpc.ClientConn
+}
+
+func (s *Server) dialServices() (*serviceConns, func(), error) {
+	type namedConn struct {
+		name string
+		conn *grpc.ClientConn
+	}
+	var opened []namedConn
+
+	closeAll := func() {
+		for _, c := range opened {
+			s.closeConn(c.name, c.conn)
+		}
+	}
+
+	dial := func(name, addr string) (*grpc.ClientConn, error) {
+		conn, err := dialGRPC(addr)
+		if err != nil {
+			closeAll()
+			return nil, fmt.Errorf("create %s gRPC connection: %w", name, err)
+		}
+		opened = append(opened, namedConn{name: name, conn: conn})
+		return conn, nil
+	}
+
+	var (
+		conns serviceConns
+		err   error
+	)
+	if conns.user, err = dial("user", s.config.UserServiceGRPCAddr); err != nil {
+		return nil, nil, err
+	}
+	if conns.auth, err = dial("auth", s.config.AuthServiceGRPCAddr); err != nil {
+		return nil, nil, err
+	}
+	if conns.file, err = dial("file", s.config.FileServiceGRPCAddr); err != nil {
+		return nil, nil, err
+	}
+	if conns.notification, err = dial("notification", s.config.NotificationServiceGRPCAddr); err != nil {
+		return nil, nil, err
+	}
+
+	return &conns, closeAll, nil
+}
+
+func (s *Server) closeConn(name string, conn *grpc.ClientConn) {
+	if err := conn.Close(); err != nil {
+		s.logger.Error("close gRPC connection", "target", name, "err", err)
+	}
+}
+
+func dialGRPC(addr string) (*grpc.ClientConn, error) {
+	return grpc.NewClient(
+		addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	)
+}
