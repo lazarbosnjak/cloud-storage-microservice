@@ -2,7 +2,6 @@ package startup
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"log/slog"
 	"net"
@@ -16,11 +15,15 @@ import (
 	userclient "file-service/internal/infrastructure/clients/user"
 	"file-service/internal/infrastructure/database"
 	infrarepo "file-service/internal/infrastructure/repository"
+	"file-service/internal/infrastructure/tracing"
 	"file-service/internal/startup/config"
 	transportgrpc "file-service/internal/transport/grpc"
 
 	pb "proto/file"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
 )
@@ -49,6 +52,18 @@ func (s *Server) run() error {
 	)
 	defer stop()
 
+	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingOTLPEndpoint, s.config.TracingServiceName)
+	if err != nil {
+		return fmt.Errorf("initiate tracer provider: %w", err)
+	}
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := tp.Shutdown(shutdownCtx); err != nil {
+			slog.Error("initiate tracer provider", "error", err)
+		}
+	}()
+
 	mongoClient, err := database.ConnectMongoDB(ctx, s.config)
 	if err != nil {
 		return fmt.Errorf("connect to MongoDB: %w", err)
@@ -76,7 +91,10 @@ func (s *Server) run() error {
 	}
 	defer listener.Close()
 
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+	)
+
 	db := mongoClient.Database(s.config.MongoDB)
 
 	indexCtx, indexCancel := context.WithTimeout(ctx, s.config.MongoPingTimeout)
@@ -134,55 +152,52 @@ func (s *Server) run() error {
 
 	reflection.Register(grpcServer)
 
-	serveErrors := make(chan error, 1)
+	g, gctx := errgroup.WithContext(ctx)
 
-	go func() {
+	g.Go(func() error {
 		s.logger.Info("gRPC server started", "port", s.config.GRPCPort)
 
 		if err := grpcServer.Serve(listener); err != nil {
-			serveErrors <- err
-		} else {
-			serveErrors <- nil
-		}
-	}()
-
-	select {
-	case <-ctx.Done():
-		s.logger.Info("shutdown signal received")
-
-	case err := <-serveErrors:
-		if err != nil && !errors.Is(err, grpc.ErrServerStopped) {
-			return fmt.Errorf("gRPC server failed: %w", err)
+			return fmt.Errorf("grpc serve: %w", err)
 		}
 		return nil
-	}
+	})
 
-	s.shutdown(grpcServer)
+	g.Go(func() error {
+		<-gctx.Done()
+		s.shutdown(grpcServer, tp)
+		return nil
+	})
 
-	s.logger.Info("service stopped")
-	return nil
+	return g.Wait()
 }
 
-func (s *Server) shutdown(grpcServer *grpc.Server) {
+func (s *Server) shutdown(
+	grpcServer *grpc.Server,
+	tp *sdktrace.TracerProvider,
+) {
 	s.logger.Info("gracefully shutting down...")
 
-	done := make(chan struct{})
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), s.config.GracefulShutdownTimeout)
+	defer cancel()
 
+	done := make(chan struct{})
 	go func() {
 		grpcServer.GracefulStop()
 		close(done)
 	}()
 
-	timer := time.NewTimer(s.config.GracefulShutdownTimeout)
-	defer timer.Stop()
-
 	select {
 	case <-done:
 		s.logger.Info("gRPC server stopped gracefully")
 
-	case <-timer.C:
+	case <-shutdownCtx.Done():
 		s.logger.Warn("graceful shutdown timeout exceeded; forcing stop")
 		grpcServer.Stop()
 		<-done
+	}
+
+	if err := tp.Shutdown(shutdownCtx); err != nil {
+		s.logger.Error("shutdown tracer provider", "error", err)
 	}
 }

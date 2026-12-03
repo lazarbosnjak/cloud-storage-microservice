@@ -15,6 +15,8 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+	"go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/metadata"
 )
 
@@ -118,6 +120,8 @@ func (h *JwtHandler) Middleware(next http.Handler, reject http.HandlerFunc) http
 			reject(w, r)
 			return
 		}
+
+		trace.SpanFromContext(r.Context()).SetAttributes(semconv.UserID(claims.Subject))
 
 		ctx := context.WithValue(r.Context(), identityKey{}, Identity{
 			UserID:    claims.Subject,

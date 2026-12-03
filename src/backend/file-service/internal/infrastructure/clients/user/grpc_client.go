@@ -9,6 +9,7 @@ import (
 
 	pb "proto/user"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -32,8 +33,8 @@ func NewClient(
 		grpc.WithTransportCredentials(
 			insecure.NewCredentials(),
 		),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
-
 	if err != nil {
 		return nil, fmt.Errorf(
 			"create user service client: %w",
@@ -65,7 +66,6 @@ func (c *Client) GetStorage(
 			UserId: userID,
 		},
 	)
-
 	if err != nil {
 		return quota.StorageInfo{}, mapError(err)
 	}
@@ -88,7 +88,6 @@ func (c *Client) AdjustStorageUsage(
 			Delta:  delta,
 		},
 	)
-
 	if err != nil {
 		return quota.StorageInfo{}, mapError(err)
 	}

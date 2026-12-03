@@ -15,11 +15,14 @@ type Config struct {
 	AuthServiceGRPCAddr         string
 	JwtPublicKeyPath            string
 	FileServiceGRPCAddr         string
-	NotificaitonServiceGRPCAddr string
+	NotificationServiceGRPCAddr string
 
 	RateLimitRPS        uint
 	RateLimitBucketSize uint
 	RateLimitIdleTTL    time.Duration
+
+	TracingServiceName  string
+	TracingOTLPEndpoint string
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -34,6 +37,9 @@ func NewConfig(logger *slog.Logger) *Config {
 	rateLimitRPS := getUInt("RATE_LIMIT_RPS")
 	rateLimitBucketSize := getUInt("RATE_LIMIT_BUCKET_SIZE")
 	rateLimitIdleTTL := getDuration("RATE_LIMIT_IDLE_TTL")
+
+	tracingServiceName := getString("TRACING_SERVICE_NAME")
+	tracingOTLPEndpoint := getString("TRACING_OTLP_ENDPOINT")
 
 	res, err := strconv.Atoi(os.Getenv("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"))
 	if err != nil || res == 0 {
@@ -50,10 +56,13 @@ func NewConfig(logger *slog.Logger) *Config {
 		AuthServiceGRPCAddr:         authServiceGRPCAddr,
 		JwtPublicKeyPath:            jwtPublicKeyPath,
 		FileServiceGRPCAddr:         fileServiceGRPCAddr,
-		NotificaitonServiceGRPCAddr: notifServiceGRPCAddr,
+		NotificationServiceGRPCAddr: notifServiceGRPCAddr,
 
 		RateLimitRPS:        uint(rateLimitRPS),
 		RateLimitBucketSize: uint(rateLimitBucketSize),
 		RateLimitIdleTTL:    rateLimitIdleTTL,
+
+		TracingServiceName:  tracingServiceName,
+		TracingOTLPEndpoint: tracingOTLPEndpoint,
 	}
 }

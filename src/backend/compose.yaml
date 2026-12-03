@@ -12,6 +12,8 @@ services:
       - jwt_public_key
     ports:
       - "${API_GATEWAY_REST_PORT}:${API_GATEWAY_REST_PORT}"
+    depends_on:
+      - jaeger
 
   auth-service:
     image: auth-service
@@ -145,6 +147,13 @@ services:
       retries: 10
     volumes:
       - auth_postgres_data:/var/lib/postgresql
+
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    container_name: jaeger
+    ports:
+      - "${JAEGER_BACKEND_GRPC_PORT}:4317"
+      - "${JAEGER_UI_PORT}:16686"
 
 secrets:
   jwt_public_key:

@@ -1,9 +1,6 @@
 package service
 
 import (
-	"auth-service/internal/domain"
-	"auth-service/internal/startup/config"
-	"auth-service/internal/token"
 	"context"
 	"errors"
 	"fmt"
@@ -14,10 +11,18 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"auth-service/internal/domain"
+	"auth-service/internal/startup/config"
+	"auth-service/internal/token"
+
 	"github.com/alexedwards/argon2id"
+	"go.opentelemetry.io/otel"
+	otelcodes "go.opentelemetry.io/otel/codes"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
+
+var tracer = otel.Tracer("auth-service/internal/service")
 
 type TokenIssuer interface {
 	IssueAccessToken(userID string, role domain.Role, sessionID string) (token.AccessToken, error)
@@ -139,7 +144,16 @@ func NewAuthService(
 	}, nil
 }
 
-func (s *AuthService) Register(ctx context.Context, user RegisterUserDTO) (string, error) {
+func (s *AuthService) Register(ctx context.Context, user RegisterUserDTO) (_ string, err error) {
+	ctx, span := tracer.Start(ctx, "AuthService.Register")
+	defer func() {
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(otelcodes.Error, err.Error())
+		}
+		defer span.End()
+	}()
+
 	if user.RepeatedPassword != user.Password {
 		return "", status.Error(codes.InvalidArgument, domain.ErrPasswordMismatch.Error())
 	}

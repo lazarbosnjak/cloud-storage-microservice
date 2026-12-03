@@ -74,6 +74,11 @@ type OTPPolicy struct {
 	OtpChallengeLength uint8
 }
 
+type Tracing struct {
+	ServiceName  string
+	OTLPEndpoint string
+}
+
 type Config struct {
 	Postgres          Postgres
 	Argon2id          Argon2id
@@ -84,6 +89,7 @@ type Config struct {
 	Lockout           Lockout
 	OTPPolicy         OTPPolicy
 	VerificationToken VerificationToken
+	Tracing           Tracing
 }
 
 func Load() (Config, error) {
@@ -130,6 +136,10 @@ func Load() (Config, error) {
 			Password: get("SMPT_PASSWORD"),
 			Host:     get("SMPT_HOST"),
 			Port:     get("SMPT_PORT"),
+		},
+		Tracing: Tracing{
+			ServiceName:  l.str("TRACING_SERVICE_NAME", "auth-service"),
+			OTLPEndpoint: l.str("TRACING_OTLP_ENDPOINT", "jaeger:4317"),
 		},
 		Token:   loadToken(l),
 		Lockout: loadLockout(l),

@@ -25,6 +25,9 @@ type Config struct {
 	DefaultStorageQuota     int64
 
 	logger *slog.Logger
+
+	TracingOTLPEndpoint string
+	TracingServiceName  string
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -56,12 +59,18 @@ func NewConfig(logger *slog.Logger) *Config {
 		DisconnectTimeout:  mongoDisconnectTimeout,
 	}
 
+	tracingOTLPEndpoint := getEnv("TRACING_OTLP_ENDPOINT")
+	tracingServiceName := getEnv("TRACING_SERVICE_NAME")
+
 	return &Config{
 		GrpcPort:                grpcPort,
 		GracefulShutdownTimeout: gracefulShutdownTimeout,
 		Mongo:                   mongo,
 		DefaultStorageQuota:     defaultStorageQuota,
 		logger:                  logger,
+
+		TracingOTLPEndpoint: tracingOTLPEndpoint,
+		TracingServiceName:  tracingServiceName,
 	}
 }
 
