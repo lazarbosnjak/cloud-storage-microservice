@@ -8,12 +8,16 @@ import (
 	"os"
 	"os/signal"
 	"syscall"
+	"time"
 
 	notificationgrpc "notification-service/internal/api/grpc"
 	getbyuser "notification-service/internal/application/notification/get_by_user"
 	"notification-service/internal/infrastructure/db/cassandra"
+	"notification-service/internal/infrastructure/tracing"
 	"notification-service/internal/startup/config"
 
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/reflection"
@@ -45,7 +49,21 @@ func (s *Server) run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	grpcServer := grpc.NewServer()
+	tp, err := tracing.NewTracerProvider(ctx, s.cfg.Tracing.OTLPEndpoint, s.cfg.Tracing.Servicename)
+	if err != nil {
+		return fmt.Errorf("initiating tracer provider: %w", err)
+	}
+	defer func() {
+		shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := tp.Shutdown(shutdownCtx); err != nil {
+			slog.Error("trace provider shutdown", "err", err)
+		}
+	}()
+
+	grpcServer := grpc.NewServer(
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+	)
 
 	notifGRPCServer, err := s.newGRPCServer()
 	if err != nil {
@@ -73,17 +91,17 @@ func (s *Server) run() error {
 
 	g.Go(func() error {
 		<-gctx.Done()
-		s.shutdown(grpcServer)
+		s.shutdown(grpcServer, tp)
 		return nil
 	})
 
 	return g.Wait()
 }
 
-func (s *Server) shutdown(grpcServer *grpc.Server) {
+func (s *Server) shutdown(grpcServer *grpc.Server, tp *sdktrace.TracerProvider) {
 	s.logger.Info("gracefully shutting down...")
 
-	ctx, cancel := context.WithTimeout(context.Background(), s.cfg.GracefulShutdownTimeout)
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), s.cfg.GracefulShutdownTimeout)
 	defer cancel()
 
 	done := make(chan struct{})
@@ -94,9 +112,13 @@ func (s *Server) shutdown(grpcServer *grpc.Server) {
 
 	select {
 	case <-done:
-	case <-ctx.Done():
+	case <-shutdownCtx.Done():
 		s.logger.Warn("graceful shutdown timeout exceeded; forcing stop...")
 		grpcServer.Stop()
+	}
+
+	if err := tp.Shutdown(shutdownCtx); err != nil {
+		slog.Error("trace provider shutdown", "error", err)
 	}
 }
 
