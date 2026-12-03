@@ -20,6 +20,7 @@ import (
 	"api-gateway/internal/infrastructure/clients/auth"
 	"api-gateway/internal/infrastructure/clients/notification"
 	"api-gateway/internal/infrastructure/clients/user"
+	"api-gateway/internal/infrastructure/tracing"
 	"api-gateway/internal/startup/config"
 
 	gatewaygrpc "api-gateway/internal/api/grpc"
@@ -33,6 +34,8 @@ import (
 	verifyregistration "api-gateway/internal/application/auth/verify_registration"
 
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -72,11 +75,14 @@ func (s *Server) run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	// Tracing: must be set up before anything is instrumented.
+	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingServiceName, s.config.TracingOTLPEndpoint)
+	if err != nil {
+		return fmt.Errorf("init tracer: %w", err)
+	}
+
 	// Dependencies
-	userConn, err := grpc.NewClient(
-		s.config.UserServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	userConn, err := dialGRPC(s.config.UserServiceGRPCAddr)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)
 	}
@@ -86,10 +92,7 @@ func (s *Server) run() error {
 		}
 	}()
 
-	authConn, err := grpc.NewClient(
-		s.config.AuthServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	authConn, err := dialGRPC(s.config.AuthServiceGRPCAddr)
 	if err != nil {
 		return fmt.Errorf("create auth gRPC connection: %w", err)
 	}
@@ -99,10 +102,7 @@ func (s *Server) run() error {
 		}
 	}()
 
-	fileConn, err := grpc.NewClient(
-		s.config.FileServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	fileConn, err := dialGRPC(s.config.FileServiceGRPCAddr)
 	if err != nil {
 		return fmt.Errorf("create file gRPC connection: %w", err)
 	}
@@ -112,15 +112,12 @@ func (s *Server) run() error {
 		}
 	}()
 
-	notifConn, err := grpc.NewClient(
-		s.config.NotificaitonServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	notifConn, err := dialGRPC(s.config.NotificaitonServiceGRPCAddr)
 	if err != nil {
-		return fmt.Errorf("create file gRPC connection: %w", err)
+		return fmt.Errorf("create notification gRPC connection: %w", err)
 	}
 	defer func() {
-		if err := fileConn.Close(); err != nil {
+		if err := notifConn.Close(); err != nil {
 			s.logger.Error("close connection ")
 		}
 	}()
@@ -128,7 +125,9 @@ func (s *Server) run() error {
 	grpcAPIServer := s.newAPIServer(userConn, authConn, fileConn, notifConn)
 
 	// gRPC server
-	grpcServer := grpc.NewServer()
+	grpcServer := grpc.NewServer(
+		grpc.StatsHandler(otelgrpc.NewServerHandler()),
+	)
 	pb.RegisterApiGatewayServer(grpcServer, grpcAPIServer)
 	reflection.Register(grpcServer)
 
@@ -139,10 +138,7 @@ func (s *Server) run() error {
 	}
 
 	// REST gateway
-	restConn, err := grpc.NewClient(
-		"localhost:"+s.config.GrpcServerPort,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
-	)
+	restConn, err := dialGRPC("localhost:" + s.config.GrpcServerPort)
 	if err != nil {
 		return fmt.Errorf("create gateway client client: %w", err)
 	}
@@ -163,6 +159,7 @@ func (s *Server) run() error {
 		runtime.WithErrorHandler(gateway.ProblemErrorHandler),
 		gateway.WithIdentityMetadata(),
 		gateway.BlockMetadataSpoofing(),
+		gateway.WithRouteSpanName(),
 	)
 	if err := pb.RegisterApiGatewayHandler(ctx, gwMux, restConn); err != nil {
 		return fmt.Errorf("register gateway handler: %w", err)
@@ -180,7 +177,10 @@ func (s *Server) run() error {
 			status.Error(codes.ResourceExhausted, "rate limit exceeded"))
 	})
 
-	rootHandler := rateLimiter.Middleware(jwtHandler.Middleware(gwMux, reject), tooMany)
+	rootHandler := gateway.TracingHandler(
+		rateLimiter.Middleware(jwtHandler.Middleware(gwMux, reject), tooMany),
+		s.config.TracingServiceName,
+	)
 
 	gwServer := &http.Server{
 		Addr:    ":" + s.config.RestServerPort,
@@ -212,14 +212,14 @@ func (s *Server) run() error {
 
 	g.Go(func() error {
 		<-gctx.Done()
-		s.shutdown(gwServer, grpcServer)
+		s.shutdown(gwServer, grpcServer, tp)
 		return nil
 	})
 
 	return g.Wait()
 }
 
-func (s *Server) shutdown(gwServer *http.Server, grpcServer *grpc.Server) {
+func (s *Server) shutdown(gwServer *http.Server, grpcServer *grpc.Server, tp *sdktrace.TracerProvider) {
 	s.logger.Info("gracefully shutting down...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), s.config.GracefulShutdownTimeout)
@@ -240,6 +240,12 @@ func (s *Server) shutdown(gwServer *http.Server, grpcServer *grpc.Server) {
 	case <-ctx.Done():
 		s.logger.Warn("graceful shutdown timeout exceeded; forcing stop...")
 		grpcServer.Stop()
+	}
+
+	// Flush the remaining buffered spans to Jaeger. Done last, after the servers
+	// stopped, so the spans of in-flight requests are not lost.
+	if err := tp.Shutdown(ctx); err != nil {
+		s.logger.Error("failed to shut down tracer provider", "err", err)
 	}
 }
 
@@ -290,4 +296,15 @@ func (s *Server) newAPIServer(
 		AuthMagicLinkSignInHandler:    authMagicLinkSignInHandler,
 		NotificationClient:            notifClient,
 	})
+}
+
+// dialGRPC creates a client connection with OpenTelemetry instrumentation: every
+// outgoing RPC gets a CLIENT span and the trace context is injected into the
+// gRPC metadata (traceparent), so downstream services can continue the trace.
+func dialGRPC(addr string) (*grpc.ClientConn, error) {
+	return grpc.NewClient(
+		addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+	)
 }
