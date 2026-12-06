@@ -19,6 +19,7 @@ import (
 	"auth-service/internal/startup/config"
 	"auth-service/internal/token"
 
+	"common/grpccommon"
 	pb "proto/auth"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -93,6 +94,7 @@ func run() error {
 		cfg.Service.UserServiceGRPCAddr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithUnaryInterceptor(grpccommon.DefaultTimeoutInterceptor(cfg.Service.DefaultGlobalRequestTimeout)),
 	)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)

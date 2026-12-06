@@ -109,7 +109,7 @@ func (s *Server) run() error {
 	quotaClient, err := userclient.NewClient(
 		s.config.UserServiceAddress,
 		s.config.UserServiceTimeout,
-		grpc.WithUnaryInterceptor(grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout)),
+		grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout),
 	)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)

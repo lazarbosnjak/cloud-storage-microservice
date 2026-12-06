@@ -66,6 +66,8 @@ type Service struct {
 
 	UserServiceGRPCAddr string
 	FrontendAddr        string
+
+	DefaultGlobalRequestTimeout time.Duration
 }
 
 type OTPPolicy struct {
@@ -124,12 +126,13 @@ func Load() (Config, error) {
 			MaxPasswordAge:    l.duration("CREDENTIAL_MAX_PASSWORD_AGE", 60*24*time.Hour),
 		},
 		Service: Service{
-			GRPCPort:                get("GRPC_PORT"),
-			GracefulShutdownTimeout: getUInt("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"),
-			AdminEmail:              get("ADMIN_EMAIL"),
-			AdminPassword:           get("ADMIN_PASSWORD"),
-			UserServiceGRPCAddr:     get("USER_SERVICE_GRPC_ADDR"),
-			FrontendAddr:            get("FRONTEND_ADDR"),
+			GRPCPort:                    get("GRPC_PORT"),
+			GracefulShutdownTimeout:     getUInt("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"),
+			AdminEmail:                  get("ADMIN_EMAIL"),
+			AdminPassword:               get("ADMIN_PASSWORD"),
+			UserServiceGRPCAddr:         get("USER_SERVICE_GRPC_ADDR"),
+			FrontendAddr:                get("FRONTEND_ADDR"),
+			DefaultGlobalRequestTimeout: l.duration("DEFAULT_GLOBAL_REQUEST_TIMEOUT", 15*time.Second),
 		},
 		SMTP: SMTP{
 			Username: get("SMPT_USERNAME"),
