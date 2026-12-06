@@ -27,7 +27,7 @@ type Config struct {
 	DefaultGlobalRequestTimeout time.Duration
 	BreakerFailureTreshold      uint
 	BreakerCooldown             time.Duration
-	BreakerCounterInterval      time.Duration
+	BreakerIntervalCounter      time.Duration
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -49,7 +49,7 @@ func NewConfig(logger *slog.Logger) *Config {
 	defaultGlobalRequestTimeout := getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
 	breakerFailureTreshold := getUInt("BREAKER_FAILURE_TRESHOLD")
 	breakerCooldown := getDuration("BREAKER_COOLDOWN")
-	breakerCounterInterval := getDuration("BREAKER_COUNTER_INTERVAL")
+	breakerIntervalCounter := getDuration("BREAKER_INTERVAL_COUNTER")
 
 	res, err := strconv.Atoi(os.Getenv("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"))
 	if err != nil || res == 0 {
@@ -78,6 +78,6 @@ func NewConfig(logger *slog.Logger) *Config {
 		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
 		BreakerFailureTreshold:      uint(breakerFailureTreshold),
 		BreakerCooldown:             breakerCooldown,
-		BreakerCounterInterval:      breakerCounterInterval,
+		BreakerIntervalCounter:      breakerIntervalCounter,
 	}
 }

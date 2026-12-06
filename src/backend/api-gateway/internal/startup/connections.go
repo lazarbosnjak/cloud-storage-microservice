@@ -75,7 +75,7 @@ func dialGRPC(config config.Config, name string, addr string) (*grpc.ClientConn,
 			return counts.ConsecutiveFailures >= uint32(config.BreakerFailureTreshold)
 		},
 		Timeout:  config.BreakerCooldown,
-		Interval: config.BreakerCounterInterval,
+		Interval: config.BreakerIntervalCounter,
 	}
 
 	// order of WithChainUnaryInterceptor is important because we don't want to give timeout to service that is open (circuit breaker open)
