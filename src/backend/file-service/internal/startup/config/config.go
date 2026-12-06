@@ -26,9 +26,13 @@ type Config struct {
 
 	TracingOTLPEndpoint string
 	TracingServiceName  string
+
+	DefaultGlobalRequestTimeout time.Duration
 }
 
 func NewConfig() (*Config, error) {
+
+	// FIXME: This code looks bad.
 	port := os.Getenv("GRPC_PORT")
 	if port == "" {
 		return nil, fmt.Errorf("GRPC_PORT is missing")
@@ -99,6 +103,11 @@ func NewConfig() (*Config, error) {
 		return nil, err
 	}
 
+	defaultGlobalRequestTimeout, err := readPositiveDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
+	if err != nil {
+		return nil, err
+	}
+
 	return &Config{
 		GRPCPort:                port,
 		GracefulShutdownTimeout: gracefulTimeout,
@@ -117,10 +126,12 @@ func NewConfig() (*Config, error) {
 
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
 		TracingServiceName:  tracingServiceName,
+
+		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
 	}, nil
 }
 
-// proverava da li obavezna environment promenljiva postoji
+// check if required variable exists
 func readRequired(key string) (string, error) {
 	value := os.Getenv(key)
 	if value == "" {
@@ -129,7 +140,7 @@ func readRequired(key string) (string, error) {
 	return value, nil
 }
 
-// ucitava broj sekundi i pretvara ga u time.Duration
+// loads number of seconds and transforms it to time.Duration
 func readPositiveDuration(key string) (time.Duration, error) {
 	value := os.Getenv(key)
 

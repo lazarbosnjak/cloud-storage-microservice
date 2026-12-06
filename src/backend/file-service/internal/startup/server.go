@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/grpccommon"
 	"context"
 	"fmt"
 	"log/slog"
@@ -105,7 +106,11 @@ func (s *Server) run() error {
 	}
 
 	s.logger.Info("file indexes initialized successfully")
-	quotaClient, err := userclient.NewClient(s.config.UserServiceAddress, s.config.UserServiceTimeout)
+	quotaClient, err := userclient.NewClient(
+		s.config.UserServiceAddress,
+		s.config.UserServiceTimeout,
+		grpc.WithUnaryInterceptor(grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout)),
+	)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
 	}

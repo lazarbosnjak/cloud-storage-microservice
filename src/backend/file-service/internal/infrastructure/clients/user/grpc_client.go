@@ -27,6 +27,7 @@ var _ quota.Client = (*Client)(nil)
 func NewClient(
 	address string,
 	timeout time.Duration,
+	interceptor grpc.UnaryClientInterceptor,
 ) (*Client, error) {
 	connection, err := grpc.NewClient(
 		address,
@@ -34,6 +35,7 @@ func NewClient(
 			insecure.NewCredentials(),
 		),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithUnaryInterceptor(interceptor),
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
