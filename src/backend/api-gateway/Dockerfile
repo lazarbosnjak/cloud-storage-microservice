@@ -8,6 +8,8 @@ COPY ./api-gateway/go.mod ./api-gateway/go.sum ./api-gateway/
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/api-gateway
 
 RUN go mod download

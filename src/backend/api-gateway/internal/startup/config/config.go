@@ -23,6 +23,8 @@ type Config struct {
 
 	TracingServiceName  string
 	TracingOTLPEndpoint string
+
+	DefaultGlobalRequestTimeout time.Duration
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -40,6 +42,8 @@ func NewConfig(logger *slog.Logger) *Config {
 
 	tracingServiceName := getString("TRACING_SERVICE_NAME")
 	tracingOTLPEndpoint := getString("TRACING_OTLP_ENDPOINT")
+
+	defaultGlobalRequestTimeout := getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
 
 	res, err := strconv.Atoi(os.Getenv("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"))
 	if err != nil || res == 0 {
@@ -64,5 +68,7 @@ func NewConfig(logger *slog.Logger) *Config {
 
 		TracingServiceName:  tracingServiceName,
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
+
+		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
 	}
 }

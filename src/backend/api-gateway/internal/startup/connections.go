@@ -1,6 +1,8 @@
 package startup
 
 import (
+	"api-gateway/internal/startup/config"
+	"common/grpccommon"
 	"fmt"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -29,7 +31,7 @@ func (s *Server) dialServices() (*serviceConns, func(), error) {
 	}
 
 	dial := func(name, addr string) (*grpc.ClientConn, error) {
-		conn, err := dialGRPC(addr)
+		conn, err := dialGRPC(*s.config, addr)
 		if err != nil {
 			closeAll()
 			return nil, fmt.Errorf("create %s gRPC connection: %w", name, err)
@@ -64,10 +66,11 @@ func (s *Server) closeConn(name string, conn *grpc.ClientConn) {
 	}
 }
 
-func dialGRPC(addr string) (*grpc.ClientConn, error) {
+func dialGRPC(config config.Config, addr string) (*grpc.ClientConn, error) {
 	return grpc.NewClient(
 		addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithUnaryInterceptor(grpccommon.DefaultTimeoutInterceptor(config.DefaultGlobalRequestTimeout)),
 	)
 }
