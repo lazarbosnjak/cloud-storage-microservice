@@ -22,6 +22,7 @@ import (
 
 	pb "proto/file"
 
+	"github.com/sony/gobreaker"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
@@ -105,10 +106,20 @@ func (s *Server) run() error {
 		return fmt.Errorf("initialize file indexes: %w", err)
 	}
 
+	breakerSettings := gobreaker.Settings{
+		Name: "user-service",
+		ReadyToTrip: func(counts gobreaker.Counts) bool {
+			return counts.ConsecutiveFailures >= uint32(s.config.BreakerFailureTreshold)
+		},
+		Timeout:  s.config.BreakerCooldown,
+		Interval: s.config.BreakerIntervalCounter,
+	}
+
 	s.logger.Info("file indexes initialized successfully")
 	quotaClient, err := userclient.NewClient(
 		s.config.UserServiceAddress,
 		s.config.UserServiceTimeout,
+		grpccommon.NewBreakerInterceptor(breakerSettings),
 		grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout),
 	)
 	if err != nil {
