@@ -68,6 +68,9 @@ type Service struct {
 	FrontendAddr        string
 
 	DefaultGlobalRequestTimeout time.Duration
+	BreakerFailureTreshold      uint
+	BreakerCooldown             time.Duration
+	BreakerIntervalCounter      time.Duration
 }
 
 type OTPPolicy struct {
@@ -133,6 +136,9 @@ func Load() (Config, error) {
 			UserServiceGRPCAddr:         get("USER_SERVICE_GRPC_ADDR"),
 			FrontendAddr:                get("FRONTEND_ADDR"),
 			DefaultGlobalRequestTimeout: l.duration("DEFAULT_GLOBAL_REQUEST_TIMEOUT", 15*time.Second),
+			BreakerFailureTreshold:      uint(l.integer("BREAKER_FAILURE_TRESHOLD", 4)),
+			BreakerCooldown:             l.duration("BREAKER_COOLDOWN", 10*time.Second),
+			BreakerIntervalCounter:      l.duration("BREAKER_INTERVAL_COUNTER", 30*time.Second),
 		},
 		SMTP: SMTP{
 			Username: get("SMPT_USERNAME"),

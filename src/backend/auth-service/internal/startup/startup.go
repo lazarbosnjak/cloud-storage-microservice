@@ -22,6 +22,7 @@ import (
 	"common/grpccommon"
 	pb "proto/auth"
 
+	"github.com/sony/gobreaker"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
@@ -90,11 +91,20 @@ func run() error {
 		return err
 	}
 
+	breakerSettings := gobreaker.Settings{
+		Name: "user-service",
+		ReadyToTrip: func(counts gobreaker.Counts) bool {
+			return counts.ConsecutiveFailures >= uint32(cfg.Service.BreakerFailureTreshold)
+		},
+		Timeout:  cfg.Service.BreakerCooldown,
+		Interval: cfg.Service.BreakerIntervalCounter,
+	}
+
 	userConn, err := grpc.NewClient(
 		cfg.Service.UserServiceGRPCAddr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-		grpc.WithUnaryInterceptor(grpccommon.DefaultTimeoutInterceptor(cfg.Service.DefaultGlobalRequestTimeout)),
+		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(cfg.Service.DefaultGlobalRequestTimeout)),
 	)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)
