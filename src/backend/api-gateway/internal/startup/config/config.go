@@ -25,6 +25,9 @@ type Config struct {
 	TracingOTLPEndpoint string
 
 	DefaultGlobalRequestTimeout time.Duration
+	BreakerFailureTreshold      uint
+	BreakerCooldown             time.Duration
+	BreakerCounterInterval      time.Duration
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -44,6 +47,9 @@ func NewConfig(logger *slog.Logger) *Config {
 	tracingOTLPEndpoint := getString("TRACING_OTLP_ENDPOINT")
 
 	defaultGlobalRequestTimeout := getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
+	breakerFailureTreshold := getUInt("BREAKER_FAILURE_TRESHOLD")
+	breakerCooldown := getDuration("BREAKER_COOLDOWN")
+	breakerCounterInterval := getDuration("BREAKER_COUNTER_INTERVAL")
 
 	res, err := strconv.Atoi(os.Getenv("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"))
 	if err != nil || res == 0 {
@@ -70,5 +76,8 @@ func NewConfig(logger *slog.Logger) *Config {
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
 
 		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
+		BreakerFailureTreshold:      uint(breakerFailureTreshold),
+		BreakerCooldown:             breakerCooldown,
+		BreakerCounterInterval:      breakerCounterInterval,
 	}
 }

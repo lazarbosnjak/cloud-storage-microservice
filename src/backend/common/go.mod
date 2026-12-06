@@ -3,7 +3,11 @@ module common
 go 1.26.10
 
 require (
+	github.com/sony/gobreaker v1.0.0
 	google.golang.org/grpc v1.85.0
+)
+
+require (
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
