@@ -109,7 +109,7 @@ func (s *Server) run() error {
 	breakerSettings := gobreaker.Settings{
 		Name: "user-service",
 		ReadyToTrip: func(counts gobreaker.Counts) bool {
-			return counts.ConsecutiveFailures >= uint32(s.config.BreakerFailureTreshold)
+			return counts.ConsecutiveFailures >= uint32(s.config.BreakerFailureThreshold)
 		},
 		Timeout:  s.config.BreakerCooldown,
 		Interval: s.config.BreakerIntervalCounter,

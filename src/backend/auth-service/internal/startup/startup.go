@@ -32,21 +32,19 @@ import (
 )
 
 type Service struct {
-	cfg *config.Config
+	config *config.Config
 }
 
 func Start() {
-	if err := run(); err != nil {
+	s := &Service{}
+	if err := s.run(); err != nil {
 		slog.Error("service exited with error", "error", err)
 		os.Exit(1)
 	}
 	slog.Info("service stopped")
 }
 
-// FIXME:
-// Make this a method of *Service so you
-// get access to configurations through it
-func run() error {
+func (s *Service) run() error {
 	// Setting up KILL signal
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
@@ -57,8 +55,9 @@ func run() error {
 		slog.Error("load config", "error", err)
 		return err
 	}
+	s.config = cfg
 
-	tp, err := tracing.NewTracerProvider(ctx, cfg.Tracing.ServiceName, cfg.Tracing.OTLPEndpoint)
+	tp, err := tracing.NewTracerProvider(ctx, s.config.Tracing.ServiceName, s.config.Tracing.OTLPEndpoint)
 	if err != nil {
 		slog.Error("init tracing", "error", err)
 		return err
@@ -72,7 +71,7 @@ func run() error {
 	}()
 
 	// Initializing connection pool
-	pool, err := db.CreateNewPooling(ctx, cfg.Postgres)
+	pool, err := db.CreateNewPooling(ctx, s.config.Postgres)
 	if err != nil {
 		slog.Error("create pooling", "error", err)
 		return err
@@ -80,13 +79,13 @@ func run() error {
 	defer pool.Close()
 
 	// If database is new, we will automatically create table
-	if err := db.RunMigrations(cfg.Postgres.GetDataSourceName()); err != nil {
+	if err := db.RunMigrations(s.config.Postgres.GetDataSourceName()); err != nil {
 		slog.Error("running migrations", "error", err)
 		return err
 	}
 
 	// Getting token issuer that uses jwt
-	issuer, err := token.NewIssuer(cfg.Token)
+	issuer, err := token.NewIssuer(s.config.Token)
 	if err != nil {
 		return err
 	}
@@ -94,17 +93,17 @@ func run() error {
 	breakerSettings := gobreaker.Settings{
 		Name: "user-service",
 		ReadyToTrip: func(counts gobreaker.Counts) bool {
-			return counts.ConsecutiveFailures >= uint32(cfg.Service.BreakerFailureTreshold)
+			return counts.ConsecutiveFailures >= uint32(s.config.Service.BreakerFailureThreshold)
 		},
-		Timeout:  cfg.Service.BreakerCooldown,
-		Interval: cfg.Service.BreakerIntervalCounter,
+		Timeout:  s.config.Service.BreakerCooldown,
+		Interval: s.config.Service.BreakerIntervalCounter,
 	}
 
 	userConn, err := grpc.NewClient(
-		cfg.Service.UserServiceGRPCAddr,
+		s.config.Service.UserServiceGRPCAddr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(cfg.Service.DefaultGlobalRequestTimeout)),
+		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(s.config.Service.DefaultGlobalRequestTimeout)),
 	)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)
@@ -120,24 +119,24 @@ func run() error {
 	repo := repository.NewCredentialRepository(pool)
 	verificationTokenRepo := repository.NewVerificationTokenRepository(pool)
 	userGRPCClient := handler.NewGRPCUserClient(userConn)
-	mailhogServer := mailhog.NewServer(cfg)
+	mailhogServer := mailhog.NewServer(*s.config)
 	otpRepo := repository.NewOtpCodeRepository(pool)
-	svc, err := service.NewAuthService(repo, refreshRepo, otpRepo, verificationTokenRepo, cfg, issuer, userGRPCClient, mailhogServer)
+	svc, err := service.NewAuthService(repo, refreshRepo, otpRepo, verificationTokenRepo, *s.config, issuer, userGRPCClient, mailhogServer)
 	if err != nil {
 		return err
 	}
 	authHandler := handler.NewAuthHandler(*svc)
 
 	// Adding a default admin account. Used mainly in testing purposes
-	if cfg.Service.AdminEmail != "" {
-		if err := svc.EnsureAdmin(ctx, cfg.Service.AdminEmail, cfg.Service.AdminPassword); err != nil {
+	if s.config.Service.AdminEmail != "" {
+		if err := svc.EnsureAdmin(ctx, s.config.Service.AdminEmail, s.config.Service.AdminPassword); err != nil {
 			slog.Error("bootstrap admin", "error", err)
 			return fmt.Errorf("error while bootstraping admin: %w", err)
 		}
 	}
 
 	// Basic listener for our grpc port
-	lis, err := net.Listen("tcp", ":"+cfg.Service.GRPCPort)
+	lis, err := net.Listen("tcp", ":"+s.config.Service.GRPCPort)
 	if err != nil {
 		slog.Error("grcp listen", "error", err)
 		return err
@@ -152,7 +151,7 @@ func run() error {
 	reflection.Register(grpcServer)
 
 	runCleanup := func(ctx context.Context) {
-		ticker := time.NewTicker(cfg.Token.CleanupInterval)
+		ticker := time.NewTicker(s.config.Token.CleanupInterval)
 		defer ticker.Stop()
 		for {
 			select {
@@ -176,7 +175,7 @@ func run() error {
 	g, gctx := errgroup.WithContext(ctx)
 
 	g.Go(func() error {
-		slog.Info("service started", "port", cfg.Service.GRPCPort)
+		slog.Info("service started", "port", s.config.Service.GRPCPort)
 		if err := grpcServer.Serve(lis); err != nil {
 			return fmt.Errorf("grpc serve: %w", err)
 		}
@@ -190,7 +189,7 @@ func run() error {
 
 	g.Go(func() error {
 		<-gctx.Done()
-		shutdown(grpcServer, tp, time.Duration(cfg.Service.GracefulShutdownTimeout)*time.Second)
+		shutdown(grpcServer, tp, time.Duration(s.config.Service.GracefulShutdownTimeout)*time.Second)
 		return nil
 	})
 

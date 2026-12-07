@@ -36,7 +36,7 @@ func NewClient(
 			insecure.NewCredentials(),
 		),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-		grpc.WithChainUnaryInterceptor(grpc.UnaryClientInterceptor(breaker), grpc.UnaryClientInterceptor(interceptor)),
+		grpc.WithChainUnaryInterceptor(breaker, interceptor),
 	)
 	if err != nil {
 		return nil, fmt.Errorf(

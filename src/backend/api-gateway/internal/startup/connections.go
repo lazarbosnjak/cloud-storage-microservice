@@ -72,7 +72,7 @@ func dialGRPC(config config.Config, name string, addr string) (*grpc.ClientConn,
 	breakerSettings := gobreaker.Settings{
 		Name: name,
 		ReadyToTrip: func(counts gobreaker.Counts) bool {
-			return counts.ConsecutiveFailures >= uint32(config.BreakerFailureTreshold)
+			return counts.ConsecutiveFailures >= uint32(config.BreakerFailureThreshold)
 		},
 		Timeout:  config.BreakerCooldown,
 		Interval: config.BreakerIntervalCounter,

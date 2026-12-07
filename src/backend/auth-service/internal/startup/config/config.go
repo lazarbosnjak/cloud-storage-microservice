@@ -68,7 +68,7 @@ type Service struct {
 	FrontendAddr        string
 
 	DefaultGlobalRequestTimeout time.Duration
-	BreakerFailureTreshold      uint
+	BreakerFailureThreshold     uint
 	BreakerCooldown             time.Duration
 	BreakerIntervalCounter      time.Duration
 }
@@ -97,7 +97,7 @@ type Config struct {
 	Tracing           Tracing
 }
 
-func Load() (Config, error) {
+func Load() (*Config, error) {
 	l := &loader{}
 
 	cfg := Config{
@@ -136,7 +136,7 @@ func Load() (Config, error) {
 			UserServiceGRPCAddr:         get("USER_SERVICE_GRPC_ADDR"),
 			FrontendAddr:                get("FRONTEND_ADDR"),
 			DefaultGlobalRequestTimeout: l.duration("DEFAULT_GLOBAL_REQUEST_TIMEOUT", 15*time.Second),
-			BreakerFailureTreshold:      uint(l.integer("BREAKER_FAILURE_TRESHOLD", 4)),
+			BreakerFailureThreshold:     uint(l.integer("BREAKER_FAILURE_THRESHOLD", 4)),
 			BreakerCooldown:             l.duration("BREAKER_COOLDOWN", 10*time.Second),
 			BreakerIntervalCounter:      l.duration("BREAKER_INTERVAL_COUNTER", 30*time.Second),
 		},
@@ -165,10 +165,10 @@ func Load() (Config, error) {
 	}
 
 	if err := l.err(); err != nil {
-		return Config{}, err
+		return &Config{}, err
 	}
 
-	return cfg, nil
+	return &cfg, nil
 }
 
 func get(key string) string {

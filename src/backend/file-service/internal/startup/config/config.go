@@ -28,7 +28,7 @@ type Config struct {
 	TracingServiceName  string
 
 	DefaultGlobalRequestTimeout time.Duration
-	BreakerFailureTreshold      uint
+	BreakerFailureThreshold     uint
 	BreakerCooldown             time.Duration
 	BreakerIntervalCounter      time.Duration
 }
@@ -50,7 +50,7 @@ func NewConfig() (*Config, error) {
 	tracingServiceName := read("TRACING_SERVICE_NAME")
 	tracingOTLPEndpoint := read("TRACING_OTLP_ENDPOINT")
 	defaultGlobalRequestTimeout := readDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
-	breakerFailureTreshold := readInteger("BREAKER_FAILURE_TRESHOLD")
+	breakerFailureThreshold := readInteger("BREAKER_FAILURE_THRESHOLD")
 	breakerCooldown := readDuration("BREAKER_COOLDOWN")
 	breakerIntervalCounter := readDuration("BREAKER_INTERVAL_COUNTER")
 
@@ -74,7 +74,7 @@ func NewConfig() (*Config, error) {
 		TracingServiceName:  tracingServiceName,
 
 		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
-		BreakerFailureTreshold:      uint(breakerFailureTreshold),
+		BreakerFailureThreshold:     uint(breakerFailureThreshold),
 		BreakerCooldown:             breakerCooldown,
 		BreakerIntervalCounter:      breakerIntervalCounter,
 	}, nil
