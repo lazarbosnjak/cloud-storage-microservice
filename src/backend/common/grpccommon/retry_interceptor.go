@@ -2,6 +2,7 @@ package grpccommon
 
 import (
 	"context"
+	"log/slog"
 	"math/rand"
 	"time"
 
@@ -17,7 +18,7 @@ type RetryPolicy struct {
 	RetryableCodes []codes.Code
 }
 
-func NewRetryInterceptor(policyFor func(method string) (RetryPolicy, bool)) grpc.UnaryClientInterceptor {
+func NewRetryInterceptor(policyFor func(method string) (RetryPolicy, bool), logger *slog.Logger) grpc.UnaryClientInterceptor {
 	return func(
 		ctx context.Context,
 		method string,
@@ -34,6 +35,12 @@ func NewRetryInterceptor(policyFor func(method string) (RetryPolicy, bool)) grpc
 		var lastErr error
 		for attempt := 1; attempt <= policy.MaxAttempts; attempt++ {
 			if attempt > 1 {
+				logger.Warn("retrying rpc",
+					"method", method,
+					"attempt", attempt,
+					"max_attempts", policy.MaxAttempts,
+					"err", lastErr,
+				)
 				if err := sleepWithContext(ctx, backoffFor(policy, attempt)); err != nil {
 					return lastErr
 				}

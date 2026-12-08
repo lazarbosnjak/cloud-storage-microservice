@@ -110,7 +110,7 @@ func (s *Service) run() error {
 			MaxBackoff:     time.Second,
 			RetryableCodes: []codes.Code{codes.Unavailable},
 		},
-		"/user.User/AdjustStorage": {
+		"/user.User/AdjustStorageUsage": {
 			MaxAttempts:    2,
 			BaseBackoff:    100 * time.Millisecond,
 			MaxBackoff:     time.Second,
@@ -138,7 +138,7 @@ func (s *Service) run() error {
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 		grpc.WithChainUnaryInterceptor(
 			grpccommon.NewBreakerInterceptor(breakerSettings),
-			grpccommon.NewRetryInterceptor(policyFor),
+			grpccommon.NewRetryInterceptor(policyFor, slog.Default()),
 			grpccommon.DefaultTimeoutInterceptor(s.config.Service.DefaultGlobalRequestTimeout),
 		),
 	)

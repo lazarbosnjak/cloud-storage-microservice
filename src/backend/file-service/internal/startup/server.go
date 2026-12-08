@@ -144,7 +144,7 @@ func (s *Server) run() error {
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 		grpc.WithChainUnaryInterceptor(
 			grpccommon.NewBreakerInterceptor(breakerSettings),
-			grpccommon.NewRetryInterceptor(policyFor),
+			grpccommon.NewRetryInterceptor(policyFor, s.logger),
 			grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout),
 		),
 	)
