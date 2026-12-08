@@ -27,6 +27,7 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
@@ -90,6 +91,38 @@ func (s *Service) run() error {
 		return err
 	}
 
+	retryPolicies := map[string]grpccommon.RetryPolicy{
+		"/user.User/Ping": {
+			MaxAttempts:    3,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable, codes.DeadlineExceeded},
+		},
+		"/user.User/GetStorage": {
+			MaxAttempts:    3,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable, codes.DeadlineExceeded},
+		},
+		"/user.User/CreateUser": {
+			MaxAttempts:    2,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+		"/user.User/AdjustStorage": {
+			MaxAttempts:    2,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+	}
+
+	policyFor := func(method string) (grpccommon.RetryPolicy, bool) {
+		p, ok := retryPolicies[method]
+		return p, ok
+	}
+
 	breakerSettings := gobreaker.Settings{
 		Name: "user-service",
 		ReadyToTrip: func(counts gobreaker.Counts) bool {
@@ -103,7 +136,11 @@ func (s *Service) run() error {
 		s.config.Service.UserServiceGRPCAddr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(s.config.Service.DefaultGlobalRequestTimeout)),
+		grpc.WithChainUnaryInterceptor(
+			grpccommon.NewBreakerInterceptor(breakerSettings),
+			grpccommon.NewRetryInterceptor(policyFor),
+			grpccommon.DefaultTimeoutInterceptor(s.config.Service.DefaultGlobalRequestTimeout),
+		),
 	)
 	if err != nil {
 		return fmt.Errorf("create user gRPC connection: %w", err)
