@@ -28,6 +28,8 @@ type Config struct {
 
 	TracingOTLPEndpoint string
 	TracingServiceName  string
+
+	TLSConfigFiles TLSConfigFiles
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -71,6 +73,8 @@ func NewConfig(logger *slog.Logger) *Config {
 
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
 		TracingServiceName:  tracingServiceName,
+
+		TLSConfigFiles: loadTLSConfigFiles(),
 	}
 }
 
