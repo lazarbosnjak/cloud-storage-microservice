@@ -89,14 +89,13 @@ func run() error {
 		return err
 	}
 
-	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	clientCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
 	if err != nil {
 		return err
 	}
-
 	userConn, err := grpc.NewClient(
 		cfg.Service.UserServiceGRPCAddr,
-		grpc.WithTransportCredentials(creds),
+		grpc.WithTransportCredentials(clientCreds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
@@ -137,6 +136,10 @@ func run() error {
 	}
 
 	// Setting up grpc server and allowing direct access to external network via grpc
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
 	grpcServer := grpc.NewServer(
 		grpc.Creds(creds),
 		grpc.UnaryInterceptor(handler.LoggingInterceptor),
