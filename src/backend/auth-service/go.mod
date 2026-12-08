@@ -15,6 +15,7 @@ require (
 	golang.org/x/sync v0.24.0
 	google.golang.org/grpc v1.85.0
 	proto v0.0.0
+	common v0.0.1
 )
 
 require (
@@ -43,3 +44,5 @@ require (
 )
 
 replace proto => ../proto
+
+replace common => ../common

@@ -8,6 +8,8 @@ COPY ./auth-service/go.mod ./auth-service/go.sum ./auth-service/
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/auth-service
 
 RUN go mod download

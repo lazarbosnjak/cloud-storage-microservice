@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"log/slog"
@@ -25,7 +26,6 @@ import (
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -89,9 +89,14 @@ func run() error {
 		return err
 	}
 
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
+
 	userConn, err := grpc.NewClient(
 		cfg.Service.UserServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
@@ -133,6 +138,7 @@ func run() error {
 
 	// Setting up grpc server and allowing direct access to external network via grpc
 	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
 		grpc.UnaryInterceptor(handler.LoggingInterceptor),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
