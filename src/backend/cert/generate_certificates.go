@@ -75,7 +75,7 @@ func serverTemplate(name string, dns []string) *x509.Certificate {
 		IsCA:                  false,
 		BasicConstraintsValid: true,
 		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageKeyEncipherment,
-		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth},
+		ExtKeyUsage:           []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth, x509.ExtKeyUsageClientAuth},
 		DNSNames:              dns,
 		IPAddresses:           []net.IP{net.ParseIP("127.0.0.1")},
 	}
