@@ -9,10 +9,8 @@ import (
 
 	pb "proto/user"
 
-	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 )
 
@@ -27,16 +25,11 @@ var _ quota.Client = (*Client)(nil)
 func NewClient(
 	address string,
 	timeout time.Duration,
-	breaker grpc.UnaryClientInterceptor,
-	interceptor grpc.UnaryClientInterceptor,
+	opts ...grpc.DialOption,
 ) (*Client, error) {
 	connection, err := grpc.NewClient(
 		address,
-		grpc.WithTransportCredentials(
-			insecure.NewCredentials(),
-		),
-		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-		grpc.WithChainUnaryInterceptor(breaker, interceptor),
+		opts...,
 	)
 	if err != nil {
 		return nil, fmt.Errorf(
