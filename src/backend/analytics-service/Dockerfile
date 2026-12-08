@@ -8,6 +8,8 @@ COPY ./analytics-service/go.mod ./analytics-service/go.sum ./analytics-service/
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/analytics-service
 
 RUN go mod download
