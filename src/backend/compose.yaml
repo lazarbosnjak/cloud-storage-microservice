@@ -1,5 +1,10 @@
 name: pouch
 
+x-tls-env: &tls-env
+  TLS_CA_FILE: /run/secrets/ca.crt
+  TLS_CERT_FILE: /run/secrets/tls.crt
+  TLS_KEY_FILE: /run/secrets/tls.key
+
 services:
   api-gateway:
     image: api-gateway
@@ -8,8 +13,15 @@ services:
       context: .
       dockerfile: ./api-gateway/Dockerfile
     env_file: ./api-gateway/.env
+    environment: *tls-env
     secrets:
       - jwt_public_key
+      - source: tls_ca
+        target: ca.crt
+      - source: api_gateway_crt
+        target: tls.crt
+      - source: api_gateway_key
+        target: tls.key
     ports:
       - "${API_GATEWAY_REST_PORT}:${API_GATEWAY_REST_PORT}"
     depends_on:
@@ -22,11 +34,18 @@ services:
       context: .
       dockerfile: ./auth-service/Dockerfile
     env_file: ./auth-service/.env
+    environment: *tls-env
     depends_on:
       postgres-auth-service:
         condition: service_healthy
     secrets:
       - jwt_private_key
+      - source: tls_ca
+        target: ca.crt
+      - source: auth_service_crt
+        target: tls.crt
+      - source: auth_service_key
+        target: tls.key
     ports:
       - "50057:50057"
 
@@ -43,6 +62,14 @@ services:
       context: .
       dockerfile: ./user-service/Dockerfile
     env_file: ./user-service/.env
+    environment: *tls-env
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: user_service_crt
+        target: tls.crt
+      - source: user_service_key
+        target: tls.key
     depends_on:
       mongo-user-service:
         condition: service_healthy
@@ -54,6 +81,14 @@ services:
       context: .
       dockerfile: ./file-service/Dockerfile
     env_file: ./file-service/.env
+    environment: *tls-env
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: file_service_crt
+        target: tls.crt
+      - source: file_service_key
+        target: tls.key
     depends_on:
       mongo-file-service:
         condition: service_healthy
@@ -80,6 +115,14 @@ services:
       context: .
       dockerfile: ./sharing-service/Dockerfile
     env_file: ./sharing-service/.env
+    environment: *tls-env
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: sharing_service_crt
+        target: tls.crt
+      - source: sharing_service_key
+        target: tls.key
 
   notification-service:
     image: notification-service
@@ -88,6 +131,14 @@ services:
       context: .
       dockerfile: ./notification-service/Dockerfile
     env_file: ./notification-service/.env
+    environment: *tls-env
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: notification_service_crt
+        target: tls.crt
+      - source: notification_service_key
+        target: tls.key
     ports:
       - 50055:50055
     depends_on:
@@ -117,6 +168,14 @@ services:
       context: .
       dockerfile: ./analytics-service/Dockerfile
     env_file: ./analytics-service/.env
+    environment: *tls-env
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: analytics_service_crt
+        target: tls.crt
+      - source: analytics_service_key
+        target: tls.key
 
   mongo-user-service:
     image: mongo:9.0
@@ -160,6 +219,37 @@ secrets:
     file: ./secrets/jwt_public.pem
   jwt_private_key:
     file: ./secrets/jwt_private.pem
+
+  tls_ca:
+    file: ./cert/generated/ca.crt
+  api_gateway_crt:
+    file: ./cert/generated/api-gateway.crt
+  api_gateway_key:
+    file: ./cert/generated/api-gateway.key
+  auth_service_crt:
+    file: ./cert/generated/auth-service.crt
+  auth_service_key:
+    file: ./cert/generated/auth-service.key
+  user_service_crt:
+    file: ./cert/generated/user-service.crt
+  user_service_key:
+    file: ./cert/generated/user-service.key
+  file_service_crt:
+    file: ./cert/generated/file-service.crt
+  file_service_key:
+    file: ./cert/generated/file-service.key
+  sharing_service_crt:
+    file: ./cert/generated/sharing-service.crt
+  sharing_service_key:
+    file: ./cert/generated/sharing-service.key
+  notification_service_crt:
+    file: ./cert/generated/notification-service.crt
+  notification_service_key:
+    file: ./cert/generated/notification-service.key
+  analytics_service_crt:
+    file: ./cert/generated/analytics-service.crt
+  analytics_service_key:
+    file: ./cert/generated/analytics-service.key
 
 volumes:
   auth_postgres_data:
