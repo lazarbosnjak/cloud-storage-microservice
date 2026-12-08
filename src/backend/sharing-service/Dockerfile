@@ -8,6 +8,8 @@ COPY ./sharing-service/go.mod ./sharing-service/go.sum ./sharing-service/
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/sharing-service
 
 RUN go mod download
