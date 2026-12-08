@@ -1,3 +1,6 @@
 *.env
 
 secrets/
+
+src/backend/cert/*
+!src/backend/cert/*.go
