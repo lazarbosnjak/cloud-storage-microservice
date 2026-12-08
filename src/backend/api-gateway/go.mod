@@ -16,6 +16,7 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261019180522-ce908d29299b
 	google.golang.org/grpc v1.85.0
 	proto v0.0.1
+	common v0.0.1
 )
 
 require (
@@ -38,3 +39,5 @@ require (
 )
 
 replace proto => ../proto
+
+replace common => ../common

@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"net/http"
@@ -22,7 +23,7 @@ type restServer struct {
 }
 
 func (s *Server) newRESTServer(ctx context.Context) (*restServer, error) {
-	conn, err := dialGRPC("localhost:" + s.config.GrpcServerPort)
+	conn, err := dialGRPC("localhost:"+s.config.GrpcServerPort, s.config)
 	if err != nil {
 		return nil, fmt.Errorf("create gateway client: %w", err)
 	}
@@ -63,10 +64,16 @@ func (s *Server) newRESTServer(ctx context.Context) (*restServer, error) {
 		s.config.TracingServiceName,
 	)
 
+	tlsConfig, err := tlsconfig.ServerConfig(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		return nil, err
+	}
+
 	return &restServer{
 		server: &http.Server{
-			Addr:    ":" + s.config.RestServerPort,
-			Handler: rootHandler,
+			Addr:      ":" + s.config.RestServerPort,
+			Handler:   rootHandler,
+			TLSConfig: tlsConfig,
 		},
 		rateLimiter: rateLimiter,
 		conn:        conn,

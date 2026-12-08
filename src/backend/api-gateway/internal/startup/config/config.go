@@ -23,6 +23,8 @@ type Config struct {
 
 	TracingServiceName  string
 	TracingOTLPEndpoint string
+
+	TLSConfigFiles TLSConfigFiles
 }
 
 func NewConfig(logger *slog.Logger) *Config {
@@ -48,6 +50,8 @@ func NewConfig(logger *slog.Logger) *Config {
 	}
 	gracefulShutdownTimeout := time.Second * time.Duration(res)
 
+	tlsConfigFiles := loadTLSConfigFiles()
+
 	return &Config{
 		GrpcServerPort:              grpcPort,
 		RestServerPort:              restPort,
@@ -64,5 +68,7 @@ func NewConfig(logger *slog.Logger) *Config {
 
 		TracingServiceName:  tracingServiceName,
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
+
+		TLSConfigFiles: tlsConfigFiles,
 	}
 }

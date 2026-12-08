@@ -1,11 +1,13 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"fmt"
+
+	"api-gateway/internal/startup/config"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 type serviceConns struct {
@@ -29,7 +31,7 @@ func (s *Server) dialServices() (*serviceConns, func(), error) {
 	}
 
 	dial := func(name, addr string) (*grpc.ClientConn, error) {
-		conn, err := dialGRPC(addr)
+		conn, err := dialGRPC(addr, s.config)
 		if err != nil {
 			closeAll()
 			return nil, fmt.Errorf("create %s gRPC connection: %w", name, err)
@@ -64,10 +66,15 @@ func (s *Server) closeConn(name string, conn *grpc.ClientConn) {
 	}
 }
 
-func dialGRPC(addr string) (*grpc.ClientConn, error) {
+func dialGRPC(addr string, cfg *config.Config) (*grpc.ClientConn, error) {
+	creds, err := tlsconfig.ClientCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	if err != nil {
+		return nil, err
+	}
+
 	return grpc.NewClient(
 		addr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 }
