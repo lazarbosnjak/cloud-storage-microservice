@@ -95,7 +95,9 @@ func (s *Server) run() error {
 
 	g.Go(func() error {
 		s.logger.Info("REST server started", "port", s.config.RestServerPort)
-		if err := rest.server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := rest.server.ListenAndServeTLS(
+			"", "", // takes config from rest.go
+		); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return fmt.Errorf("rest server error: %w", err)
 		}
 		return nil

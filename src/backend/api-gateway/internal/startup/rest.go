@@ -1,8 +1,8 @@
 package startup
 
 import (
-	"common/tlsconfig"
 	"context"
+	"crypto/tls"
 	"fmt"
 	"net/http"
 
@@ -64,16 +64,22 @@ func (s *Server) newRESTServer(ctx context.Context) (*restServer, error) {
 		s.config.TracingServiceName,
 	)
 
-	tlsConfig, err := tlsconfig.ServerConfig(tlsconfig.Files(s.config.TLSConfigFiles))
+	cert, err := tls.LoadX509KeyPair(
+		s.config.TLSConfigFiles.CertFile,
+		s.config.TLSConfigFiles.KeyFile,
+	)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("tlsconfig: load key pair: %w", err)
 	}
 
 	return &restServer{
 		server: &http.Server{
-			Addr:      ":" + s.config.RestServerPort,
-			Handler:   rootHandler,
-			TLSConfig: tlsConfig,
+			Addr:    ":" + s.config.RestServerPort,
+			Handler: rootHandler,
+			TLSConfig: &tls.Config{
+				Certificates: []tls.Certificate{cert},
+				MinVersion:   tls.VersionTLS12,
+			},
 		},
 		rateLimiter: rateLimiter,
 		conn:        conn,
