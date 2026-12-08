@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"log/slog"
@@ -91,7 +92,12 @@ func (s *Server) run() error {
 	}
 	defer listener.Close()
 
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
 	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 
@@ -105,7 +111,7 @@ func (s *Server) run() error {
 	}
 
 	s.logger.Info("file indexes initialized successfully")
-	quotaClient, err := userclient.NewClient(s.config.UserServiceAddress, s.config.UserServiceTimeout)
+	quotaClient, err := userclient.NewClient(s.config)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
 	}

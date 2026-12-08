@@ -26,6 +26,8 @@ type Config struct {
 
 	TracingOTLPEndpoint string
 	TracingServiceName  string
+
+	TLSConfigFiles TLSConfigFiles
 }
 
 func NewConfig() (*Config, error) {
@@ -117,6 +119,8 @@ func NewConfig() (*Config, error) {
 
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
 		TracingServiceName:  tracingServiceName,
+
+		TLSConfigFiles: loadTLSConfigFiles(),
 	}, nil
 }
 

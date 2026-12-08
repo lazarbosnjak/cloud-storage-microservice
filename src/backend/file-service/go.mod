@@ -6,6 +6,7 @@ require (
 	go.mongodb.org/mongo-driver/v2 v2.10.0
 	google.golang.org/grpc v1.85.0
 	proto v0.0.1
+	common v0.0.1
 )
 
 require (
@@ -40,3 +41,5 @@ require (
 )
 
 replace proto => ../proto
+
+replace common => ../common

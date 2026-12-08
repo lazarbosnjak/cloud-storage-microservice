@@ -1,18 +1,19 @@
 package user
 
 import (
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"time"
 
 	"file-service/internal/domain/quota"
+	"file-service/internal/startup/config"
 
 	pb "proto/user"
 
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 )
 
@@ -25,14 +26,20 @@ type Client struct {
 var _ quota.Client = (*Client)(nil)
 
 func NewClient(
-	address string,
-	timeout time.Duration,
+	cfg *config.Config,
 ) (*Client, error) {
+	address := cfg.UserServiceAddress
+	timeout := cfg.UserServiceTimeout
+	tlsConfigFiles := cfg.TLSConfigFiles
+
+	creds, err := tlsconfig.ClientCredentials(tlsconfig.Files(tlsConfigFiles))
+	if err != nil {
+		return nil, err
+	}
+
 	connection, err := grpc.NewClient(
 		address,
-		grpc.WithTransportCredentials(
-			insecure.NewCredentials(),
-		),
+		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 	)
 	if err != nil {
