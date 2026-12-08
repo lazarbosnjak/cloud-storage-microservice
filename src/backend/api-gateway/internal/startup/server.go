@@ -59,12 +59,12 @@ func (s *Server) run() error {
 	defer closeConns()
 
 	// gRPC server
-	grpcCreds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
 	if err != nil {
 		return err
 	}
 	grpcServer := grpc.NewServer(
-		grpc.Creds(grpcCreds),
+		grpc.Creds(creds),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 	pb.RegisterApiGatewayServer(grpcServer, s.newAPIServer(conns))
