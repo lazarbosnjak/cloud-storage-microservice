@@ -4,3 +4,4 @@ secrets/
 
 src/backend/cert/*
 !src/backend/cert/*.go
+!src/backend/cert/README.md
