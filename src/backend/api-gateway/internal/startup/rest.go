@@ -23,7 +23,7 @@ type restServer struct {
 }
 
 func (s *Server) newRESTServer(ctx context.Context) (*restServer, error) {
-	conn, err := dialGRPC("localhost:"+s.config.GrpcServerPort, s.config)
+	conn, err := dialGRPC(*s.config, "rest-server", "localhost:"+s.config.GrpcServerPort)
 	if err != nil {
 		return nil, fmt.Errorf("create gateway client: %w", err)
 	}

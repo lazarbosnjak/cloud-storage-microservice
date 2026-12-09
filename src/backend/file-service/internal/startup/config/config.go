@@ -1,7 +1,7 @@
 package config
 
 import (
-	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 	"time"
@@ -28,78 +28,32 @@ type Config struct {
 	TracingServiceName  string
 
 	TLSConfigFiles TLSConfigFiles
+
+	DefaultGlobalRequestTimeout time.Duration
+	BreakerFailureThreshold     uint
+	BreakerCooldown             time.Duration
+	BreakerIntervalCounter      time.Duration
 }
 
 func NewConfig() (*Config, error) {
-	port := os.Getenv("GRPC_PORT")
-	if port == "" {
-		return nil, fmt.Errorf("GRPC_PORT is missing")
-	}
-
-	gracefulTimeout, err := readPositiveDuration("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoHost, err := readRequired("MONGO_HOST")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoPort, err := readRequired("MONGO_PORT")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoUsername, err := readRequired("MONGO_INITDB_ROOT_USERNAME")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoPassword, err := readRequired("MONGO_INITDB_ROOT_PASSWORD")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoDB, err := readRequired("MONGO_DB")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoPingTimeout, err := readPositiveDuration("MONGO_PING_TIMEOUT_SECONDS")
-	if err != nil {
-		return nil, err
-	}
-
-	mongoDisconnectTimeout, err := readPositiveDuration("MONGO_DISCONNECT_TIMEOUT_SECONDS")
-	if err != nil {
-		return nil, err
-	}
-
-	pingDelay, err := readPositiveDuration("PING_DELAY_SECONDS")
-	if err != nil {
-		return nil, err
-	}
-
-	userServiceAddress, err := readRequired("USER_SERVICE_ADDRESS")
-	if err != nil {
-		return nil, err
-	}
-
-	userServiceTimeout, err := readPositiveDuration("USER_SERVICE_TIMEOUT_SECONDS")
-	if err != nil {
-		return nil, err
-	}
-
-	tracingServiceName, err := readRequired("TRACING_SERVICE_NAME")
-	if err != nil {
-		return nil, err
-	}
-
-	tracingOTLPEndpoint, err := readRequired("TRACING_OTLP_ENDPOINT")
-	if err != nil {
-		return nil, err
-	}
+	port := read("GRPC_PORT")
+	gracefulTimeout := readDuration("GRACEFUL_SHUTDOWN_TIMEOUT")
+	mongoHost := read("MONGO_HOST")
+	mongoPort := read("MONGO_PORT")
+	mongoUsername := read("MONGO_INITDB_ROOT_USERNAME")
+	mongoPassword := read("MONGO_INITDB_ROOT_PASSWORD")
+	mongoDB := read("MONGO_DB")
+	mongoPingTimeout := readDuration("MONGO_PING_TIMEOUT")
+	mongoDisconnectTimeout := readDuration("MONGO_DISCONNECT_TIMEOUT")
+	pingDelay := readDuration("PING_DELAY")
+	userServiceAddress := read("USER_SERVICE_ADDRESS")
+	userServiceTimeout := readDuration("USER_SERVICE_TIMEOUT")
+	tracingServiceName := read("TRACING_SERVICE_NAME")
+	tracingOTLPEndpoint := read("TRACING_OTLP_ENDPOINT")
+	defaultGlobalRequestTimeout := readDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
+	breakerFailureThreshold := readInteger("BREAKER_FAILURE_THRESHOLD")
+	breakerCooldown := readDuration("BREAKER_COOLDOWN")
+	breakerIntervalCounter := readDuration("BREAKER_INTERVAL_COUNTER")
 
 	return &Config{
 		GRPCPort:                port,
@@ -121,26 +75,48 @@ func NewConfig() (*Config, error) {
 		TracingServiceName:  tracingServiceName,
 
 		TLSConfigFiles: loadTLSConfigFiles(),
+
+		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
+		BreakerFailureThreshold:     uint(breakerFailureThreshold),
+		BreakerCooldown:             breakerCooldown,
+		BreakerIntervalCounter:      breakerIntervalCounter,
 	}, nil
 }
 
-// proverava da li obavezna environment promenljiva postoji
-func readRequired(key string) (string, error) {
-	value := os.Getenv(key)
-	if value == "" {
-		return "", fmt.Errorf("%s is missing", key)
+// reads key
+func read(key string) string {
+	value, ok := os.LookupEnv(key)
+	if !ok || value == "" {
+		slog.Error("env variable %s not found", key)
+		os.Exit(1)
+		return ""
 	}
-	return value, nil
+
+	return value
 }
 
-// ucitava broj sekundi i pretvara ga u time.Duration
-func readPositiveDuration(key string) (time.Duration, error) {
-	value := os.Getenv(key)
+// reads key and converts to duration
+func readDuration(key string) time.Duration {
+	value := read(key)
 
-	seconds, err := strconv.Atoi(value)
-	if err != nil || seconds <= 0 {
-		return 0, fmt.Errorf("%s must be a positive integer", key)
+	duration, err := time.ParseDuration(value)
+	if err != nil {
+		slog.Error("parsing duration", "error", err)
+		return 0
 	}
 
-	return time.Duration(seconds) * time.Second, nil
+	return duration
+}
+
+// reads key and converts to integer
+func readInteger(key string) int {
+	value := read(key)
+
+	number, err := strconv.Atoi(value)
+	if err != nil {
+		slog.Error("convert string to int", "error", err)
+		return 0
+	}
+
+	return number
 }

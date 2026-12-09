@@ -61,6 +61,7 @@ type CreateUserDTO struct {
 
 type UserClient interface {
 	CreateUser(ctx context.Context, user *CreateUserDTO) error
+	PingUser(ctx context.Context)
 }
 
 // TODO: Move to separate file
@@ -158,6 +159,9 @@ func (s *AuthService) Register(ctx context.Context, user RegisterUserDTO) (_ str
 		return "", status.Error(codes.InvalidArgument, domain.ErrPasswordMismatch.Error())
 	}
 
+	// // used for testing purposes
+	// s.UserClient.PingUser(ctx)
+
 	id, err := s.createAccount(ctx, user.Email, user.Password, domain.RoleUser)
 	if err != nil {
 		switch {
@@ -187,6 +191,7 @@ func (s *AuthService) Register(ctx context.Context, user RegisterUserDTO) (_ str
 		FirstName: user.FirstName,
 		LastName:  user.LastName,
 	}
+
 	err = s.UserClient.CreateUser(ctx, createUserDTO)
 	if err != nil {
 		slog.Error("error creating user", "err", err)

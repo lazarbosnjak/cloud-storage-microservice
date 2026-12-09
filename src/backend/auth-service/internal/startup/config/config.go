@@ -67,6 +67,11 @@ type Service struct {
 
 	UserServiceGRPCAddr string
 	FrontendAddr        string
+
+	DefaultGlobalRequestTimeout time.Duration
+	BreakerFailureThreshold     uint
+	BreakerCooldown             time.Duration
+	BreakerIntervalCounter      time.Duration
 }
 
 type OTPPolicy struct {
@@ -94,7 +99,7 @@ type Config struct {
 	TLSConfigFiles    TLSConfigFiles
 }
 
-func Load() (Config, error) {
+func Load() (*Config, error) {
 	l := &loader{}
 
 	// TODO: little cleanup wouldn't hurt...
@@ -128,12 +133,16 @@ func Load() (Config, error) {
 			MaxPasswordAge:    l.duration("CREDENTIAL_MAX_PASSWORD_AGE", 60*24*time.Hour),
 		},
 		Service: Service{
-			GRPCPort:                get("GRPC_PORT"),
-			GracefulShutdownTimeout: getUInt("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"),
-			AdminEmail:              get("ADMIN_EMAIL"),
-			AdminPassword:           get("ADMIN_PASSWORD"),
-			UserServiceGRPCAddr:     get("USER_SERVICE_GRPC_ADDR"),
-			FrontendAddr:            get("FRONTEND_ADDR"),
+			GRPCPort:                    get("GRPC_PORT"),
+			GracefulShutdownTimeout:     getUInt("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"),
+			AdminEmail:                  get("ADMIN_EMAIL"),
+			AdminPassword:               get("ADMIN_PASSWORD"),
+			UserServiceGRPCAddr:         get("USER_SERVICE_GRPC_ADDR"),
+			FrontendAddr:                get("FRONTEND_ADDR"),
+			DefaultGlobalRequestTimeout: l.duration("DEFAULT_GLOBAL_REQUEST_TIMEOUT", 15*time.Second),
+			BreakerFailureThreshold:     uint(l.integer("BREAKER_FAILURE_THRESHOLD", 4)),
+			BreakerCooldown:             l.duration("BREAKER_COOLDOWN", 10*time.Second),
+			BreakerIntervalCounter:      l.duration("BREAKER_INTERVAL_COUNTER", 30*time.Second),
 		},
 		SMTP: SMTP{
 			Username: get("SMPT_USERNAME"),
@@ -161,10 +170,10 @@ func Load() (Config, error) {
 	}
 
 	if err := l.err(); err != nil {
-		return Config{}, err
+		return &Config{}, err
 	}
 
-	return cfg, nil
+	return &cfg, nil
 }
 
 func get(key string) string {
