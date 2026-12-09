@@ -24,6 +24,7 @@ const (
 	notificationService = "notification-service"
 	sharingService      = "sharing-service"
 	analyticsService    = "analytics-service"
+	jaeger              = "jaeger"
 )
 
 func main() {
@@ -58,6 +59,7 @@ func main() {
 		notificationService: {notificationService},
 		sharingService:      {sharingService},
 		analyticsService:    {analyticsService},
+		jaeger:              {jaeger, "localhost"},
 	}
 	for name, dns := range services {
 		key := newKey()

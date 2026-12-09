@@ -80,6 +80,8 @@ services:
     build:
       context: .
       dockerfile: ./file-service/Dockerfile
+    ports:
+      - 50053:50053
     env_file: ./file-service/.env
     environment: *tls-env
     secrets:
@@ -211,8 +213,18 @@ services:
     image: jaegertracing/jaeger:2.23.0
     container_name: jaeger
     ports:
-      - "${JAEGER_BACKEND_GRPC_PORT}:4317"
       - "${JAEGER_UI_PORT}:16686"
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    command: ["--config=file:/etc/jaeger/config.yaml"]
+    volumes:
+      - ./jaeger/config.yaml:/etc/jaeger/config.yaml:ro
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: jaeger_crt
+        target: tls.crt
+      - source: jaeger_key
+        target: tls.key
 
 secrets:
   jwt_public_key:
@@ -250,6 +262,10 @@ secrets:
     file: ./cert/generated/analytics-service.crt
   analytics_service_key:
     file: ./cert/generated/analytics-service.key
+  jaeger_crt:
+    file: ./cert/generated/jaeger.crt
+  jaeger_key:
+    file: ./cert/generated/jaeger.key
 
 volumes:
   auth_postgres_data:
