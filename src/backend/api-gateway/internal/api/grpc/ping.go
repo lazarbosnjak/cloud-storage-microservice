@@ -3,13 +3,11 @@ package grpc
 import (
 	"context"
 	pb "proto/api-gateway"
-	"time"
 
 	userping "api-gateway/internal/application/user/ping"
 )
 
 func (s *Server) Ping(_ context.Context, in *pb.PingRequest) (*pb.PingReply, error) {
-	time.Sleep(time.Second * 5)
 	return &pb.PingReply{Message: "hello from api-gateway"}, nil
 }
 

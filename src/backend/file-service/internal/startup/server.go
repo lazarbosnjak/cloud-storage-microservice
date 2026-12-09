@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/grpccommon"
 	"context"
 	"fmt"
 	"log/slog"
@@ -21,10 +22,13 @@ import (
 
 	pb "proto/file"
 
+	"github.com/sony/gobreaker"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -104,8 +108,46 @@ func (s *Server) run() error {
 		return fmt.Errorf("initialize file indexes: %w", err)
 	}
 
+	retryPolicies := map[string]grpccommon.RetryPolicy{
+		"/user.User/GetStorage": {
+			MaxAttempts:    3,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+		"/user.User/AdjustStorageUsage": {
+			MaxAttempts:    2,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+	}
+	policyFor := func(method string) (grpccommon.RetryPolicy, bool) {
+		p, ok := retryPolicies[method]
+		return p, ok
+	}
+
+	breakerSettings := gobreaker.Settings{
+		Name: "user-service",
+		ReadyToTrip: func(counts gobreaker.Counts) bool {
+			return counts.ConsecutiveFailures >= uint32(s.config.BreakerFailureThreshold)
+		},
+		Timeout:  s.config.BreakerCooldown,
+		Interval: s.config.BreakerIntervalCounter,
+	}
+
 	s.logger.Info("file indexes initialized successfully")
-	quotaClient, err := userclient.NewClient(s.config.UserServiceAddress, s.config.UserServiceTimeout)
+	quotaClient, err := userclient.NewClient(
+		s.config.UserServiceAddress,
+		s.config.UserServiceTimeout,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithChainUnaryInterceptor(
+			grpccommon.NewBreakerInterceptor(breakerSettings),
+			grpccommon.NewRetryInterceptor(policyFor, s.logger),
+			grpccommon.DefaultTimeoutInterceptor(s.config.DefaultGlobalRequestTimeout),
+		),
+	)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
 	}

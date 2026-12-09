@@ -1,8 +1,11 @@
 package startup
 
 import (
+	"api-gateway/internal/startup/config"
+	"common/grpccommon"
 	"fmt"
 
+	"github.com/sony/gobreaker"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -29,7 +32,7 @@ func (s *Server) dialServices() (*serviceConns, func(), error) {
 	}
 
 	dial := func(name, addr string) (*grpc.ClientConn, error) {
-		conn, err := dialGRPC(addr)
+		conn, err := dialGRPC(*s.config, name, addr)
 		if err != nil {
 			closeAll()
 			return nil, fmt.Errorf("create %s gRPC connection: %w", name, err)
@@ -42,16 +45,16 @@ func (s *Server) dialServices() (*serviceConns, func(), error) {
 		conns serviceConns
 		err   error
 	)
-	if conns.user, err = dial("user", s.config.UserServiceGRPCAddr); err != nil {
+	if conns.user, err = dial("user-service", s.config.UserServiceGRPCAddr); err != nil {
 		return nil, nil, err
 	}
-	if conns.auth, err = dial("auth", s.config.AuthServiceGRPCAddr); err != nil {
+	if conns.auth, err = dial("auth-service", s.config.AuthServiceGRPCAddr); err != nil {
 		return nil, nil, err
 	}
-	if conns.file, err = dial("file", s.config.FileServiceGRPCAddr); err != nil {
+	if conns.file, err = dial("file-service", s.config.FileServiceGRPCAddr); err != nil {
 		return nil, nil, err
 	}
-	if conns.notification, err = dial("notification", s.config.NotificationServiceGRPCAddr); err != nil {
+	if conns.notification, err = dial("notification-service", s.config.NotificationServiceGRPCAddr); err != nil {
 		return nil, nil, err
 	}
 
@@ -64,10 +67,21 @@ func (s *Server) closeConn(name string, conn *grpc.ClientConn) {
 	}
 }
 
-func dialGRPC(addr string) (*grpc.ClientConn, error) {
+func dialGRPC(config config.Config, name string, addr string) (*grpc.ClientConn, error) {
+
+	breakerSettings := gobreaker.Settings{
+		Name: name,
+		ReadyToTrip: func(counts gobreaker.Counts) bool {
+			return counts.ConsecutiveFailures >= uint32(config.BreakerFailureThreshold)
+		},
+		Timeout:  config.BreakerCooldown,
+		Interval: config.BreakerIntervalCounter,
+	}
+
+	// order of WithChainUnaryInterceptor is important because we don't want to give timeout to service that is open (circuit breaker open)
 	return grpc.NewClient(
 		addr,
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
-	)
+		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(config.DefaultGlobalRequestTimeout)))
 }

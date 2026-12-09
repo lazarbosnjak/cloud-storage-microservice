@@ -4,7 +4,6 @@ import (
 	"context"
 	"log/slog"
 	authPb "proto/auth"
-	"time"
 
 	"api-gateway/internal/application/auth"
 )
@@ -49,8 +48,6 @@ func (c *GRPCClient) Register(ctx context.Context, dto auth.RegisterUserDTO) err
 }
 
 func (c *GRPCClient) Login(ctx context.Context, dto auth.LoginDTO) (*auth.LoginResponseDTO, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
 
 	req := &authPb.SignInRequest{
 		Email:    dto.Email,
@@ -114,8 +111,6 @@ func (c *GRPCClient) VerifyRegistration(ctx context.Context, dto auth.VerifyRegi
 }
 
 func (c *GRPCClient) VerifyOtp(ctx context.Context, dto auth.VerifyOtpDTO) (*auth.VerifyOtpResponseDTO, error) {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
 
 	res, err := c.client.VerifyOtp(ctx, &authPb.VerifyOtpRequest{
 		OtpChallenge: dto.ChallengeID,
@@ -133,8 +128,6 @@ func (c *GRPCClient) VerifyOtp(ctx context.Context, dto auth.VerifyOtpDTO) (*aut
 }
 
 func (c *GRPCClient) ChangePassword(ctx context.Context, dto auth.ChangePasswordDTO) error {
-	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
-	defer cancel()
 
 	_, err := c.client.ChangePassword(ctx, &authPb.ChangePasswordRequest{
 		Email:           dto.Email,

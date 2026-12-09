@@ -8,9 +8,12 @@ import (
 )
 
 func (s *Server) Ping(ctx context.Context, in *pb.PingRequest) (*pb.PingReply, error) {
-	// TODO: move handler creation to a different file
+	// FIXME: move handler creation to a different file
 	handler := ping.NewHandler()
 	message := handler.Handle(ctx)
+
+	// // Used for testing purposes
+	// time.Sleep(20 * time.Second)
 
 	reply := &pb.PingReply{
 		Message: message,

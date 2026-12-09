@@ -34,3 +34,9 @@ func (c *UserClient) CreateUser(ctx context.Context, user *service.CreateUserDTO
 
 	return nil
 }
+
+func (c *UserClient) PingUser(ctx context.Context) {
+
+	// This was used for testing purposes. It may come handy later
+	// _, _ = c.client.Ping(ctx, &userpb.PingRequest{})
+}

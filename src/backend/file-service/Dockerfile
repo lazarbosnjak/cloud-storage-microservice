@@ -8,6 +8,8 @@ COPY ./file-service/go.mod ./file-service/go.sum ./file-service/
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/file-service
 
 RUN go mod download
