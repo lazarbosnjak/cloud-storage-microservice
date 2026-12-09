@@ -8,6 +8,8 @@ COPY ./notification-service/go.mod ./notification-service/go.sum ./notification-
 
 COPY ./proto ./proto
 
+COPY ./common ./common
+
 WORKDIR /backend/notification-service
 
 RUN go mod download

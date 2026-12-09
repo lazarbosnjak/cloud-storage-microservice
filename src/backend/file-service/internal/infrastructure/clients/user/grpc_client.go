@@ -1,14 +1,20 @@
 package user
 
 import (
+	"common/grpccommon"
+	"common/tlsconfig"
 	"context"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"file-service/internal/domain/quota"
+	"file-service/internal/startup/config"
 
 	pb "proto/user"
 
+	"github.com/sony/gobreaker"
+	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -23,10 +29,56 @@ type Client struct {
 var _ quota.Client = (*Client)(nil)
 
 func NewClient(
-	address string,
-	timeout time.Duration,
+	cfg *config.Config,
 	opts ...grpc.DialOption,
 ) (*Client, error) {
+	address := cfg.UserServiceAddress
+	timeout := cfg.UserServiceTimeout
+	tlsConfigFiles := cfg.TLSConfigFiles
+
+	creds, err := tlsconfig.ClientCredentials(tlsconfig.Files(tlsConfigFiles))
+	if err != nil {
+		return nil, err
+	}
+
+	retryPolicies := map[string]grpccommon.RetryPolicy{
+		"/user.User/GetStorage": {
+			MaxAttempts:    3,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+		"/user.User/AdjustStorageUsage": {
+			MaxAttempts:    2,
+			BaseBackoff:    100 * time.Millisecond,
+			MaxBackoff:     time.Second,
+			RetryableCodes: []codes.Code{codes.Unavailable},
+		},
+	}
+	policyFor := func(method string) (grpccommon.RetryPolicy, bool) {
+		p, ok := retryPolicies[method]
+		return p, ok
+	}
+
+	breakerSettings := gobreaker.Settings{
+		Name: "user-service",
+		ReadyToTrip: func(counts gobreaker.Counts) bool {
+			return counts.ConsecutiveFailures >= uint32(cfg.BreakerFailureThreshold)
+		},
+		Timeout:  cfg.BreakerCooldown,
+		Interval: cfg.BreakerIntervalCounter,
+	}
+
+	opts = append(opts,
+		grpc.WithTransportCredentials(creds),
+		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
+		grpc.WithChainUnaryInterceptor(
+			grpccommon.NewBreakerInterceptor(breakerSettings),
+			grpccommon.NewRetryInterceptor(policyFor, &slog.Logger{}),
+			grpccommon.DefaultTimeoutInterceptor(cfg.DefaultGlobalRequestTimeout),
+		),
+	)
+
 	connection, err := grpc.NewClient(
 		address,
 		opts...,

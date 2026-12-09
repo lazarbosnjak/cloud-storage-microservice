@@ -9,6 +9,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.47.0
 	golang.org/x/sync v0.24.0
 	proto v0.0.1
+	common v0.0.1
 )
 
 require (
@@ -41,3 +42,5 @@ require (
 )
 
 replace proto => ../proto
+
+replace common => ../common

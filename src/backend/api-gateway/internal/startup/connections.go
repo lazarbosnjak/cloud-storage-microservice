@@ -1,14 +1,15 @@
 package startup
 
 import (
-	"api-gateway/internal/startup/config"
 	"common/grpccommon"
+	"common/tlsconfig"
 	"fmt"
+
+	"api-gateway/internal/startup/config"
 
 	"github.com/sony/gobreaker"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 type serviceConns struct {
@@ -68,6 +69,10 @@ func (s *Server) closeConn(name string, conn *grpc.ClientConn) {
 }
 
 func dialGRPC(config config.Config, name string, addr string) (*grpc.ClientConn, error) {
+	creds, err := tlsconfig.ClientCredentials(tlsconfig.Files(config.TLSConfigFiles))
+	if err != nil {
+		return nil, err
+	}
 
 	breakerSettings := gobreaker.Settings{
 		Name: name,
@@ -81,7 +86,7 @@ func dialGRPC(config config.Config, name string, addr string) (*grpc.ClientConn,
 	// order of WithChainUnaryInterceptor is important because we don't want to give timeout to service that is open (circuit breaker open)
 	return grpc.NewClient(
 		addr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(creds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 		grpc.WithChainUnaryInterceptor(grpccommon.NewBreakerInterceptor(breakerSettings), grpccommon.DefaultTimeoutInterceptor(config.DefaultGlobalRequestTimeout)))
 }

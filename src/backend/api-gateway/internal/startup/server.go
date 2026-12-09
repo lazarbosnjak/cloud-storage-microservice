@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"context"
 	"errors"
 	"fmt"
@@ -58,7 +59,12 @@ func (s *Server) run() error {
 	defer closeConns()
 
 	// gRPC server
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
 	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 	pb.RegisterApiGatewayServer(grpcServer, s.newAPIServer(conns))
@@ -89,7 +95,9 @@ func (s *Server) run() error {
 
 	g.Go(func() error {
 		s.logger.Info("REST server started", "port", s.config.RestServerPort)
-		if err := rest.server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := rest.server.ListenAndServeTLS(
+			"", "", // takes config from rest.go
+		); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return fmt.Errorf("rest server error: %w", err)
 		}
 		return nil

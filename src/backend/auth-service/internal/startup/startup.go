@@ -1,6 +1,8 @@
 package startup
 
 import (
+	"common/grpccommon"
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"log/slog"
@@ -19,7 +21,6 @@ import (
 	"auth-service/internal/startup/config"
 	"auth-service/internal/token"
 
-	"common/grpccommon"
 	pb "proto/auth"
 
 	"github.com/sony/gobreaker"
@@ -28,7 +29,6 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/reflection"
 )
 
@@ -91,6 +91,11 @@ func (s *Service) run() error {
 		return err
 	}
 
+	clientCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
+
 	retryPolicies := map[string]grpccommon.RetryPolicy{
 		"/user.User/Ping": {
 			MaxAttempts:    3,
@@ -134,7 +139,7 @@ func (s *Service) run() error {
 
 	userConn, err := grpc.NewClient(
 		s.config.Service.UserServiceGRPCAddr,
-		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithTransportCredentials(clientCreds),
 		grpc.WithStatsHandler(otelgrpc.NewClientHandler()),
 		grpc.WithChainUnaryInterceptor(
 			grpccommon.NewBreakerInterceptor(breakerSettings),
@@ -180,7 +185,12 @@ func (s *Service) run() error {
 	}
 
 	// Setting up grpc server and allowing direct access to external network via grpc
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(cfg.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
 	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
 		grpc.UnaryInterceptor(handler.LoggingInterceptor),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)

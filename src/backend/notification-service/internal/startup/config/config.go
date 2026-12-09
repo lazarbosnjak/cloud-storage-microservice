@@ -9,6 +9,8 @@ type Config struct {
 	Cassandra *cassandra
 
 	Tracing *tracing
+
+	TLSConfigFiles TLSConfigFiles
 }
 
 func NewConfig() *Config {
@@ -17,5 +19,7 @@ func NewConfig() *Config {
 		GracefulShutdownTimeout: getDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
 		Cassandra:               newCassandraConfig(),
 		Tracing:                 newTracingConfig(),
+
+		TLSConfigFiles: loadTLSConfigFiles(),
 	}
 }

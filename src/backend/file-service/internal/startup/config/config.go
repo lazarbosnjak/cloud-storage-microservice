@@ -27,6 +27,8 @@ type Config struct {
 	TracingOTLPEndpoint string
 	TracingServiceName  string
 
+	TLSConfigFiles TLSConfigFiles
+
 	DefaultGlobalRequestTimeout time.Duration
 	BreakerFailureThreshold     uint
 	BreakerCooldown             time.Duration
@@ -34,7 +36,6 @@ type Config struct {
 }
 
 func NewConfig() (*Config, error) {
-
 	port := read("GRPC_PORT")
 	gracefulTimeout := readDuration("GRACEFUL_SHUTDOWN_TIMEOUT")
 	mongoHost := read("MONGO_HOST")
@@ -72,6 +73,8 @@ func NewConfig() (*Config, error) {
 
 		TracingOTLPEndpoint: tracingOTLPEndpoint,
 		TracingServiceName:  tracingServiceName,
+
+		TLSConfigFiles: loadTLSConfigFiles(),
 
 		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
 		BreakerFailureThreshold:     uint(breakerFailureThreshold),

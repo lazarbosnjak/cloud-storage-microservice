@@ -1,0 +1,47 @@
+service:
+  extensions: [jaeger_storage, jaeger_query, healthcheckv2]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [jaeger_storage_exporter]
+
+extensions:
+  jaeger_storage:
+    backends:
+      memstore:
+        memory:
+          max_traces: 100000
+
+  jaeger_query:
+    http:
+      endpoint: 0.0.0.0:16686
+      tls:
+        cert_file: /run/secrets/tls.crt
+        key_file: /run/secrets/tls.key
+        min_version: "1.2"
+    storage:
+      traces: memstore
+
+  healthcheckv2:
+    use_v2: true
+    http:
+      endpoint: 0.0.0.0:13133
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+        tls:
+          cert_file: /run/secrets/tls.crt
+          key_file: /run/secrets/tls.key
+          client_ca_file: /run/secrets/ca.crt
+          min_version: "1.3"
+
+processors:
+  batch:
+
+exporters:
+  jaeger_storage_exporter:
+    trace_storage: memstore

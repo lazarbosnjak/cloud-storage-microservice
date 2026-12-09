@@ -1,6 +1,7 @@
 package startup
 
 import (
+	"common/tlsconfig"
 	"context"
 	"fmt"
 	"log/slog"
@@ -61,7 +62,12 @@ func (s *Server) run() error {
 		}
 	}()
 
+	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.cfg.TLSConfigFiles))
+	if err != nil {
+		return err
+	}
 	grpcServer := grpc.NewServer(
+		grpc.Creds(creds),
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 

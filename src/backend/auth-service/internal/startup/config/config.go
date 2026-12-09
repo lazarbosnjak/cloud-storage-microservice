@@ -1,13 +1,14 @@
 package config
 
 import (
-	"auth-service/internal/domain"
 	"fmt"
 	"log/slog"
 	"net/url"
 	"os"
 	"strconv"
 	"time"
+
+	"auth-service/internal/domain"
 )
 
 type Postgres struct {
@@ -95,10 +96,13 @@ type Config struct {
 	OTPPolicy         OTPPolicy
 	VerificationToken VerificationToken
 	Tracing           Tracing
+	TLSConfigFiles    TLSConfigFiles
 }
 
 func Load() (*Config, error) {
 	l := &loader{}
+
+	// TODO: little cleanup wouldn't hurt...
 
 	cfg := Config{
 		Postgres: Postgres{
@@ -162,6 +166,7 @@ func Load() (*Config, error) {
 			OtpMaxAttempts:     uint8(l.integer("OTP_MAX_ATTEMPTS", 5)),
 			OtpChallengeLength: uint8(l.integer("OTP_CHALLENGE_LENGTH", 43)),
 		},
+		TLSConfigFiles: loadTLSConfigFiles(),
 	}
 
 	if err := l.err(); err != nil {

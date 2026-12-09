@@ -7,6 +7,8 @@ type Config struct {
 	GracefulShutdownTimeout time.Duration
 
 	Tracing *tracing
+
+	TLSConfigFiles TLSConfigFiles
 }
 
 func NewConfig() *Config {
@@ -14,5 +16,7 @@ func NewConfig() *Config {
 		GrpcPort:                getString("GRPC_PORT"),
 		GracefulShutdownTimeout: getDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
 		Tracing:                 newTracingConfig(),
+
+		TLSConfigFiles: loadTLSConfigFiles(),
 	}
 }
