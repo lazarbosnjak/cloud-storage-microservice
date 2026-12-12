@@ -125,6 +125,35 @@ services:
         target: tls.crt
       - source: sharing_service_key
         target: tls.key
+    depends_on:
+      sharing-service-neo4j:
+        condition: service_healthy
+
+  sharing-service-neo4j:
+    image: neo4j:5.26.35
+    container_name: sharing-service-neo4j
+    ports:
+      # bolt
+      - "7687:7687"
+      # http
+      - "7474:7474"
+      # https
+      - "7473:7473"
+    # Docker healtcheck - checks if database is "alive"
+    healthcheck:
+      # test: [ "CMD-SHELL", "echo RETURN 1 | cypher-shell -a <NEO4J_dbms_connector_bolt_listen__address> -u <user defined username> -p <user defined password> || exit 1" ]
+      test:
+        [
+          "CMD-SHELL",
+          "echo RETURN 1 | cypher-shell -a bolt://sharing-service-neo4j:7687 -u neo4j -p password123 || exit 1",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      - NEO4J_AUTH=neo4j/password123
+    volumes:
+      - sharing_service_data:/data
 
   notification-service:
     image: notification-service
@@ -272,3 +301,4 @@ volumes:
   user_mongo_data:
   file_mongo_data:
   notification_service_cass_store:
+  sharing_service_data:

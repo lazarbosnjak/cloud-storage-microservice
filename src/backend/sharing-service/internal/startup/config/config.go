@@ -5,10 +5,9 @@ import "time"
 type Config struct {
 	GrpcPort                string
 	GracefulShutdownTimeout time.Duration
-
-	Tracing *tracing
-
-	TLSConfigFiles TLSConfigFiles
+	Tracing                 *tracing
+	TLSConfigFiles          TLSConfigFiles
+	Neo4J                   neo4J
 }
 
 func NewConfig() *Config {
@@ -18,5 +17,7 @@ func NewConfig() *Config {
 		Tracing:                 newTracingConfig(),
 
 		TLSConfigFiles: loadTLSConfigFiles(),
+
+		Neo4J: loadNeo4JConfig(),
 	}
 }

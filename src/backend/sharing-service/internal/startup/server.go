@@ -12,6 +12,8 @@ import (
 	"time"
 
 	sharinggrpc "sharing-service/internal/api/grpc"
+	"sharing-service/internal/domain/model"
+	"sharing-service/internal/infrastructure/repository"
 	"sharing-service/internal/infrastructure/tracing"
 	"sharing-service/internal/startup/config"
 
@@ -76,6 +78,39 @@ func (s *Server) run() error {
 	lis, err := net.Listen("tcp", grpcAddr)
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", grpcAddr, err)
+	}
+
+	//////////////////////////////
+	//////////////////////////////
+	// FIXME: REMOVE
+	client, err := repository.NewNeo4JClient(ctx, s.cfg)
+	if err != nil {
+		return err
+	}
+	group := &model.Group{
+		ID:   "",
+		Name: "Group1",
+		Owner: model.User{
+			ID:   "01a2142e-7492-7e33-88c0-2560dbabc6e9",
+			Name: "Lazar",
+		},
+		Members: []model.User{
+			{
+				ID:   "01a2142e-7492-73c5-92df-17eddcfa8619",
+				Name: "Alice",
+			},
+			{
+				ID:   "01a2142e-7492-799f-ae39-e45efcb167b3",
+				Name: "Bob",
+			},
+			{
+				ID:   "01a2142e-7492-77cd-9d8e-7e5e65237227",
+				Name: "Casey",
+			},
+		},
+	}
+	if err := client.CreateGroup(ctx, group); err != nil {
+		return err
 	}
 
 	g, gctx := errgroup.WithContext(ctx)
