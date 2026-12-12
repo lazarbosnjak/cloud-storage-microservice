@@ -94,6 +94,8 @@ services:
     depends_on:
       mongo-file-service:
         condition: service_healthy
+      silo-file-service:
+        condition: service_healthy
 
   mongo-file-service:
     image: mongo:9.0
@@ -110,6 +112,20 @@ services:
     volumes:
       - file_mongo_data:/data/db
 
+  silo-file-service:
+    image: pgsty/silo:latest
+    container_name: silo-file-service
+    restart: unless-stopped
+    command: server /data
+    env_file: ./file-service/.env
+    healthcheck:
+      test: ["CMD", "silo", "healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    volumes:
+      - file_silo_data:/data
+  
   sharing-service:
     image: sharing-service
     container_name: sharing-service
@@ -271,4 +287,5 @@ volumes:
   auth_postgres_data:
   user_mongo_data:
   file_mongo_data:
+  file_silo_data:
   notification_service_cass_store:
