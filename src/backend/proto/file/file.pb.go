@@ -1013,6 +1013,306 @@ func (x *FolderMetadataReply) GetUpdatedAt() string {
 	return ""
 }
 
+type PresignUploadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Size          uint64                 `protobuf:"varint,2,opt,name=size,proto3" json:"size,omitempty"`
+	ContentType   string                 `protobuf:"bytes,3,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	ParentId      string                 `protobuf:"bytes,4,opt,name=parent_id,json=parentId,proto3" json:"parent_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,5,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PresignUploadRequest) Reset() {
+	*x = PresignUploadRequest{}
+	mi := &file_file_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PresignUploadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PresignUploadRequest) ProtoMessage() {}
+
+func (x *PresignUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PresignUploadRequest.ProtoReflect.Descriptor instead.
+func (*PresignUploadRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *PresignUploadRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PresignUploadRequest) GetSize() uint64 {
+	if x != nil {
+		return x.Size
+	}
+	return 0
+}
+
+func (x *PresignUploadRequest) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *PresignUploadRequest) GetParentId() string {
+	if x != nil {
+		return x.ParentId
+	}
+	return ""
+}
+
+func (x *PresignUploadRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type PresignUploadReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileId        string                 `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	StorageKey    string                 `protobuf:"bytes,2,opt,name=storage_key,json=storageKey,proto3" json:"storage_key,omitempty"`
+	UploadUrl     string                 `protobuf:"bytes,3,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
+	FormFields    map[string]string      `protobuf:"bytes,4,rep,name=form_fields,json=formFields,proto3" json:"form_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PresignUploadReply) Reset() {
+	*x = PresignUploadReply{}
+	mi := &file_file_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PresignUploadReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PresignUploadReply) ProtoMessage() {}
+
+func (x *PresignUploadReply) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PresignUploadReply.ProtoReflect.Descriptor instead.
+func (*PresignUploadReply) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *PresignUploadReply) GetFileId() string {
+	if x != nil {
+		return x.FileId
+	}
+	return ""
+}
+
+func (x *PresignUploadReply) GetStorageKey() string {
+	if x != nil {
+		return x.StorageKey
+	}
+	return ""
+}
+
+func (x *PresignUploadReply) GetUploadUrl() string {
+	if x != nil {
+		return x.UploadUrl
+	}
+	return ""
+}
+
+func (x *PresignUploadReply) GetFormFields() map[string]string {
+	if x != nil {
+		return x.FormFields
+	}
+	return nil
+}
+
+type ConfirmUploadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileId        string                 `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ConfirmUploadRequest) Reset() {
+	*x = ConfirmUploadRequest{}
+	mi := &file_file_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConfirmUploadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConfirmUploadRequest) ProtoMessage() {}
+
+func (x *ConfirmUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConfirmUploadRequest.ProtoReflect.Descriptor instead.
+func (*ConfirmUploadRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ConfirmUploadRequest) GetFileId() string {
+	if x != nil {
+		return x.FileId
+	}
+	return ""
+}
+
+func (x *ConfirmUploadRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type PresignDownloadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileId        string                 `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PresignDownloadRequest) Reset() {
+	*x = PresignDownloadRequest{}
+	mi := &file_file_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PresignDownloadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PresignDownloadRequest) ProtoMessage() {}
+
+func (x *PresignDownloadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PresignDownloadRequest.ProtoReflect.Descriptor instead.
+func (*PresignDownloadRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *PresignDownloadRequest) GetFileId() string {
+	if x != nil {
+		return x.FileId
+	}
+	return ""
+}
+
+func (x *PresignDownloadRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type PresignDownloadReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	ExpiresAt     string                 `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PresignDownloadReply) Reset() {
+	*x = PresignDownloadReply{}
+	mi := &file_file_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PresignDownloadReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PresignDownloadReply) ProtoMessage() {}
+
+func (x *PresignDownloadReply) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PresignDownloadReply.ProtoReflect.Descriptor instead.
+func (*PresignDownloadReply) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *PresignDownloadReply) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *PresignDownloadReply) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
 var File_file_proto protoreflect.FileDescriptor
 
 const file_file_proto_rawDesc = "" +
@@ -1095,7 +1395,34 @@ const file_file_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x05 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x06 \x01(\tR\tupdatedAt2\xc6\x03\n" +
+	"updated_at\x18\x06 \x01(\tR\tupdatedAt\"\x99\x01\n" +
+	"\x14PresignUploadRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04size\x18\x02 \x01(\x04R\x04size\x12!\n" +
+	"\fcontent_type\x18\x03 \x01(\tR\vcontentType\x12\x1b\n" +
+	"\tparent_id\x18\x04 \x01(\tR\bparentId\x12\x19\n" +
+	"\bowner_id\x18\x05 \x01(\tR\aownerId\"\xf2\x01\n" +
+	"\x12PresignUploadReply\x12\x17\n" +
+	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x1f\n" +
+	"\vstorage_key\x18\x02 \x01(\tR\n" +
+	"storageKey\x12\x1d\n" +
+	"\n" +
+	"upload_url\x18\x03 \x01(\tR\tuploadUrl\x12D\n" +
+	"\vform_fields\x18\x04 \x03(\v2#.PresignUploadReply.FormFieldsEntryR\n" +
+	"formFields\x1a=\n" +
+	"\x0fFormFieldsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"J\n" +
+	"\x14ConfirmUploadRequest\x12\x17\n" +
+	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\"L\n" +
+	"\x16PresignDownloadRequest\x12\x17\n" +
+	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\"G\n" +
+	"\x14PresignDownloadReply\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt2\x88\x05\n" +
 	"\x04File\x12\"\n" +
 	"\x04Ping\x12\f.PingRequest\x1a\n" +
 	".PingReply\"\x00\x124\n" +
@@ -1107,7 +1434,10 @@ const file_file_proto_rawDesc = "" +
 	"\fRenameFolder\x12\x14.RenameFolderRequest\x1a\x12.RenameFolderReply\"\x00\x12L\n" +
 	"\x12ListFolderContents\x12\x1a.ListFolderContentsRequest\x1a\x18.ListFolderContentsReply\"\x00\x120\n" +
 	"\aGetFile\x12\x0f.GetFileRequest\x1a\x12.FileMetadataReply\"\x00\x126\n" +
-	"\tGetFolder\x12\x11.GetFolderRequest\x1a\x14.FolderMetadataReply\"\x00B\fZ\n" +
+	"\tGetFolder\x12\x11.GetFolderRequest\x1a\x14.FolderMetadataReply\"\x00\x12=\n" +
+	"\rPresignUpload\x12\x15.PresignUploadRequest\x1a\x13.PresignUploadReply\"\x00\x12<\n" +
+	"\rConfirmUpload\x12\x15.ConfirmUploadRequest\x1a\x12.FileMetadataReply\"\x00\x12C\n" +
+	"\x0fPresignDownload\x12\x17.PresignDownloadRequest\x1a\x15.PresignDownloadReply\"\x00B\fZ\n" +
 	"proto/fileb\x06proto3"
 
 var (
@@ -1122,7 +1452,7 @@ func file_file_proto_rawDescGZIP() []byte {
 	return file_file_proto_rawDescData
 }
 
-var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_file_proto_goTypes = []any{
 	(*PingRequest)(nil),               // 0: PingRequest
 	(*PingReply)(nil),                 // 1: PingReply
@@ -1140,31 +1470,44 @@ var file_file_proto_goTypes = []any{
 	(*GetFolderRequest)(nil),          // 13: GetFolderRequest
 	(*FileMetadataReply)(nil),         // 14: FileMetadataReply
 	(*FolderMetadataReply)(nil),       // 15: FolderMetadataReply
+	(*PresignUploadRequest)(nil),      // 16: PresignUploadRequest
+	(*PresignUploadReply)(nil),        // 17: PresignUploadReply
+	(*ConfirmUploadRequest)(nil),      // 18: ConfirmUploadRequest
+	(*PresignDownloadRequest)(nil),    // 19: PresignDownloadRequest
+	(*PresignDownloadReply)(nil),      // 20: PresignDownloadReply
+	nil,                               // 21: PresignUploadReply.FormFieldsEntry
 }
 var file_file_proto_depIdxs = []int32{
 	15, // 0: ListFolderContentsReply.folders:type_name -> FolderMetadataReply
 	14, // 1: ListFolderContentsReply.files:type_name -> FileMetadataReply
-	0,  // 2: File.Ping:input_type -> PingRequest
-	2,  // 3: File.CreateFile:input_type -> CreateFileRequest
-	4,  // 4: File.CreateFolder:input_type -> CreateFolderRequest
-	6,  // 5: File.RenameFile:input_type -> RenameFileRequest
-	8,  // 6: File.RenameFolder:input_type -> RenameFolderRequest
-	10, // 7: File.ListFolderContents:input_type -> ListFolderContentsRequest
-	12, // 8: File.GetFile:input_type -> GetFileRequest
-	13, // 9: File.GetFolder:input_type -> GetFolderRequest
-	1,  // 10: File.Ping:output_type -> PingReply
-	3,  // 11: File.CreateFile:output_type -> CreateFileReply
-	5,  // 12: File.CreateFolder:output_type -> CreateFolderReply
-	7,  // 13: File.RenameFile:output_type -> RenameFileReply
-	9,  // 14: File.RenameFolder:output_type -> RenameFolderReply
-	11, // 15: File.ListFolderContents:output_type -> ListFolderContentsReply
-	14, // 16: File.GetFile:output_type -> FileMetadataReply
-	15, // 17: File.GetFolder:output_type -> FolderMetadataReply
-	10, // [10:18] is the sub-list for method output_type
-	2,  // [2:10] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	21, // 2: PresignUploadReply.form_fields:type_name -> PresignUploadReply.FormFieldsEntry
+	0,  // 3: File.Ping:input_type -> PingRequest
+	2,  // 4: File.CreateFile:input_type -> CreateFileRequest
+	4,  // 5: File.CreateFolder:input_type -> CreateFolderRequest
+	6,  // 6: File.RenameFile:input_type -> RenameFileRequest
+	8,  // 7: File.RenameFolder:input_type -> RenameFolderRequest
+	10, // 8: File.ListFolderContents:input_type -> ListFolderContentsRequest
+	12, // 9: File.GetFile:input_type -> GetFileRequest
+	13, // 10: File.GetFolder:input_type -> GetFolderRequest
+	16, // 11: File.PresignUpload:input_type -> PresignUploadRequest
+	18, // 12: File.ConfirmUpload:input_type -> ConfirmUploadRequest
+	19, // 13: File.PresignDownload:input_type -> PresignDownloadRequest
+	1,  // 14: File.Ping:output_type -> PingReply
+	3,  // 15: File.CreateFile:output_type -> CreateFileReply
+	5,  // 16: File.CreateFolder:output_type -> CreateFolderReply
+	7,  // 17: File.RenameFile:output_type -> RenameFileReply
+	9,  // 18: File.RenameFolder:output_type -> RenameFolderReply
+	11, // 19: File.ListFolderContents:output_type -> ListFolderContentsReply
+	14, // 20: File.GetFile:output_type -> FileMetadataReply
+	15, // 21: File.GetFolder:output_type -> FolderMetadataReply
+	17, // 22: File.PresignUpload:output_type -> PresignUploadReply
+	14, // 23: File.ConfirmUpload:output_type -> FileMetadataReply
+	20, // 24: File.PresignDownload:output_type -> PresignDownloadReply
+	14, // [14:25] is the sub-list for method output_type
+	3,  // [3:14] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_file_proto_init() }
@@ -1178,7 +1521,7 @@ func file_file_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_file_proto_rawDesc), len(file_file_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   16,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
