@@ -1,0 +1,11 @@
+package application
+
+import (
+	"context"
+
+	"sharing-service/internal/domain/model"
+)
+
+type Repository interface {
+	CreateGroup(ctx context.Context, group *model.Group) error
+}

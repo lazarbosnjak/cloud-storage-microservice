@@ -4,15 +4,25 @@ import (
 	"context"
 	"time"
 
+	groupcreate "sharing-service/internal/application/group/create"
+
 	pb "proto/sharing"
 )
 
 type Server struct {
 	pb.UnimplementedSharingServer
+
+	Handlers *Handlers
 }
 
-func NewServer() *Server {
-	return &Server{}
+type Handlers struct {
+	CreateGroup *groupcreate.Handler
+}
+
+func NewServer(handlers *Handlers) *Server {
+	return &Server{
+		Handlers: handlers,
+	}
 }
 
 func (s *Server) Ping(_ context.Context, _ *pb.PingRequest) (*pb.PingReply, error) {

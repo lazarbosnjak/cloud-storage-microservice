@@ -116,6 +116,8 @@ services:
     build:
       context: .
       dockerfile: ./sharing-service/Dockerfile
+    ports:
+      - 50054:50054
     env_file: ./sharing-service/.env
     environment: *tls-env
     secrets:
