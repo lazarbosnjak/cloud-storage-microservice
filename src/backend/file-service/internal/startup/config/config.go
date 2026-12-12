@@ -34,13 +34,15 @@ type Config struct {
 	BreakerCooldown             time.Duration
 	BreakerIntervalCounter      time.Duration
 
-	SiloEndpoint    string
-	SiloAccessKey   string
-	SiloSecretKey   string
-	SiloBucket      string
-	SiloPingTimeout time.Duration
-	MinioAccessKey  string
-	MinioSecretKey  string
+	SiloEndpoint      string
+	SiloAccessKey     string
+	SiloSecretKey     string
+	SiloBucket        string
+	SiloPingTimeout   time.Duration
+	MinioAccessKey    string
+	MinioSecretKey    string
+	SiloUploadURLTTL  time.Duration
+	SiloMaxUploadSize int64
 }
 
 func NewConfig() (*Config, error) {
@@ -73,6 +75,8 @@ func NewConfig() (*Config, error) {
 	siloSecretKey := read("SILO_ROOT_PASSWORD")
 	siloBucket := read("SILO_BUCKET")
 	siloPingTimeout := readDuration("SILO_PING_TIMEOUT")
+	siloUploadURLTTL := readDuration("SILO_UPLOAD_URL_TTL")
+	siloMaxUploadSize := readInt64("SILO_MAX_UPLOAD_SIZE")
 
 	return &Config{
 		GRPCPort:                port,
@@ -100,11 +104,13 @@ func NewConfig() (*Config, error) {
 		BreakerCooldown:             breakerCooldown,
 		BreakerIntervalCounter:      breakerIntervalCounter,
 
-		SiloEndpoint:    siloHost + ":" + siloPort,
-		SiloAccessKey:   siloAccessKey,
-		SiloSecretKey:   siloSecretKey,
-		SiloBucket:      siloBucket,
-		SiloPingTimeout: siloPingTimeout,
+		SiloEndpoint:      siloHost + ":" + siloPort,
+		SiloAccessKey:     siloAccessKey,
+		SiloSecretKey:     siloSecretKey,
+		SiloBucket:        siloBucket,
+		SiloPingTimeout:   siloPingTimeout,
+		SiloUploadURLTTL:  siloUploadURLTTL,
+		SiloMaxUploadSize: siloMaxUploadSize,
 	}, nil
 }
 
@@ -140,6 +146,19 @@ func readInteger(key string) int {
 	number, err := strconv.Atoi(value)
 	if err != nil {
 		slog.Error("convert string to int", "error", err)
+		return 0
+	}
+
+	return number
+}
+
+// reads key and converts to int64
+func readInt64(key string) int64 {
+	value := read(key)
+
+	number, err := strconv.ParseInt(value, 10, 64)
+	if err != nil {
+		slog.Error("parsing int64", "key", key, "error", err)
 		return 0
 	}
 
