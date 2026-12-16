@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 )
 
 func TestRenameFolderSuccess(t *testing.T) {
@@ -65,7 +64,7 @@ func TestRenameFolderInvalidInput(t *testing.T) {
 				OwnerID: "user-1",
 				Name:    "New Name",
 			},
-			wantErr: ErrInvalidFolderID,
+			wantErr: models.ErrInvalidFolderID,
 		},
 		{
 			name: "empty owner",
@@ -73,7 +72,7 @@ func TestRenameFolderInvalidInput(t *testing.T) {
 				ID:   "folder-1",
 				Name: "New Name",
 			},
-			wantErr: ErrInvalidOwner,
+			wantErr: models.ErrInvalidFolderOwner,
 		},
 		{
 			name: "empty name",
@@ -82,7 +81,7 @@ func TestRenameFolderInvalidInput(t *testing.T) {
 				OwnerID: "user-1",
 				Name:    " ",
 			},
-			wantErr: ErrInvalidName,
+			wantErr: models.ErrInvalidFolderName,
 		},
 	}
 
@@ -107,7 +106,7 @@ func TestRenameFolderNotFound(t *testing.T) {
 		Name:    "New Name",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -129,7 +128,7 @@ func TestRenameFolderDifferentOwner(t *testing.T) {
 		Name:    "Changed",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 

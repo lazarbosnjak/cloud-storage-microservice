@@ -93,35 +93,35 @@ func TestCreateFileInvalidInput(t *testing.T) {
 			change: func(c *CreateCommand) {
 				c.Name = " "
 			},
-			want: ErrInvalidName,
+			want: models.ErrInvalidFileName,
 		},
 		{
 			name: "empty owner",
 			change: func(c *CreateCommand) {
 				c.OwnerID = ""
 			},
-			want: ErrInvalidOwner,
+			want: models.ErrInvalidFileOwner,
 		},
 		{
 			name: "zero size",
 			change: func(c *CreateCommand) {
 				c.Size = 0
 			},
-			want: ErrInvalidSize,
+			want: models.ErrInvalidFileSize,
 		},
 		{
 			name: "empty content type",
 			change: func(c *CreateCommand) {
 				c.ContentType = ""
 			},
-			want: ErrInvalidContentType,
+			want: models.ErrInvalidFileContentType,
 		},
 		{
 			name: "empty storage key",
 			change: func(c *CreateCommand) {
 				c.StorageKey = ""
 			},
-			want: ErrInvalidStorageKey,
+			want: models.ErrInvalidFileStorageKey,
 		},
 	}
 
@@ -169,12 +169,12 @@ func TestCreateFileParentOwnership(t *testing.T) {
 				ID:      "folder-123",
 				OwnerID: "another-user",
 			},
-			want: ErrInvalidParent,
+			want: models.ErrInvalidFileParent,
 		},
 		{
 			name: "missing parent",
-			err:  repository.ErrNotFound,
-			want: ErrInvalidParent,
+			err:  models.ErrResourceNotFound,
+			want: models.ErrInvalidFileParent,
 		},
 	}
 

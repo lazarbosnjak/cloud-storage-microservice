@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 )
 
 func TestGetFolderSuccess(t *testing.T) {
@@ -45,7 +44,7 @@ func TestGetFolderNotFound(t *testing.T) {
 		GetQuery{ID: "missing", OwnerID: "user-1"},
 	)
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -65,7 +64,7 @@ func TestGetFolderDifferentOwner(t *testing.T) {
 		GetQuery{ID: "folder-1", OwnerID: "user-1"},
 	)
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -81,12 +80,12 @@ func TestGetFolderInvalidArguments(t *testing.T) {
 		{
 			name:  "empty ID",
 			query: GetQuery{OwnerID: "user-1"},
-			want:  ErrInvalidFolderID,
+			want:  models.ErrInvalidFolderID,
 		},
 		{
 			name:  "empty owner",
 			query: GetQuery{ID: "folder-1"},
-			want:  ErrInvalidOwner,
+			want:  models.ErrInvalidFolderOwner,
 		},
 	}
 

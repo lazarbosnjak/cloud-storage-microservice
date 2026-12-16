@@ -53,19 +53,19 @@ func (h *UploadHandler) Handle(
 	ownerID := strings.TrimSpace(cmd.OwnerID)
 
 	if name == "" {
-		return nil, ErrInvalidName
+		return nil, models.ErrInvalidFileName
 	}
 
 	if ownerID == "" {
-		return nil, ErrInvalidOwner
+		return nil, models.ErrInvalidFileOwner
 	}
 
 	if cmd.Size == 0 || cmd.Size > math.MaxInt64 {
-		return nil, ErrInvalidSize
+		return nil, models.ErrInvalidFileSize
 	}
 
 	if contentType == "" {
-		return nil, ErrInvalidContentType
+		return nil, models.ErrInvalidFileContentType
 	}
 
 	h.mu.Lock()
@@ -78,8 +78,8 @@ func (h *UploadHandler) Handle(
 	if parentID != "" {
 		parent, err := h.folderRepository.GetByID(ctx, parentID)
 
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, ErrInvalidParent
+		if errors.Is(err, models.ErrResourceNotFound) {
+			return nil, models.ErrInvalidFileParent
 		}
 
 		if err != nil {
@@ -87,7 +87,7 @@ func (h *UploadHandler) Handle(
 		}
 
 		if parent == nil || parent.OwnerID != ownerID {
-			return nil, ErrInvalidParent
+			return nil, models.ErrInvalidFileParent
 		}
 	}
 
@@ -98,7 +98,7 @@ func (h *UploadHandler) Handle(
 		ownerID,
 	)
 
-	if err != nil && !errors.Is(err, repository.ErrNotFound) {
+	if err != nil && !errors.Is(err, models.ErrResourceNotFound) {
 		return nil, fmt.Errorf("find existing file: %w", err)
 	}
 
@@ -136,7 +136,7 @@ func (h *UploadHandler) Handle(
 	}
 
 	if existing.Size > math.MaxInt64 {
-		return nil, ErrInvalidSize
+		return nil, models.ErrInvalidFileSize
 	}
 
 	delta := int64(cmd.Size) - int64(existing.Size)

@@ -35,7 +35,7 @@ func (r *uploadFileRepo) GetByNameAndParent(
 	}
 
 	if r.existing == nil {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return r.existing, nil
@@ -333,7 +333,7 @@ func TestUploadInvalidParent(t *testing.T) {
 		cmd,
 	)
 
-	if !errors.Is(err, ErrInvalidParent) {
+	if !errors.Is(err, models.ErrInvalidFileParent) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
@@ -351,27 +351,27 @@ func TestUploadInvalidInput(t *testing.T) {
 		{
 			"empty name",
 			func(c *UploadCommand) { c.Name = "" },
-			ErrInvalidName,
+			models.ErrInvalidFileName,
 		},
 		{
 			"empty owner",
 			func(c *UploadCommand) { c.OwnerID = "" },
-			ErrInvalidOwner,
+			models.ErrInvalidFileOwner,
 		},
 		{
 			"zero size",
 			func(c *UploadCommand) { c.Size = 0 },
-			ErrInvalidSize,
+			models.ErrInvalidFileSize,
 		},
 		{
 			"size overflow",
 			func(c *UploadCommand) { c.Size = ^uint64(0) },
-			ErrInvalidSize,
+			models.ErrInvalidFileSize,
 		},
 		{
 			"empty content type",
 			func(c *UploadCommand) { c.ContentType = "" },
-			ErrInvalidContentType,
+			models.ErrInvalidFileContentType,
 		},
 	}
 

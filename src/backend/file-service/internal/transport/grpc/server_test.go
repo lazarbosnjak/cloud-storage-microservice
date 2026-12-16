@@ -9,7 +9,6 @@ import (
 	"file-service/internal/application/folder"
 	"file-service/internal/application/ping"
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 
 	pb "proto/file"
 
@@ -49,7 +48,7 @@ func (r *fakeFolderRepository) GetByID(
 
 	f, ok := r.folders[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return f, nil
@@ -68,7 +67,7 @@ func (r *fakeFolderRepository) Rename(
 
 	folder, ok := r.folders[id]
 	if !ok || folder.OwnerID != ownerID {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	folder.Name = name

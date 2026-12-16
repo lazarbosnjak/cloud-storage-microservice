@@ -8,7 +8,6 @@ import (
 	"file-service/internal/application/file"
 	"file-service/internal/application/folder"
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 
 	pb "proto/file"
 
@@ -48,7 +47,7 @@ func (r *fakeGRPCFileRepository) GetByID(
 
 	value, ok := r.files[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return value, nil
@@ -65,7 +64,7 @@ func (r *fakeGRPCFileRepository) Rename(
 
 	value, ok := r.files[id]
 	if !ok || value.OwnerID != ownerID {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	value.Name = name
@@ -377,7 +376,7 @@ func (r *fakeGRPCFileRepository) GetByNameAndParent(
 		}
 	}
 
-	return nil, repository.ErrNotFound
+	return nil, models.ErrResourceNotFound
 }
 
 func (r *fakeGRPCFileRepository) UpdateVersion(
@@ -396,7 +395,7 @@ func (r *fakeGRPCFileRepository) UpdateVersion(
 		existing.ParentID != value.ParentID ||
 		existing.Name != value.Name ||
 		!existing.UpdatedAt.Equal(expectedUpdatedAt) {
-		return repository.ErrVersionConflict
+		return models.ErrFileVersionConflict
 	}
 
 	updated := *value

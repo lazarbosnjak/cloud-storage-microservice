@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 )
 
 type fakeFileRepository struct {
@@ -42,7 +41,7 @@ func (r *fakeFileRepository) GetByID(
 
 	file, ok := r.files[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return file, nil
@@ -61,7 +60,7 @@ func (r *fakeFileRepository) Rename(
 
 	file, ok := r.files[id]
 	if !ok || file.OwnerID != ownerID {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	file.Name = name
@@ -131,7 +130,7 @@ func TestRenameFileInvalidInput(t *testing.T) {
 				OwnerID: "user-1",
 				Name:    "new.txt",
 			},
-			wantErr: ErrInvalidFileID,
+			wantErr: models.ErrInvalidFileID,
 		},
 		{
 			name: "empty owner",
@@ -139,7 +138,7 @@ func TestRenameFileInvalidInput(t *testing.T) {
 				ID:   "file-1",
 				Name: "new.txt",
 			},
-			wantErr: ErrInvalidOwner,
+			wantErr: models.ErrInvalidFileOwner,
 		},
 		{
 			name: "empty name",
@@ -148,7 +147,7 @@ func TestRenameFileInvalidInput(t *testing.T) {
 				OwnerID: "user-1",
 				Name:    " ",
 			},
-			wantErr: ErrInvalidName,
+			wantErr: models.ErrInvalidFileName,
 		},
 	}
 
@@ -173,7 +172,7 @@ func TestRenameFileNotFound(t *testing.T) {
 		Name:    "new.txt",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -195,7 +194,7 @@ func TestRenameFileDifferentOwner(t *testing.T) {
 		Name:    "changed.txt",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 

@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 )
 
 type fakeGetFileRepository struct {
@@ -36,7 +35,7 @@ func (r *fakeGetFileRepository) GetByID(
 
 	value, ok := r.files[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return value, nil
@@ -101,7 +100,7 @@ func TestGetFileNotFound(t *testing.T) {
 		GetQuery{ID: "missing", OwnerID: "user-1"},
 	)
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -121,7 +120,7 @@ func TestGetFileDifferentOwner(t *testing.T) {
 		GetQuery{ID: "file-1", OwnerID: "user-1"},
 	)
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -137,12 +136,12 @@ func TestGetFileInvalidArguments(t *testing.T) {
 		{
 			name:  "empty ID",
 			query: GetQuery{OwnerID: "user-1"},
-			want:  ErrInvalidFileID,
+			want:  models.ErrInvalidFileID,
 		},
 		{
 			name:  "empty owner",
 			query: GetQuery{ID: "file-1"},
-			want:  ErrInvalidOwner,
+			want:  models.ErrInvalidFileOwner,
 		},
 	}
 

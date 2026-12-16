@@ -37,7 +37,7 @@ func (r *fileRepository) Create(
 	_, err := r.collection.InsertOne(ctx, file)
 
 	if mongo.IsDuplicateKeyError(err) {
-		return repository.ErrFileAlreadyExists
+		return models.ErrFileAlreadyExists
 	}
 
 	if err != nil {
@@ -60,7 +60,7 @@ func (r *fileRepository) GetByID(
 
 	if err != nil {
 		if errors.Is(err, mongo.ErrNoDocuments) {
-			return nil, repository.ErrNotFound
+			return nil, models.ErrResourceNotFound
 		}
 		return nil, fmt.Errorf("failed to get file metadata: %w", err)
 	}
@@ -88,7 +88,7 @@ func (r *fileRepository) Rename(
 		},
 	)
 	if mongo.IsDuplicateKeyError(err) {
-		return repository.ErrFileAlreadyExists
+		return models.ErrFileAlreadyExists
 	}
 
 	if err != nil {
@@ -96,7 +96,7 @@ func (r *fileRepository) Rename(
 	}
 
 	if result.MatchedCount == 0 {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	return nil
@@ -142,7 +142,7 @@ func (r *fileRepository) GetByNameAndParent(
 	).Decode(&file)
 
 	if errors.Is(err, mongo.ErrNoDocuments) {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	if err != nil {
@@ -191,7 +191,7 @@ func (r *fileRepository) UpdateVersion(
 	}
 
 	if result.MatchedCount == 0 {
-		return repository.ErrVersionConflict
+		return models.ErrFileVersionConflict
 	}
 
 	return nil

@@ -13,8 +13,6 @@ import (
 	"file-service/internal/infrastructure/database"
 	"file-service/internal/startup/config"
 
-	domainrepo "file-service/internal/domain/repository"
-
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
@@ -187,7 +185,7 @@ func TestFileRepositoryGetByIDNotFound(t *testing.T) {
 
 	file, err := repo.GetByID(ctx, id)
 
-	if !errors.Is(err, domainrepo.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("Expected mongo.ErrNoDocuments, got: %v", err)
 	}
 
@@ -206,7 +204,7 @@ func TestFolderRepositoryGetByIDNotFound(t *testing.T) {
 
 	folder, err := repo.GetByID(ctx, id)
 
-	if !errors.Is(err, domainrepo.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("Expected mongo.ErrNoDocuments, got: %v", err)
 	}
 

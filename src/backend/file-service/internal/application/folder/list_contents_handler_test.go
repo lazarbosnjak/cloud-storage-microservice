@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 	"time"
 )
 
@@ -42,7 +41,7 @@ func (r *fakeListFileRepository) GetByID(
 
 	file, ok := r.files[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return file, nil
@@ -61,7 +60,7 @@ func (r *fakeListFileRepository) Rename(
 
 	file, ok := r.files[id]
 	if !ok || file.OwnerID != ownerID {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	file.Name = name
@@ -193,7 +192,7 @@ func TestListFolderContentsNotFound(t *testing.T) {
 		OwnerID:  "user-1",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -216,7 +215,7 @@ func TestListFolderContentsDifferentOwner(t *testing.T) {
 		OwnerID:  "user-1",
 	})
 
-	if !errors.Is(err, repository.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 }
@@ -232,7 +231,7 @@ func TestListFolderContentsInvalidOwner(t *testing.T) {
 		OwnerID:  " ",
 	})
 
-	if !errors.Is(err, ErrInvalidOwner) {
+	if !errors.Is(err, models.ErrInvalidFolderOwner) {
 		t.Fatalf("expected ErrInvalidOwner, got %v", err)
 	}
 }

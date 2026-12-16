@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -12,12 +11,6 @@ import (
 
 	"file-service/internal/domain/models"
 	"file-service/internal/domain/repository"
-)
-
-var (
-	ErrInvalidName   = errors.New("folder name cannot be empty")
-	ErrInvalidOwner  = errors.New("folder owner cannot be empty")
-	ErrInvalidParent = errors.New("parent folder not found or inaccessible")
 )
 
 type CreateHandler struct {
@@ -44,12 +37,12 @@ func (h *CreateHandler) Handle(
 
 	if name == "" {
 		slog.Warn("folder creation rejected: empty name")
-		return nil, ErrInvalidName
+		return nil, models.ErrInvalidFolderName
 	}
 
 	if ownerID == "" {
 		slog.Warn("folder creation rejected: empty owner ID")
-		return nil, ErrInvalidOwner
+		return nil, models.ErrInvalidFolderOwner
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -61,12 +54,12 @@ func (h *CreateHandler) Handle(
 		parent, err := h.repository.GetByID(ctx, parentID)
 		if err != nil {
 			slog.Error("failed to retrieve parent folder", "err", err)
-			return nil, fmt.Errorf("%w: %v", ErrInvalidParent, err)
+			return nil, fmt.Errorf("%w: %v", models.ErrInvalidFolderParent, err)
 		}
 
 		if parent == nil || parent.OwnerID != ownerID {
 			slog.Warn("folder creation rejected: invalid parent folder")
-			return nil, ErrInvalidParent
+			return nil, models.ErrInvalidFolderParent
 		}
 	}
 

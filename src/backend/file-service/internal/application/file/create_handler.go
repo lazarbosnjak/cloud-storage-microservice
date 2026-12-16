@@ -13,13 +13,6 @@ import (
 	"file-service/internal/domain/repository"
 )
 
-var (
-	ErrInvalidSize        = errors.New("file size must be greater than zero")
-	ErrInvalidContentType = errors.New("file content type cannot be empty")
-	ErrInvalidStorageKey  = errors.New("file storage key cannot be empty")
-	ErrInvalidParent      = errors.New("parent folder not found or inaccessible")
-)
-
 type CreateHandler struct {
 	fileRepository   repository.FileRepository
 	folderRepository repository.FolderRepository
@@ -55,23 +48,23 @@ func (h *CreateHandler) Handle(
 	ownerID := strings.TrimSpace(cmd.OwnerID)
 
 	if name == "" {
-		return nil, ErrInvalidName
+		return nil, models.ErrInvalidFileName
 	}
 
 	if ownerID == "" {
-		return nil, ErrInvalidOwner
+		return nil, models.ErrInvalidFileOwner
 	}
 
 	if cmd.Size == 0 {
-		return nil, ErrInvalidSize
+		return nil, models.ErrInvalidFileSize
 	}
 
 	if contentType == "" {
-		return nil, ErrInvalidContentType
+		return nil, models.ErrInvalidFileContentType
 	}
 
 	if storageKey == "" {
-		return nil, ErrInvalidStorageKey
+		return nil, models.ErrInvalidFileStorageKey
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -81,14 +74,14 @@ func (h *CreateHandler) Handle(
 	if parentID != "" {
 		parent, err := h.folderRepository.GetByID(ctx, parentID)
 		if err != nil {
-			if errors.Is(err, repository.ErrNotFound) {
-				return nil, ErrInvalidParent
+			if errors.Is(err, models.ErrResourceNotFound) {
+				return nil, models.ErrInvalidFileParent
 			}
 			return nil, fmt.Errorf("get parent folder: %w", err)
 		}
 
 		if parent == nil || parent.OwnerID != ownerID {
-			return nil, ErrInvalidParent
+			return nil, models.ErrInvalidFileParent
 		}
 	}
 

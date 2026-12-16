@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"file-service/internal/domain/models"
-	domainrepo "file-service/internal/domain/repository"
 
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -93,7 +92,7 @@ func TestFileRepositoryRenameIntegration(t *testing.T) {
 		updatedAt,
 	)
 
-	if !errors.Is(err, domainrepo.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 
@@ -160,7 +159,7 @@ func TestFolderRepositoryRenameIntegration(t *testing.T) {
 		updatedAt,
 	)
 
-	if !errors.Is(err, domainrepo.ErrNotFound) {
+	if !errors.Is(err, models.ErrResourceNotFound) {
 		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 

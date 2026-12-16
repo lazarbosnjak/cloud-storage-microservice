@@ -55,7 +55,7 @@ func (r *folderRepository) GetByID(
 
 	if err != nil {
 		if errors.Is(err, mongo.ErrNoDocuments) {
-			return nil, repository.ErrNotFound
+			return nil, models.ErrResourceNotFound
 		}
 
 		slog.Error("failed to retrieve folder metadata from MongoDB", "err", err)
@@ -91,7 +91,7 @@ func (r *folderRepository) Rename(
 	}
 
 	if result.MatchedCount == 0 {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	return nil

@@ -11,7 +11,6 @@ import (
 	"file-service/internal/application/ping"
 	"file-service/internal/domain/models"
 	"file-service/internal/domain/quota"
-	"file-service/internal/domain/repository"
 
 	pb "proto/file"
 
@@ -71,27 +70,27 @@ func mapError(err error) error {
 		slog.Error("user storage unavailable", "err", err)
 		return status.Error(codes.Unavailable, "user storage unavailable")
 
-	case errors.Is(err, repository.ErrFileAlreadyExists):
+	case errors.Is(err, models.ErrFileAlreadyExists):
 		return status.Error(codes.AlreadyExists, "file with the same name already exists")
 
-	case errors.Is(err, repository.ErrVersionConflict):
+	case errors.Is(err, models.ErrFileVersionConflict):
 		slog.Warn("file version conflict")
 		return status.Error(codes.Aborted, "file version conflict")
 
-	case errors.Is(err, repository.ErrNotFound),
-		errors.Is(err, folder.ErrInvalidParent),
-		errors.Is(err, file.ErrInvalidParent):
+	case errors.Is(err, models.ErrResourceNotFound),
+		errors.Is(err, models.ErrInvalidFolderParent),
+		errors.Is(err, models.ErrInvalidFileParent):
 		return status.Error(codes.NotFound, "resource not found")
 
-	case errors.Is(err, file.ErrInvalidFileID),
-		errors.Is(err, folder.ErrInvalidFolderID),
-		errors.Is(err, file.ErrInvalidName),
-		errors.Is(err, folder.ErrInvalidName),
-		errors.Is(err, file.ErrInvalidOwner),
-		errors.Is(err, folder.ErrInvalidOwner),
-		errors.Is(err, file.ErrInvalidSize),
-		errors.Is(err, file.ErrInvalidContentType),
-		errors.Is(err, file.ErrInvalidStorageKey):
+	case errors.Is(err, models.ErrInvalidFileID),
+		errors.Is(err, models.ErrInvalidFolderID),
+		errors.Is(err, models.ErrInvalidFileName),
+		errors.Is(err, models.ErrInvalidFolderName),
+		errors.Is(err, models.ErrInvalidFileOwner),
+		errors.Is(err, models.ErrInvalidFolderOwner),
+		errors.Is(err, models.ErrInvalidFileSize),
+		errors.Is(err, models.ErrInvalidFileContentType),
+		errors.Is(err, models.ErrInvalidFileStorageKey):
 		return status.Error(codes.InvalidArgument, err.Error())
 
 	case errors.Is(err, context.Canceled):

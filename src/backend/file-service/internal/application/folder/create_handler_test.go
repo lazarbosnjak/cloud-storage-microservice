@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/repository"
 )
 
 type fakeFolderRepository struct {
@@ -40,7 +39,7 @@ func (r *fakeFolderRepository) GetByID(
 	}
 	folder, ok := r.folders[id]
 	if !ok {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 	return folder, nil
 }
@@ -58,7 +57,7 @@ func (r *fakeFolderRepository) Rename(
 
 	folder, ok := r.folders[id]
 	if !ok || folder.OwnerID != ownerID {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	folder.Name = name
@@ -140,7 +139,7 @@ func TestCreateFolderInvalidParent(t *testing.T) {
 		},
 	)
 
-	if !errors.Is(err, ErrInvalidParent) {
+	if !errors.Is(err, models.ErrInvalidFolderParent) {
 		t.Fatalf("expected ErrInvalidParent, got %v", err)
 	}
 }
@@ -163,7 +162,7 @@ func TestCreateFolderDifferentOwner(t *testing.T) {
 		},
 	)
 
-	if !errors.Is(err, ErrInvalidParent) {
+	if !errors.Is(err, models.ErrInvalidFolderParent) {
 		t.Fatalf("expected ErrInvalidParent, got %v", err)
 	}
 }
@@ -179,14 +178,14 @@ func TestCreateFolderInvalidInput(t *testing.T) {
 			command: CreateCommand{
 				OwnerID: "user-1",
 			},
-			wantErr: ErrInvalidName,
+			wantErr: models.ErrInvalidFolderName,
 		},
 		{
 			name: "empty owner",
 			command: CreateCommand{
 				Name: "Documents",
 			},
-			wantErr: ErrInvalidOwner,
+			wantErr: models.ErrInvalidFolderOwner,
 		},
 	}
 
