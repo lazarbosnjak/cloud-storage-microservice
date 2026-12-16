@@ -247,6 +247,14 @@ services:
       - "${JAEGER_UI_PORT}:16686"
     user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
     command: ["--config=file:/etc/jaeger/config.yaml"]
+    # Jaeger v2 always exports its own spans via OTLP to localhost:4317, in plaintext
+    # by default. Our OTLP receiver requires mTLS, so point the self-tracing exporter
+    # at it over TLS with Jaeger's own cert (SAN includes localhost, EKU includes clientAuth).
+    environment:
+      OTEL_EXPORTER_OTLP_ENDPOINT: "https://localhost:4317"
+      OTEL_EXPORTER_OTLP_CERTIFICATE: /run/secrets/ca.crt
+      OTEL_EXPORTER_OTLP_CLIENT_CERTIFICATE: /run/secrets/tls.crt
+      OTEL_EXPORTER_OTLP_CLIENT_KEY: /run/secrets/tls.key
     volumes:
       - ./jaeger/config.yaml:/etc/jaeger/config.yaml:ro
     secrets:
