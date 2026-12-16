@@ -11,11 +11,10 @@ func (s *Server) CreateGroup(
 	ctx context.Context,
 	in *pb.CreateGroupRequest,
 ) (*pb.CreateGroupResponse, error) {
-	var members []model.User
+	var members []*model.User
 	for _, member := range in.Members {
-		m := model.User{
-			ID:   member.Id,
-			Name: member.Name,
+		m := &model.User{
+			ID: member.Id,
 		}
 		members = append(members, m)
 	}
@@ -23,9 +22,8 @@ func (s *Server) CreateGroup(
 	group := &model.Group{
 		ID:   "",
 		Name: in.Name,
-		Owner: model.User{
-			ID:   in.Owner.Id,
-			Name: in.Owner.Name,
+		Owner: &model.User{
+			ID: in.Owner.Id,
 		},
 		Members: members,
 	}

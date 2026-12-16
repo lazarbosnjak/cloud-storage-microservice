@@ -5,6 +5,7 @@ go 1.26.10
 require (
 	common v0.0.1
 	github.com/neo4j/neo4j-go-driver/v6 v6.4.0
+	github.com/sony/gobreaker v1.0.0
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.72.0
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0

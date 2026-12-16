@@ -47,7 +47,12 @@ func (s *Server) run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	tp, err := tracing.NewTracerProvider(ctx, s.cfg.Tracing.OTLPEndpoint, s.cfg.Tracing.Servicename)
+	tracingCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(s.cfg.TLSConfigFiles))
+	if err != nil {
+		return fmt.Errorf("load tracing tls credentials: %w", err)
+	}
+
+	tp, err := tracing.NewTracerProvider(ctx, s.cfg.Tracing.OTLPEndpoint, s.cfg.Tracing.Servicename, tracingCreds)
 	if err != nil {
 		return fmt.Errorf("initiating tracer provider: %w", err)
 	}
@@ -59,6 +64,12 @@ func (s *Server) run() error {
 		}
 	}()
 
+	conns, closeConns, err := s.dialServices()
+	if err != nil {
+		return err
+	}
+	defer closeConns()
+
 	creds, err := tlsconfig.ServerCredentials(tlsconfig.Files(s.cfg.TLSConfigFiles))
 	if err != nil {
 		return err
@@ -68,7 +79,7 @@ func (s *Server) run() error {
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 
-	grpcAPIServer, err := s.newAPIServer(ctx)
+	grpcAPIServer, err := s.newAPIServer(ctx, conns)
 	if err != nil {
 		return err
 	}

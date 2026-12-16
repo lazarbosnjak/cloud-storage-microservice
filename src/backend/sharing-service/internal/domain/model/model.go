@@ -8,6 +8,6 @@ type User struct {
 type Group struct {
 	ID      string
 	Name    string
-	Owner   User
-	Members []User
+	Owner   *User
+	Members []*User
 }
