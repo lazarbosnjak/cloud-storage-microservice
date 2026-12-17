@@ -353,6 +353,94 @@ func (*UpdateGroupResponse) Descriptor() ([]byte, []int) {
 	return file_sharing_proto_rawDescGZIP(), []int{6}
 }
 
+type DeleteGroupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	Owner         *User                  `protobuf:"bytes,2,opt,name=owner,proto3" json:"owner,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGroupRequest) Reset() {
+	*x = DeleteGroupRequest{}
+	mi := &file_sharing_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGroupRequest) ProtoMessage() {}
+
+func (x *DeleteGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGroupRequest.ProtoReflect.Descriptor instead.
+func (*DeleteGroupRequest) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *DeleteGroupRequest) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+func (x *DeleteGroupRequest) GetOwner() *User {
+	if x != nil {
+		return x.Owner
+	}
+	return nil
+}
+
+type DeleteGroupResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteGroupResponse) Reset() {
+	*x = DeleteGroupResponse{}
+	mi := &file_sharing_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteGroupResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteGroupResponse) ProtoMessage() {}
+
+func (x *DeleteGroupResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteGroupResponse.ProtoReflect.Descriptor instead.
+func (*DeleteGroupResponse) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{8}
+}
+
 var File_sharing_proto protoreflect.FileDescriptor
 
 const file_sharing_proto_rawDesc = "" +
@@ -374,12 +462,17 @@ const file_sharing_proto_rawDesc = "" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
 	"\x05owner\x18\x03 \x01(\v2\x05.UserR\x05owner\x12\x1f\n" +
 	"\amembers\x18\x04 \x03(\v2\x05.UserR\amembers\"\x15\n" +
-	"\x13UpdateGroupResponse2\xa5\x01\n" +
+	"\x13UpdateGroupResponse\"L\n" +
+	"\x12DeleteGroupRequest\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x1b\n" +
+	"\x05owner\x18\x02 \x01(\v2\x05.UserR\x05owner\"\x15\n" +
+	"\x13DeleteGroupResponse2\xe1\x01\n" +
 	"\aSharing\x12\"\n" +
 	"\x04Ping\x12\f.PingRequest\x1a\n" +
 	".PingReply\"\x00\x12:\n" +
 	"\vCreateGroup\x12\x13.CreateGroupRequest\x1a\x14.CreateGroupResponse\"\x00\x12:\n" +
-	"\vUpdateGroup\x12\x13.UpdateGroupRequest\x1a\x14.UpdateGroupResponse\"\x00B\x0fZ\rproto/sharingb\x06proto3"
+	"\vUpdateGroup\x12\x13.UpdateGroupRequest\x1a\x14.UpdateGroupResponse\"\x00\x12:\n" +
+	"\vDeleteGroup\x12\x13.DeleteGroupRequest\x1a\x14.DeleteGroupResponse\"\x00B\x0fZ\rproto/sharingb\x06proto3"
 
 var (
 	file_sharing_proto_rawDescOnce sync.Once
@@ -393,7 +486,7 @@ func file_sharing_proto_rawDescGZIP() []byte {
 	return file_sharing_proto_rawDescData
 }
 
-var file_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_sharing_proto_goTypes = []any{
 	(*PingRequest)(nil),         // 0: PingRequest
 	(*PingReply)(nil),           // 1: PingReply
@@ -402,23 +495,28 @@ var file_sharing_proto_goTypes = []any{
 	(*CreateGroupResponse)(nil), // 4: CreateGroupResponse
 	(*UpdateGroupRequest)(nil),  // 5: UpdateGroupRequest
 	(*UpdateGroupResponse)(nil), // 6: UpdateGroupResponse
+	(*DeleteGroupRequest)(nil),  // 7: DeleteGroupRequest
+	(*DeleteGroupResponse)(nil), // 8: DeleteGroupResponse
 }
 var file_sharing_proto_depIdxs = []int32{
 	2, // 0: CreateGroupRequest.owner:type_name -> User
 	2, // 1: CreateGroupRequest.members:type_name -> User
 	2, // 2: UpdateGroupRequest.owner:type_name -> User
 	2, // 3: UpdateGroupRequest.members:type_name -> User
-	0, // 4: Sharing.Ping:input_type -> PingRequest
-	3, // 5: Sharing.CreateGroup:input_type -> CreateGroupRequest
-	5, // 6: Sharing.UpdateGroup:input_type -> UpdateGroupRequest
-	1, // 7: Sharing.Ping:output_type -> PingReply
-	4, // 8: Sharing.CreateGroup:output_type -> CreateGroupResponse
-	6, // 9: Sharing.UpdateGroup:output_type -> UpdateGroupResponse
-	7, // [7:10] is the sub-list for method output_type
-	4, // [4:7] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	2, // 4: DeleteGroupRequest.owner:type_name -> User
+	0, // 5: Sharing.Ping:input_type -> PingRequest
+	3, // 6: Sharing.CreateGroup:input_type -> CreateGroupRequest
+	5, // 7: Sharing.UpdateGroup:input_type -> UpdateGroupRequest
+	7, // 8: Sharing.DeleteGroup:input_type -> DeleteGroupRequest
+	1, // 9: Sharing.Ping:output_type -> PingReply
+	4, // 10: Sharing.CreateGroup:output_type -> CreateGroupResponse
+	6, // 11: Sharing.UpdateGroup:output_type -> UpdateGroupResponse
+	8, // 12: Sharing.DeleteGroup:output_type -> DeleteGroupResponse
+	9, // [9:13] is the sub-list for method output_type
+	5, // [5:9] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_sharing_proto_init() }
@@ -432,7 +530,7 @@ func file_sharing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sharing_proto_rawDesc), len(file_sharing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

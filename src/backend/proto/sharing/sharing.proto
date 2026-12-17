@@ -6,6 +6,7 @@ service Sharing {
   rpc Ping(PingRequest) returns (PingReply) {}
   rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse) {}
   rpc UpdateGroup(UpdateGroupRequest) returns (UpdateGroupResponse) {}
+  rpc DeleteGroup(DeleteGroupRequest) returns (DeleteGroupResponse) {}
 }
 
 message PingRequest {}
@@ -36,3 +37,10 @@ message UpdateGroupRequest {
 }
 
 message UpdateGroupResponse {}
+
+message DeleteGroupRequest {
+  string group_id = 1;
+  User owner = 2;
+}
+
+message DeleteGroupResponse {}

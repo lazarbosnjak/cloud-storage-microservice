@@ -9,4 +9,5 @@ import (
 type Repository interface {
 	CreateGroup(ctx context.Context, group *model.Group) error
 	UpdateGroup(ctx context.Context, group *model.Group) error
+	DeleteGroup(ctx context.Context, groupID string, ownerID string) error
 }

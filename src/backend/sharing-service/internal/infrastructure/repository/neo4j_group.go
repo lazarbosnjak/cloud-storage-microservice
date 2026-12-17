@@ -157,3 +157,61 @@ func (c *Neo4JClient) UpdateGroup(
 
 	return nil
 }
+
+func (c *Neo4JClient) DeleteGroup(
+	ctx context.Context,
+	groupID string,
+	ownerID string,
+) error {
+	session := c.driver.NewSession(ctx, neo4j.SessionConfig{
+		DatabaseName: dbName,
+	})
+	defer func() {
+		if err := session.Close(ctx); err != nil {
+			slog.Error("neo4j session close", "err", err)
+		}
+	}()
+
+	_, err := session.ExecuteWrite(ctx,
+		func(tx neo4j.ManagedTransaction) (any, error) {
+			cypher := `
+			MATCH (:User {id: $ownerId})-[:OWNS]->(group :Group {id: $groupId})
+			OPTIONAL MATCH (user :User)-->(group)
+			WITH group, collect(DISTINCT user) AS users
+			DETACH DELETE group
+
+			WITH users
+			FOREACH (user IN [u IN users WHERE NOT EXISTS { (u)--() }] |
+				DELETE user
+			)
+
+			RETURN true AS deleted
+			`
+
+			params := map[string]any{
+				"ownerId": ownerID,
+				"groupId": groupID,
+			}
+
+			result, err := tx.Run(ctx, cypher, params)
+			if err != nil {
+				return nil, fmt.Errorf("DeleteGroup managed transaction: %w", err)
+			}
+
+			if !result.Next(ctx) {
+				if err := result.Err(); err != nil {
+					return nil, fmt.Errorf("DeleteGroup managed transaction: %w", err)
+				}
+
+				return nil, model.ErrGroupNotFound
+			}
+
+			return nil, nil
+		},
+	)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

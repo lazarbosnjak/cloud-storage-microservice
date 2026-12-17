@@ -22,6 +22,7 @@ const (
 	Sharing_Ping_FullMethodName        = "/Sharing/Ping"
 	Sharing_CreateGroup_FullMethodName = "/Sharing/CreateGroup"
 	Sharing_UpdateGroup_FullMethodName = "/Sharing/UpdateGroup"
+	Sharing_DeleteGroup_FullMethodName = "/Sharing/DeleteGroup"
 )
 
 // SharingClient is the client API for Sharing service.
@@ -31,6 +32,7 @@ type SharingClient interface {
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingReply, error)
 	CreateGroup(ctx context.Context, in *CreateGroupRequest, opts ...grpc.CallOption) (*CreateGroupResponse, error)
 	UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*UpdateGroupResponse, error)
+	DeleteGroup(ctx context.Context, in *DeleteGroupRequest, opts ...grpc.CallOption) (*DeleteGroupResponse, error)
 }
 
 type sharingClient struct {
@@ -71,6 +73,16 @@ func (c *sharingClient) UpdateGroup(ctx context.Context, in *UpdateGroupRequest,
 	return out, nil
 }
 
+func (c *sharingClient) DeleteGroup(ctx context.Context, in *DeleteGroupRequest, opts ...grpc.CallOption) (*DeleteGroupResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteGroupResponse)
+	err := c.cc.Invoke(ctx, Sharing_DeleteGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SharingServer is the server API for Sharing service.
 // All implementations must embed UnimplementedSharingServer
 // for forward compatibility.
@@ -78,6 +90,7 @@ type SharingServer interface {
 	Ping(context.Context, *PingRequest) (*PingReply, error)
 	CreateGroup(context.Context, *CreateGroupRequest) (*CreateGroupResponse, error)
 	UpdateGroup(context.Context, *UpdateGroupRequest) (*UpdateGroupResponse, error)
+	DeleteGroup(context.Context, *DeleteGroupRequest) (*DeleteGroupResponse, error)
 	mustEmbedUnimplementedSharingServer()
 }
 
@@ -96,6 +109,9 @@ func (UnimplementedSharingServer) CreateGroup(context.Context, *CreateGroupReque
 }
 func (UnimplementedSharingServer) UpdateGroup(context.Context, *UpdateGroupRequest) (*UpdateGroupResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateGroup not implemented")
+}
+func (UnimplementedSharingServer) DeleteGroup(context.Context, *DeleteGroupRequest) (*DeleteGroupResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGroup not implemented")
 }
 func (UnimplementedSharingServer) mustEmbedUnimplementedSharingServer() {}
 func (UnimplementedSharingServer) testEmbeddedByValue()                 {}
@@ -172,6 +188,24 @@ func _Sharing_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Sharing_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SharingServer).DeleteGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sharing_DeleteGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SharingServer).DeleteGroup(ctx, req.(*DeleteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Sharing_ServiceDesc is the grpc.ServiceDesc for Sharing service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -190,6 +224,10 @@ var Sharing_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "UpdateGroup",
 			Handler:    _Sharing_UpdateGroup_Handler,
+		},
+		{
+			MethodName: "DeleteGroup",
+			Handler:    _Sharing_DeleteGroup_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

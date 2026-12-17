@@ -5,6 +5,7 @@ import (
 	"errors"
 	pb "proto/sharing"
 
+	groupdelete "sharing-service/internal/application/group/delete"
 	groupupdate "sharing-service/internal/application/group/update"
 	"sharing-service/internal/domain/model"
 
@@ -88,5 +89,40 @@ func updateGroupError(err error) error {
 
 	default:
 		return status.Error(codes.Internal, "update group failed")
+	}
+}
+
+func (s *Server) DeleteGroup(
+	ctx context.Context,
+	in *pb.DeleteGroupRequest,
+) (*pb.DeleteGroupResponse, error) {
+	err := s.Handlers.DeleteGroup.Handle(
+		ctx,
+		in.GetGroupId(),
+		in.GetOwner().GetId(),
+	)
+	if err != nil {
+		return nil, deleteGroupError(err)
+	}
+
+	return &pb.DeleteGroupResponse{}, nil
+}
+
+func deleteGroupError(err error) error {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, "request canceled")
+
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
+
+	case errors.Is(err, groupdelete.ErrInvalidGroup):
+		return status.Error(codes.InvalidArgument, "invalid group")
+
+	case errors.Is(err, model.ErrGroupNotFound):
+		return status.Error(codes.NotFound, "group not found")
+
+	default:
+		return status.Error(codes.Internal, "delete group failed")
 	}
 }
