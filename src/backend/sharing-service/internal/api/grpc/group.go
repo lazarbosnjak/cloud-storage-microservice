@@ -5,6 +5,7 @@ import (
 	"errors"
 	pb "proto/sharing"
 
+	groupcreate "sharing-service/internal/application/group/create"
 	groupdelete "sharing-service/internal/application/group/delete"
 	groupupdate "sharing-service/internal/application/group/update"
 	"sharing-service/internal/domain/model"
@@ -36,12 +37,31 @@ func (s *Server) CreateGroup(
 
 	err := s.Handlers.CreateGroup.Handle(ctx, group)
 	if err != nil {
-		return nil, err
+		return nil, createGroupError(err)
 	}
 
 	return &pb.CreateGroupResponse{
 		GroupId: group.ID,
 	}, nil
+}
+
+func createGroupError(err error) error {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, "request canceled")
+
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
+
+	case errors.Is(err, groupcreate.ErrInvalidGroup):
+		return status.Error(codes.InvalidArgument, "invalid group")
+
+	case errors.Is(err, model.ErrUserNotFound):
+		return status.Error(codes.InvalidArgument, err.Error())
+
+	default:
+		return status.Error(codes.Internal, "create group failed")
+	}
 }
 
 func (s *Server) UpdateGroup(

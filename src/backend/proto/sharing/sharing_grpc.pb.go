@@ -19,10 +19,10 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Sharing_Ping_FullMethodName        = "/Sharing/Ping"
-	Sharing_CreateGroup_FullMethodName = "/Sharing/CreateGroup"
-	Sharing_UpdateGroup_FullMethodName = "/Sharing/UpdateGroup"
-	Sharing_DeleteGroup_FullMethodName = "/Sharing/DeleteGroup"
+	Sharing_Ping_FullMethodName        = "/sharing.Sharing/Ping"
+	Sharing_CreateGroup_FullMethodName = "/sharing.Sharing/CreateGroup"
+	Sharing_UpdateGroup_FullMethodName = "/sharing.Sharing/UpdateGroup"
+	Sharing_DeleteGroup_FullMethodName = "/sharing.Sharing/DeleteGroup"
 )
 
 // SharingClient is the client API for Sharing service.
@@ -210,7 +210,7 @@ func _Sharing_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec func
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
 var Sharing_ServiceDesc = grpc.ServiceDesc{
-	ServiceName: "Sharing",
+	ServiceName: "sharing.Sharing",
 	HandlerType: (*SharingServer)(nil),
 	Methods: []grpc.MethodDesc{
 		{

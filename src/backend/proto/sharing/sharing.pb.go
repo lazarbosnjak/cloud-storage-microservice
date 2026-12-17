@@ -445,34 +445,33 @@ var File_sharing_proto protoreflect.FileDescriptor
 
 const file_sharing_proto_rawDesc = "" +
 	"\n" +
-	"\rsharing.proto\"\r\n" +
+	"\rsharing.proto\x12\asharing\"\r\n" +
 	"\vPingRequest\"%\n" +
 	"\tPingReply\x12\x18\n" +
 	"\amessage\x18\x01 \x01(\tR\amessage\"\x16\n" +
 	"\x04User\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"f\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"v\n" +
 	"\x12CreateGroupRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
-	"\x05owner\x18\x02 \x01(\v2\x05.UserR\x05owner\x12\x1f\n" +
-	"\amembers\x18\x03 \x03(\v2\x05.UserR\amembers\"0\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
+	"\x05owner\x18\x02 \x01(\v2\r.sharing.UserR\x05owner\x12'\n" +
+	"\amembers\x18\x03 \x03(\v2\r.sharing.UserR\amembers\"0\n" +
 	"\x13CreateGroupResponse\x12\x19\n" +
-	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"\x81\x01\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"\x91\x01\n" +
 	"\x12UpdateGroupRequest\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x12\n" +
-	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1b\n" +
-	"\x05owner\x18\x03 \x01(\v2\x05.UserR\x05owner\x12\x1f\n" +
-	"\amembers\x18\x04 \x03(\v2\x05.UserR\amembers\"\x15\n" +
-	"\x13UpdateGroupResponse\"L\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
+	"\x05owner\x18\x03 \x01(\v2\r.sharing.UserR\x05owner\x12'\n" +
+	"\amembers\x18\x04 \x03(\v2\r.sharing.UserR\amembers\"\x15\n" +
+	"\x13UpdateGroupResponse\"T\n" +
 	"\x12DeleteGroupRequest\x12\x19\n" +
-	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12\x1b\n" +
-	"\x05owner\x18\x02 \x01(\v2\x05.UserR\x05owner\"\x15\n" +
-	"\x13DeleteGroupResponse2\xe1\x01\n" +
-	"\aSharing\x12\"\n" +
-	"\x04Ping\x12\f.PingRequest\x1a\n" +
-	".PingReply\"\x00\x12:\n" +
-	"\vCreateGroup\x12\x13.CreateGroupRequest\x1a\x14.CreateGroupResponse\"\x00\x12:\n" +
-	"\vUpdateGroup\x12\x13.UpdateGroupRequest\x1a\x14.UpdateGroupResponse\"\x00\x12:\n" +
-	"\vDeleteGroup\x12\x13.DeleteGroupRequest\x1a\x14.DeleteGroupResponse\"\x00B\x0fZ\rproto/sharingb\x06proto3"
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12#\n" +
+	"\x05owner\x18\x02 \x01(\v2\r.sharing.UserR\x05owner\"\x15\n" +
+	"\x13DeleteGroupResponse2\xa1\x02\n" +
+	"\aSharing\x122\n" +
+	"\x04Ping\x12\x14.sharing.PingRequest\x1a\x12.sharing.PingReply\"\x00\x12J\n" +
+	"\vCreateGroup\x12\x1b.sharing.CreateGroupRequest\x1a\x1c.sharing.CreateGroupResponse\"\x00\x12J\n" +
+	"\vUpdateGroup\x12\x1b.sharing.UpdateGroupRequest\x1a\x1c.sharing.UpdateGroupResponse\"\x00\x12J\n" +
+	"\vDeleteGroup\x12\x1b.sharing.DeleteGroupRequest\x1a\x1c.sharing.DeleteGroupResponse\"\x00B\x0fZ\rproto/sharingb\x06proto3"
 
 var (
 	file_sharing_proto_rawDescOnce sync.Once
@@ -488,30 +487,30 @@ func file_sharing_proto_rawDescGZIP() []byte {
 
 var file_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_sharing_proto_goTypes = []any{
-	(*PingRequest)(nil),         // 0: PingRequest
-	(*PingReply)(nil),           // 1: PingReply
-	(*User)(nil),                // 2: User
-	(*CreateGroupRequest)(nil),  // 3: CreateGroupRequest
-	(*CreateGroupResponse)(nil), // 4: CreateGroupResponse
-	(*UpdateGroupRequest)(nil),  // 5: UpdateGroupRequest
-	(*UpdateGroupResponse)(nil), // 6: UpdateGroupResponse
-	(*DeleteGroupRequest)(nil),  // 7: DeleteGroupRequest
-	(*DeleteGroupResponse)(nil), // 8: DeleteGroupResponse
+	(*PingRequest)(nil),         // 0: sharing.PingRequest
+	(*PingReply)(nil),           // 1: sharing.PingReply
+	(*User)(nil),                // 2: sharing.User
+	(*CreateGroupRequest)(nil),  // 3: sharing.CreateGroupRequest
+	(*CreateGroupResponse)(nil), // 4: sharing.CreateGroupResponse
+	(*UpdateGroupRequest)(nil),  // 5: sharing.UpdateGroupRequest
+	(*UpdateGroupResponse)(nil), // 6: sharing.UpdateGroupResponse
+	(*DeleteGroupRequest)(nil),  // 7: sharing.DeleteGroupRequest
+	(*DeleteGroupResponse)(nil), // 8: sharing.DeleteGroupResponse
 }
 var file_sharing_proto_depIdxs = []int32{
-	2, // 0: CreateGroupRequest.owner:type_name -> User
-	2, // 1: CreateGroupRequest.members:type_name -> User
-	2, // 2: UpdateGroupRequest.owner:type_name -> User
-	2, // 3: UpdateGroupRequest.members:type_name -> User
-	2, // 4: DeleteGroupRequest.owner:type_name -> User
-	0, // 5: Sharing.Ping:input_type -> PingRequest
-	3, // 6: Sharing.CreateGroup:input_type -> CreateGroupRequest
-	5, // 7: Sharing.UpdateGroup:input_type -> UpdateGroupRequest
-	7, // 8: Sharing.DeleteGroup:input_type -> DeleteGroupRequest
-	1, // 9: Sharing.Ping:output_type -> PingReply
-	4, // 10: Sharing.CreateGroup:output_type -> CreateGroupResponse
-	6, // 11: Sharing.UpdateGroup:output_type -> UpdateGroupResponse
-	8, // 12: Sharing.DeleteGroup:output_type -> DeleteGroupResponse
+	2, // 0: sharing.CreateGroupRequest.owner:type_name -> sharing.User
+	2, // 1: sharing.CreateGroupRequest.members:type_name -> sharing.User
+	2, // 2: sharing.UpdateGroupRequest.owner:type_name -> sharing.User
+	2, // 3: sharing.UpdateGroupRequest.members:type_name -> sharing.User
+	2, // 4: sharing.DeleteGroupRequest.owner:type_name -> sharing.User
+	0, // 5: sharing.Sharing.Ping:input_type -> sharing.PingRequest
+	3, // 6: sharing.Sharing.CreateGroup:input_type -> sharing.CreateGroupRequest
+	5, // 7: sharing.Sharing.UpdateGroup:input_type -> sharing.UpdateGroupRequest
+	7, // 8: sharing.Sharing.DeleteGroup:input_type -> sharing.DeleteGroupRequest
+	1, // 9: sharing.Sharing.Ping:output_type -> sharing.PingReply
+	4, // 10: sharing.Sharing.CreateGroup:output_type -> sharing.CreateGroupResponse
+	6, // 11: sharing.Sharing.UpdateGroup:output_type -> sharing.UpdateGroupResponse
+	8, // 12: sharing.Sharing.DeleteGroup:output_type -> sharing.DeleteGroupResponse
 	9, // [9:13] is the sub-list for method output_type
 	5, // [5:9] is the sub-list for method input_type
 	5, // [5:5] is the sub-list for extension type_name
