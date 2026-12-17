@@ -90,3 +90,15 @@ func (s *SiloClient) PresignUpload(
 		FormFileds: formData,
 	}, nil
 }
+
+func (s *SiloClient) Stat(ctx context.Context, key string) (*models.ObjectInfo, error) {
+	info, err := s.client.StatObject(ctx, s.bucket, key, minio.StatObjectOptions{})
+	if err != nil {
+		resp := minio.ToErrorResponse(err)
+		if resp.Code == "NoSuchKey" {
+			return nil, models.ErrObjectNotFound
+		}
+		return nil, fmt.Errorf("stat object: %w", err)
+	}
+	return &models.ObjectInfo{Size: uint64(info.Size), ContentType: info.ContentType}, nil
+}

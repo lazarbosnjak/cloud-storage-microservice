@@ -19,14 +19,7 @@ type StorageInfo struct {
 }
 
 type Client interface {
-	GetStorage(
-		ctx context.Context,
-		userID string,
-	) (StorageInfo, error)
+	GetStorage(ctx context.Context, userID string) (StorageInfo, error)
 
-	AdjustStorageUsage(
-		ctx context.Context,
-		userID string,
-		delta int64,
-	) (StorageInfo, error)
+	AdjustStorageUsage(ctx context.Context, userID string, delta int64) (StorageInfo, error)
 }

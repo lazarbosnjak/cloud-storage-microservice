@@ -197,6 +197,36 @@ func (r *fileRepository) UpdateVersion(
 	return nil
 }
 
+func (r *fileRepository) MarkActive(ctx context.Context, id string, size uint64, updatedAt time.Time) error {
+	result, err := r.collection.UpdateOne(
+		ctx,
+		bson.M{
+			"_id":    id,
+			"status": models.StatusPending,
+		},
+		bson.M{
+			"$set": bson.M{
+				"status":    models.StatusActive,
+				"size":      size,
+				"updatedAt": updatedAt,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("failed to activate file: %w", err)
+	}
+
+	if result.MatchedCount == 0 {
+		return models.ErrResourceNotFound
+	}
+
+	if result.ModifiedCount == 0 {
+		return models.ErrFileStatusConflict
+	}
+
+	return nil
+}
+
 func EnsureFileIndexes(
 	ctx context.Context,
 	db *mongo.Database,

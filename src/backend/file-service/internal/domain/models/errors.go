@@ -12,6 +12,7 @@ var (
 	ErrInvalidFileID          = errors.New("file ID cannot be empty")
 	ErrInvalidFileOwner       = errors.New("file owner cannot be empty")
 	ErrInvalidFileName        = errors.New("file name cannot be empty")
+	ErrFileStatusConflict     = errors.New("file status conflict")
 
 	// Folders
 	ErrInvalidFolderName   = errors.New("folder name cannot be empty")
@@ -23,4 +24,8 @@ var (
 	ErrResourceNotFound    = errors.New("resource not found")
 	ErrFileVersionConflict = errors.New("file version conflict")
 	ErrFileAlreadyExists   = errors.New("file with the same name already exists")
+
+	// Object
+	ErrObjectNotFound   = errors.New("object not found")
+	ErrUploadIncomplete = errors.New("upload not completed")
 )
