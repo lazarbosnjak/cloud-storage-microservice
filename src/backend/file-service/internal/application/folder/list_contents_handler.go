@@ -51,7 +51,7 @@ func (h *ListContentsHandler) Handle(
 		return nil, err
 	}
 
-	// Empty folder represents root directory
+	// Empty folderID represents root directory
 	if folderID != "" {
 		parent, err := h.folderRepository.GetByID(ctx, folderID)
 		if err != nil {
