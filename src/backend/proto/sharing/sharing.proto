@@ -5,6 +5,7 @@ option go_package = "proto/sharing";
 service Sharing {
   rpc Ping(PingRequest) returns (PingReply) {}
   rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse) {}
+  rpc UpdateGroup(UpdateGroupRequest) returns (UpdateGroupResponse) {}
 }
 
 message PingRequest {}
@@ -26,3 +27,12 @@ message CreateGroupRequest {
 message CreateGroupResponse {
   string group_id = 1;
 }
+
+message UpdateGroupRequest {
+  string group_id = 1;
+  string name = 2;
+  User owner = 3;
+  repeated User members = 4;
+}
+
+message UpdateGroupResponse {}

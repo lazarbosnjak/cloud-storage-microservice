@@ -7,6 +7,7 @@ import (
 
 	"sharing-service/internal/api/grpc"
 	"sharing-service/internal/application/group/create"
+	"sharing-service/internal/application/group/update"
 	"sharing-service/internal/infrastructure/clients/user"
 	"sharing-service/internal/infrastructure/repository"
 )
@@ -20,9 +21,11 @@ func (s *Server) newAPIServer(ctx context.Context, conns *serviceConns) (pb.Shar
 	userClient := user.NewGRPCClient(userpb.NewUserClient(conns.user))
 
 	createGroupRequest := create.NewHandler(repo, userClient)
+	updateGroupRequest := update.NewHandler(repo, userClient)
 
 	handlers := &grpc.Handlers{
 		CreateGroup: createGroupRequest,
+		UpdateGroup: updateGroupRequest,
 	}
 
 	return grpc.NewServer(handlers), nil

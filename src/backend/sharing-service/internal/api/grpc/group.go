@@ -2,9 +2,14 @@ package grpc
 
 import (
 	"context"
+	"errors"
 	pb "proto/sharing"
 
+	groupupdate "sharing-service/internal/application/group/update"
 	"sharing-service/internal/domain/model"
+
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func (s *Server) CreateGroup(
@@ -36,4 +41,52 @@ func (s *Server) CreateGroup(
 	return &pb.CreateGroupResponse{
 		GroupId: group.ID,
 	}, nil
+}
+
+func (s *Server) UpdateGroup(
+	ctx context.Context,
+	in *pb.UpdateGroupRequest,
+) (*pb.UpdateGroupResponse, error) {
+	var members []*model.User
+	for _, member := range in.GetMembers() {
+		m := &model.User{
+			ID: member.GetId(),
+		}
+		members = append(members, m)
+	}
+
+	group := &model.Group{
+		ID:   in.GetGroupId(),
+		Name: in.GetName(),
+		Owner: &model.User{
+			ID: in.GetOwner().GetId(),
+		},
+		Members: members,
+	}
+
+	err := s.Handlers.UpdateGroup.Handle(ctx, group)
+	if err != nil {
+		return nil, updateGroupError(err)
+	}
+
+	return &pb.UpdateGroupResponse{}, nil
+}
+
+func updateGroupError(err error) error {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, "request canceled")
+
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
+
+	case errors.Is(err, groupupdate.ErrInvalidGroup):
+		return status.Error(codes.InvalidArgument, "invalid group")
+
+	case errors.Is(err, model.ErrGroupNotFound):
+		return status.Error(codes.NotFound, "group not found")
+
+	default:
+		return status.Error(codes.Internal, "update group failed")
+	}
 }

@@ -5,6 +5,7 @@ import (
 	"time"
 
 	groupcreate "sharing-service/internal/application/group/create"
+	groupupdate "sharing-service/internal/application/group/update"
 
 	pb "proto/sharing"
 )
@@ -17,6 +18,7 @@ type Server struct {
 
 type Handlers struct {
 	CreateGroup *groupcreate.Handler
+	UpdateGroup *groupupdate.Handler
 }
 
 func NewServer(handlers *Handlers) *Server {
