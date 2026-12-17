@@ -12,6 +12,8 @@ service User {
   rpc GetStorage (GetStorageRequest) returns (StorageReply) {}
 
   rpc AdjustStorageUsage (AdjustStorageUsageRequest) returns (StorageReply) {}
+
+  rpc GetUsersByIds (GetUsersByIdsRequest) returns (GetUsersByIdsReply) {}
 }
 
 message PingRequest {
@@ -44,4 +46,19 @@ message StorageReply {
   int64 quota = 1;
   int64 used = 2;
   int64 available = 3;
+}
+
+message GetUsersByIdsRequest {
+  repeated string user_ids = 1;
+}
+
+message UserModel {
+  string id = 1;
+  string email = 2;
+  string firstName = 3;
+  string lastName = 4;
+}
+
+message GetUsersByIdsReply {
+  repeated UserModel users = 1;
 }

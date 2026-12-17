@@ -24,6 +24,7 @@ import (
 
 	pb "proto/user"
 	usergrpc "user-service/internal/api/grpc"
+	getbyids "user-service/internal/application/user/getbyids"
 	storageapp "user-service/internal/application/user/storage"
 )
 
@@ -148,6 +149,7 @@ func (s *Server) newAPIServer(ctx context.Context) pb.UserServer {
 	// Handlers
 	createUserHandler := createuser.NewHandler(userRepo, s.config.DefaultStorageQuota)
 	storageHandler := storageapp.NewHandler(userRepo)
+	getUsersByIdsHandler := getbyids.NewHandler(userRepo)
 
-	return usergrpc.NewServer(createUserHandler, storageHandler)
+	return usergrpc.NewServer(createUserHandler, storageHandler, getUsersByIdsHandler)
 }
