@@ -29,11 +29,14 @@ func (h *Handler) Handle(ctx context.Context, group *model.Group) error {
 	}
 
 	ids := exctractUserIdsFromGroup(group)
-	users, err := h.userClient.GetUsersByIds(ids)
+	users, err := h.userClient.GetUsersByIds(ctx, ids)
 	if err != nil {
 		return err
 	}
-	populateNames(group, users)
+
+	if err := populateNames(group, users); err != nil {
+		return err
+	}
 
 	err = h.repo.CreateGroup(ctx, group)
 	if err != nil {
@@ -72,18 +75,29 @@ func exctractUserIdsFromGroup(group *model.Group) []string {
 	return ids
 }
 
-func populateNames(group *model.Group, users []*model.User) {
-OuterLoop:
+func populateNames(group *model.Group, users []*model.User) error {
+	usersByID := make(map[string]*model.User, len(users))
 	for _, user := range users {
-		if user.ID != group.Owner.ID {
-			for _, member := range group.Members {
-				if user.ID == member.ID {
-					member.Name = user.Name
-					continue OuterLoop
-				}
-			}
-		} else {
-			group.Owner.Name = user.Name
-		}
+		usersByID[user.ID] = user
 	}
+
+	owner, ok := usersByID[group.Owner.ID]
+	if !ok {
+		return fmt.Errorf("user with this ID doesnt exist: %s", group.Owner.ID)
+	}
+	group.Owner.Name = owner.Name
+
+	existingMembers := make([]*model.User, 0, len(group.Members))
+	for _, member := range group.Members {
+		user, ok := usersByID[member.ID]
+		if !ok {
+			continue
+		}
+
+		member.Name = user.Name
+		existingMembers = append(existingMembers, member)
+	}
+	group.Members = existingMembers
+
+	return nil
 }

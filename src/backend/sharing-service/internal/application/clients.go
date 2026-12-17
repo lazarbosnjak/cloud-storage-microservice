@@ -1,7 +1,11 @@
 package application
 
-import "sharing-service/internal/domain/model"
+import (
+	"context"
+
+	"sharing-service/internal/domain/model"
+)
 
 type UserClient interface {
-	GetUsersByIds(ids []string) ([]*model.User, error)
+	GetUsersByIds(ctx context.Context, ids []string) ([]*model.User, error)
 }
