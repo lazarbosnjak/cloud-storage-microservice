@@ -16,6 +16,7 @@ type Config struct {
 	JwtPublicKeyPath            string
 	FileServiceGRPCAddr         string
 	NotificationServiceGRPCAddr string
+	SharingServiceGRPCAddr      string
 
 	RateLimitRPS        uint
 	RateLimitBucketSize uint
@@ -40,6 +41,7 @@ func NewConfig(logger *slog.Logger) *Config {
 	jwtPublicKeyPath := getString("JWT_PUBLIC_KEY_PATH")
 	fileServiceGRPCAddr := getString("FILE_SERVICE_GRPC_ADDR")
 	notifServiceGRPCAddr := getString("NOTIFICATION_SERVICE_GRPC_ADDR")
+	sharingServiceGRPCAddr := getString("SHARING_SERVICE_GRPC_ADDR")
 
 	rateLimitRPS := getUInt("RATE_LIMIT_RPS")
 	rateLimitBucketSize := getUInt("RATE_LIMIT_BUCKET_SIZE")
@@ -71,6 +73,7 @@ func NewConfig(logger *slog.Logger) *Config {
 		JwtPublicKeyPath:            jwtPublicKeyPath,
 		FileServiceGRPCAddr:         fileServiceGRPCAddr,
 		NotificationServiceGRPCAddr: notifServiceGRPCAddr,
+		SharingServiceGRPCAddr:      sharingServiceGRPCAddr,
 
 		RateLimitRPS:        uint(rateLimitRPS),
 		RateLimitBucketSize: uint(rateLimitBucketSize),

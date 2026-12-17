@@ -17,6 +17,7 @@ type serviceConns struct {
 	auth         *grpc.ClientConn
 	file         *grpc.ClientConn
 	notification *grpc.ClientConn
+	sharing      *grpc.ClientConn
 }
 
 func (s *Server) dialServices() (*serviceConns, func(), error) {
@@ -56,6 +57,9 @@ func (s *Server) dialServices() (*serviceConns, func(), error) {
 		return nil, nil, err
 	}
 	if conns.notification, err = dial("notification-service", s.config.NotificationServiceGRPCAddr); err != nil {
+		return nil, nil, err
+	}
+	if conns.sharing, err = dial("sharing-service", s.config.SharingServiceGRPCAddr); err != nil {
 		return nil, nil, err
 	}
 

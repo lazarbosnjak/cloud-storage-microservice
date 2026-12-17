@@ -17,6 +17,8 @@ import (
 	userping "api-gateway/internal/application/user/ping"
 	userstorage "api-gateway/internal/application/user/storage"
 
+	sharinggroup "api-gateway/internal/application/sharing/group"
+
 	forgotPassword "api-gateway/internal/application/auth/forgot_password"
 	magiclinksignin "api-gateway/internal/application/auth/magic_link_sign_in"
 	requestmagiclink "api-gateway/internal/application/auth/request_magic_link"
@@ -44,6 +46,7 @@ type Handlers struct {
 	AuthSignOutHandler            *authlogout.Handler
 	AuthRequestMagicLinkHandler   *requestmagiclink.Handler
 	AuthMagicLinkSignInHandler    *magiclinksignin.Handler
+	GroupHandler                  *sharinggroup.Handler
 
 	// TODO: will figure out better way to handle notifications...
 	// For now they skip the application layer and just get forwarded to frontend

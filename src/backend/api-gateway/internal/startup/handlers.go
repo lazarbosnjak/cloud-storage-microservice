@@ -21,12 +21,15 @@ import (
 	verifyregistration "api-gateway/internal/application/auth/verify_registration"
 	filehandler "api-gateway/internal/application/file/file"
 	folderhandler "api-gateway/internal/application/file/folder"
+	sharinggroup "api-gateway/internal/application/sharing/group"
 	fileclient "api-gateway/internal/infrastructure/clients/file"
+	sharingclient "api-gateway/internal/infrastructure/clients/sharing"
 
 	pb "proto/api-gateway"
 	authPb "proto/auth"
 	filePb "proto/file"
 	notifPb "proto/notification"
+	sharingPb "proto/sharing"
 	userPb "proto/user"
 )
 
@@ -54,6 +57,9 @@ func (s *Server) newAPIServer(conns *serviceConns) pb.ApiGatewayServer {
 
 	notifClient := notification.NewGRPCClient(notifPb.NewNotificationClient(conns.notification))
 
+	sharingClient := sharingclient.NewGRPCClient(sharingPb.NewSharingClient(conns.sharing), s.logger)
+	groupHandler := sharinggroup.NewHandler(sharingClient)
+
 	return gatewaygrpc.NewServer(&gatewaygrpc.Handlers{
 		UserPingHandler:               userPingHandler,
 		AuthRegisterHandler:           authRegisterHandler,
@@ -70,6 +76,7 @@ func (s *Server) newAPIServer(conns *serviceConns) pb.ApiGatewayServer {
 		AuthSignOutHandler:            authSignOutHandler,
 		AuthRequestMagicLinkHandler:   authRequestMagicLinkHandler,
 		AuthMagicLinkSignInHandler:    authMagicLinkSignInHandler,
+		GroupHandler:                  groupHandler,
 		NotificationClient:            notifClient,
 	})
 }
