@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"sharing-service/internal/application"
 	"sharing-service/internal/domain/model"
@@ -38,7 +39,9 @@ func (h *Handler) Handle(ctx context.Context, group *model.Group) error {
 			return err
 		}
 
-		populateMembers(group, users)
+		if err := populateMembers(group, users); err != nil {
+			return err
+		}
 	}
 
 	err := h.repo.UpdateGroup(ctx, group)
@@ -80,27 +83,36 @@ func extractMemberIds(group *model.Group) []string {
 	return ids
 }
 
-func populateMembers(group *model.Group, users []*model.User) {
+func populateMembers(group *model.Group, users []*model.User) error {
 	usersByID := make(map[string]*model.User, len(users))
 	for _, user := range users {
 		usersByID[user.ID] = user
 	}
 
+	var missing []string
 	seen := make(map[string]struct{}, len(group.Members))
-	existingMembers := make([]*model.User, 0, len(group.Members))
+	uniqueMembers := make([]*model.User, 0, len(group.Members))
 	for _, member := range group.Members {
-		user, ok := usersByID[member.ID]
-		if !ok {
-			continue
-		}
-
 		if _, ok := seen[member.ID]; ok {
 			continue
 		}
 		seen[member.ID] = struct{}{}
 
+		user, ok := usersByID[member.ID]
+		if !ok {
+			missing = append(missing, member.ID)
+			continue
+		}
+
 		member.Name = user.Name
-		existingMembers = append(existingMembers, member)
+		uniqueMembers = append(uniqueMembers, member)
 	}
-	group.Members = existingMembers
+
+	if len(missing) > 0 {
+		return fmt.Errorf("%w: %s", model.ErrUserNotFound, strings.Join(missing, ", "))
+	}
+
+	group.Members = uniqueMembers
+
+	return nil
 }

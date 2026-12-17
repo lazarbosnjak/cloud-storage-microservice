@@ -117,7 +117,12 @@ func (c *Neo4JClient) UpdateGroup(
 			WHERE NOT old.id IN $memberIds
 			DELETE membership
 
-			WITH DISTINCT group
+			WITH group, collect(DISTINCT old) AS removed
+			FOREACH (user IN [u IN removed WHERE NOT EXISTS { (u)--() }] |
+				DELETE user
+			)
+
+			WITH group
 			FOREACH (member IN $members |
 				MERGE (user :User {id: member.id})
 				SET user.name = member.name

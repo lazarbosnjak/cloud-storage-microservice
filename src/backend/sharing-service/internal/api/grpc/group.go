@@ -104,6 +104,9 @@ func updateGroupError(err error) error {
 	case errors.Is(err, groupupdate.ErrInvalidGroup):
 		return status.Error(codes.InvalidArgument, "invalid group")
 
+	case errors.Is(err, model.ErrUserNotFound):
+		return status.Error(codes.InvalidArgument, err.Error())
+
 	case errors.Is(err, model.ErrGroupNotFound):
 		return status.Error(codes.NotFound, "group not found")
 
