@@ -26,7 +26,7 @@ func (c *Neo4JClient) CreateGroup(
 		}
 	}()
 
-	_, err := session.ExecuteWrite(ctx,
+	groupID, err := session.ExecuteWrite(ctx,
 		func(tx neo4j.ManagedTransaction) (any, error) {
 			params := make(map[string]any)
 			var memberCypher strings.Builder
@@ -35,36 +35,50 @@ func (c *Neo4JClient) CreateGroup(
 				memberName := fmt.Sprintf("memberName%d", i)
 				fmt.Fprintf(
 					&memberCypher,
-					"\nMERGE (member%d :User {id: $%s, name: $%s})-[:MEMBER_OF]->(group)\n",
-					i, memberID, memberName)
+					"\nMERGE (member%d :User {id: $%s})\nSET member%d.name = $%s\nMERGE (member%d)-[:MEMBER_OF]->(group)\n",
+					i, memberID, i, memberName, i)
 
 				params[memberID] = member.ID
 				params[memberName] = member.Name
 			}
 
 			cypher := `
-			MERGE (owner :User {id: $ownerId, name: $ownerName})
+			MERGE (owner :User {id: $ownerId})
+			SET owner.name = $ownerName
 			MERGE (group :Group {id: randomUUID(), name: $groupName})
 
 			MERGE (owner)-[:OWNS]->(group)
 			`
 			cypher += memberCypher.String()
+			cypher += "\nRETURN group.id AS id\n"
 
 			params["ownerId"] = group.Owner.ID
 			params["ownerName"] = group.Owner.Name
 			params["groupName"] = group.Name
 
-			_, err := tx.Run(ctx, cypher, params)
+			result, err := tx.Run(ctx, cypher, params)
 			if err != nil {
 				return nil, fmt.Errorf("CreateUser managed transaction: %w", err)
 			}
 
-			return nil, nil
+			record, err := result.Single(ctx)
+			if err != nil {
+				return nil, fmt.Errorf("CreateUser managed transaction: %w", err)
+			}
+
+			id, _, err := neo4j.GetRecordValue[string](record, "id")
+			if err != nil {
+				return nil, fmt.Errorf("CreateUser managed transaction: %w", err)
+			}
+
+			return id, nil
 		},
 	)
 	if err != nil {
 		return err
 	}
+
+	group.ID = groupID.(string)
 
 	return nil
 }
