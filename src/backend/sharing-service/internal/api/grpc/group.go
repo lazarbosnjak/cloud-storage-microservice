@@ -12,9 +12,9 @@ func (s *Server) CreateGroup(
 	in *pb.CreateGroupRequest,
 ) (*pb.CreateGroupResponse, error) {
 	var members []*model.User
-	for _, member := range in.Members {
+	for _, member := range in.GetMembers() {
 		m := &model.User{
-			ID: member.Id,
+			ID: member.GetId(),
 		}
 		members = append(members, m)
 	}
@@ -23,7 +23,7 @@ func (s *Server) CreateGroup(
 		ID:   "",
 		Name: in.Name,
 		Owner: &model.User{
-			ID: in.Owner.Id,
+			ID: in.GetOwner().GetId(),
 		},
 		Members: members,
 	}

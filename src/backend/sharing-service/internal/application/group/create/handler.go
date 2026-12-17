@@ -51,12 +51,16 @@ func validateGroup(group *model.Group) error {
 		return fmt.Errorf("create group validtion error: group is nil")
 	}
 
+	if group.Owner == nil {
+		return fmt.Errorf("create group validtion error: owner is nil")
+	}
+
 	if group.Name == "" || group.Owner.ID == "" {
 		return fmt.Errorf("create group validtion error: fields empty")
 	}
 
 	for _, member := range group.Members {
-		if member.ID == "" {
+		if member == nil || member.ID == "" {
 			return fmt.Errorf("create group validtion error: fields empty")
 		}
 	}
