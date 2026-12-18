@@ -74,8 +74,9 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	}
 
 	now := time.Now().UTC().Truncate(time.Millisecond)
+
 	if err := h.fileRepository.MarkActive(ctx, fileMetadata.ID, obj.Size, now); err != nil {
-		//FIXME: Timeout time could be set from config. To be discussed...
+		// FIXME: Timeout time could be set from config. To be discussed...
 		rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 
@@ -85,6 +86,17 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 				fmt.Errorf("rollback storage: %w", rollbackErr),
 			)
 		}
+
+		// FIXME: There may be fancier solutions to this problem. This one is kinda expensive.
+		// Problem was that MarkActive could return false negative.
+		// result.MatchedCount would return > 0 if it matches with id, but since we are filtering it with status pending and
+		// at the same time changing status to active. That means that result.MatchedCount would be equals to 0 even if
+		// operation was successfull and return us an error.
+		latest, getErr := h.fileRepository.GetByID(ctx, fileID)
+		if getErr == nil && latest != nil && latest.OwnerID == ownerID && latest.Status == models.StatusActive {
+			return latest, nil
+		}
+
 		return nil, fmt.Errorf("active file: %w", err)
 	}
 	fileMetadata.Status = models.StatusActive
