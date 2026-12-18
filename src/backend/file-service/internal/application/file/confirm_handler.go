@@ -80,6 +80,7 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 		rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 		defer cancel()
 
+		// FIXME: This now changes on false negative... F*CK AdjustStorage!
 		if _, rollbackErr := h.quotaClient.AdjustStorageUsage(rollbackCtx, fileMetadata.OwnerID, -delta); rollbackErr != nil {
 			return nil, errors.Join(
 				fmt.Errorf("active file: %w", err),
