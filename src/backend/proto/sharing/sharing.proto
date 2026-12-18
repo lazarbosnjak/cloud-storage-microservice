@@ -1,9 +1,14 @@
 syntax = "proto3";
 
+package sharing;
+
 option go_package = "proto/sharing";
 
 service Sharing {
   rpc Ping(PingRequest) returns (PingReply) {}
+  rpc CreateGroup(CreateGroupRequest) returns (CreateGroupResponse) {}
+  rpc UpdateGroup(UpdateGroupRequest) returns (UpdateGroupResponse) {}
+  rpc DeleteGroup(DeleteGroupRequest) returns (DeleteGroupResponse) {}
 }
 
 message PingRequest {}
@@ -11,3 +16,33 @@ message PingRequest {}
 message PingReply {
   string message = 1;
 }
+
+message User {
+  string id = 1;
+}
+
+message CreateGroupRequest {
+  string name = 1;
+  User owner = 2;
+  repeated User members = 3;
+}
+
+message CreateGroupResponse {
+  string group_id = 1;
+}
+
+message UpdateGroupRequest {
+  string group_id = 1;
+  string name = 2;
+  User owner = 3;
+  repeated User members = 4;
+}
+
+message UpdateGroupResponse {}
+
+message DeleteGroupRequest {
+  string group_id = 1;
+  User owner = 2;
+}
+
+message DeleteGroupResponse {}

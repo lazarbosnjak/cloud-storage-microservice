@@ -24,6 +24,7 @@ import (
 
 	pb "proto/user"
 	usergrpc "user-service/internal/api/grpc"
+	getbyids "user-service/internal/application/user/getbyids"
 	storageapp "user-service/internal/application/user/storage"
 )
 
@@ -48,7 +49,14 @@ func (s *Server) run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
-	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingOTLPEndpoint, s.config.TracingServiceName)
+	// Jaeger's OTLP receiver requires mTLS, so export spans with this service's own certificate.
+	tracingCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		slog.Error("load tracing tls credentials", "error", err)
+		return err
+	}
+
+	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingOTLPEndpoint, s.config.TracingServiceName, tracingCreds)
 	if err != nil {
 		slog.Error("init tracing", "error", err)
 		return err
@@ -141,6 +149,7 @@ func (s *Server) newAPIServer(ctx context.Context) pb.UserServer {
 	// Handlers
 	createUserHandler := createuser.NewHandler(userRepo, s.config.DefaultStorageQuota)
 	storageHandler := storageapp.NewHandler(userRepo)
+	getUsersByIdsHandler := getbyids.NewHandler(userRepo)
 
-	return usergrpc.NewServer(createUserHandler, storageHandler)
+	return usergrpc.NewServer(createUserHandler, storageHandler, getUsersByIdsHandler)
 }

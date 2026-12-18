@@ -156,6 +156,26 @@ service ApiGateway {
     };
   }
 
+  rpc CreateGroup (GatewayCreateGroupRequest) returns (GatewayCreatedGroupReply) {
+    option (google.api.http) = {
+      post: "/api/groups"
+      body: "*"
+    };
+  }
+
+  rpc UpdateGroup (GatewayUpdateGroupRequest) returns (GatewayEmptyReply) {
+    option (google.api.http) = {
+      put: "/api/groups/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteGroup (GatewayDeleteGroupRequest) returns (GatewayEmptyReply) {
+    option (google.api.http) = {
+      delete: "/api/groups/{id}"
+    };
+  }
+
 }
 
 message PingRequest {}
@@ -285,3 +305,22 @@ message GatewayStorageReply {
 }
 
 message NotificationsGetAllByUserRequest {}
+
+message GatewayCreateGroupRequest {
+  string name = 1;
+  repeated string member_ids = 2;
+}
+
+message GatewayCreatedGroupReply {
+  string id = 1;
+}
+
+message GatewayUpdateGroupRequest {
+  string id = 1;
+  string name = 2;
+  repeated string member_ids = 3;
+}
+
+message GatewayDeleteGroupRequest {
+  string id = 1;
+}

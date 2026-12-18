@@ -369,6 +369,162 @@ func (x *StorageReply) GetAvailable() int64 {
 	return 0
 }
 
+type GetUsersByIdsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	UserIds       []string               `protobuf:"bytes,1,rep,name=user_ids,json=userIds,proto3" json:"user_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUsersByIdsRequest) Reset() {
+	*x = GetUsersByIdsRequest{}
+	mi := &file_user_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUsersByIdsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUsersByIdsRequest) ProtoMessage() {}
+
+func (x *GetUsersByIdsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUsersByIdsRequest.ProtoReflect.Descriptor instead.
+func (*GetUsersByIdsRequest) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *GetUsersByIdsRequest) GetUserIds() []string {
+	if x != nil {
+		return x.UserIds
+	}
+	return nil
+}
+
+type UserModel struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Email         string                 `protobuf:"bytes,2,opt,name=email,proto3" json:"email,omitempty"`
+	FirstName     string                 `protobuf:"bytes,3,opt,name=firstName,proto3" json:"firstName,omitempty"`
+	LastName      string                 `protobuf:"bytes,4,opt,name=lastName,proto3" json:"lastName,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UserModel) Reset() {
+	*x = UserModel{}
+	mi := &file_user_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UserModel) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UserModel) ProtoMessage() {}
+
+func (x *UserModel) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UserModel.ProtoReflect.Descriptor instead.
+func (*UserModel) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *UserModel) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *UserModel) GetEmail() string {
+	if x != nil {
+		return x.Email
+	}
+	return ""
+}
+
+func (x *UserModel) GetFirstName() string {
+	if x != nil {
+		return x.FirstName
+	}
+	return ""
+}
+
+func (x *UserModel) GetLastName() string {
+	if x != nil {
+		return x.LastName
+	}
+	return ""
+}
+
+type GetUsersByIdsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*UserModel           `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetUsersByIdsReply) Reset() {
+	*x = GetUsersByIdsReply{}
+	mi := &file_user_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetUsersByIdsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetUsersByIdsReply) ProtoMessage() {}
+
+func (x *GetUsersByIdsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_user_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetUsersByIdsReply.ProtoReflect.Descriptor instead.
+func (*GetUsersByIdsReply) Descriptor() ([]byte, []int) {
+	return file_user_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *GetUsersByIdsReply) GetUsers() []*UserModel {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
 var File_user_proto protoreflect.FileDescriptor
 
 const file_user_proto_rawDesc = "" +
@@ -393,14 +549,24 @@ const file_user_proto_rawDesc = "" +
 	"\fStorageReply\x12\x14\n" +
 	"\x05quota\x18\x01 \x01(\x03R\x05quota\x12\x12\n" +
 	"\x04used\x18\x02 \x01(\x03R\x04used\x12\x1c\n" +
-	"\tavailable\x18\x03 \x01(\x03R\tavailable2\xfe\x01\n" +
+	"\tavailable\x18\x03 \x01(\x03R\tavailable\"1\n" +
+	"\x14GetUsersByIdsRequest\x12\x19\n" +
+	"\buser_ids\x18\x01 \x03(\tR\auserIds\"k\n" +
+	"\tUserModel\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05email\x18\x02 \x01(\tR\x05email\x12\x1c\n" +
+	"\tfirstName\x18\x03 \x01(\tR\tfirstName\x12\x1a\n" +
+	"\blastName\x18\x04 \x01(\tR\blastName\";\n" +
+	"\x12GetUsersByIdsReply\x12%\n" +
+	"\x05users\x18\x01 \x03(\v2\x0f.user.UserModelR\x05users2\xc7\x02\n" +
 	"\x04User\x12,\n" +
 	"\x04Ping\x12\x11.user.PingRequest\x1a\x0f.user.PingReply\"\x00\x12>\n" +
 	"\n" +
 	"CreateUser\x12\x17.user.CreateUserRequest\x1a\x15.user.CreateUserReply\"\x00\x12;\n" +
 	"\n" +
 	"GetStorage\x12\x17.user.GetStorageRequest\x1a\x12.user.StorageReply\"\x00\x12K\n" +
-	"\x12AdjustStorageUsage\x12\x1f.user.AdjustStorageUsageRequest\x1a\x12.user.StorageReply\"\x00B\fZ\n" +
+	"\x12AdjustStorageUsage\x12\x1f.user.AdjustStorageUsageRequest\x1a\x12.user.StorageReply\"\x00\x12G\n" +
+	"\rGetUsersByIds\x12\x1a.user.GetUsersByIdsRequest\x1a\x18.user.GetUsersByIdsReply\"\x00B\fZ\n" +
 	"proto/userb\x06proto3"
 
 var (
@@ -415,7 +581,7 @@ func file_user_proto_rawDescGZIP() []byte {
 	return file_user_proto_rawDescData
 }
 
-var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_user_proto_goTypes = []any{
 	(*PingRequest)(nil),               // 0: user.PingRequest
 	(*PingReply)(nil),                 // 1: user.PingReply
@@ -424,21 +590,27 @@ var file_user_proto_goTypes = []any{
 	(*GetStorageRequest)(nil),         // 4: user.GetStorageRequest
 	(*AdjustStorageUsageRequest)(nil), // 5: user.AdjustStorageUsageRequest
 	(*StorageReply)(nil),              // 6: user.StorageReply
+	(*GetUsersByIdsRequest)(nil),      // 7: user.GetUsersByIdsRequest
+	(*UserModel)(nil),                 // 8: user.UserModel
+	(*GetUsersByIdsReply)(nil),        // 9: user.GetUsersByIdsReply
 }
 var file_user_proto_depIdxs = []int32{
-	0, // 0: user.User.Ping:input_type -> user.PingRequest
-	3, // 1: user.User.CreateUser:input_type -> user.CreateUserRequest
-	4, // 2: user.User.GetStorage:input_type -> user.GetStorageRequest
-	5, // 3: user.User.AdjustStorageUsage:input_type -> user.AdjustStorageUsageRequest
-	1, // 4: user.User.Ping:output_type -> user.PingReply
-	2, // 5: user.User.CreateUser:output_type -> user.CreateUserReply
-	6, // 6: user.User.GetStorage:output_type -> user.StorageReply
-	6, // 7: user.User.AdjustStorageUsage:output_type -> user.StorageReply
-	4, // [4:8] is the sub-list for method output_type
-	0, // [0:4] is the sub-list for method input_type
-	0, // [0:0] is the sub-list for extension type_name
-	0, // [0:0] is the sub-list for extension extendee
-	0, // [0:0] is the sub-list for field type_name
+	8, // 0: user.GetUsersByIdsReply.users:type_name -> user.UserModel
+	0, // 1: user.User.Ping:input_type -> user.PingRequest
+	3, // 2: user.User.CreateUser:input_type -> user.CreateUserRequest
+	4, // 3: user.User.GetStorage:input_type -> user.GetStorageRequest
+	5, // 4: user.User.AdjustStorageUsage:input_type -> user.AdjustStorageUsageRequest
+	7, // 5: user.User.GetUsersByIds:input_type -> user.GetUsersByIdsRequest
+	1, // 6: user.User.Ping:output_type -> user.PingReply
+	2, // 7: user.User.CreateUser:output_type -> user.CreateUserReply
+	6, // 8: user.User.GetStorage:output_type -> user.StorageReply
+	6, // 9: user.User.AdjustStorageUsage:output_type -> user.StorageReply
+	9, // 10: user.User.GetUsersByIds:output_type -> user.GetUsersByIdsReply
+	6, // [6:11] is the sub-list for method output_type
+	1, // [1:6] is the sub-list for method input_type
+	1, // [1:1] is the sub-list for extension type_name
+	1, // [1:1] is the sub-list for extension extendee
+	0, // [0:1] is the sub-list for field type_name
 }
 
 func init() { file_user_proto_init() }
@@ -452,7 +624,7 @@ func file_user_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_proto_rawDesc), len(file_user_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
