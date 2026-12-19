@@ -79,6 +79,9 @@ func (s *SiloClient) PresignUpload(
 	if err := policy.SetExpires(time.Now().UTC().Add(ttl)); err != nil {
 		return nil, fmt.Errorf("set expiry in upload policy: %w", err)
 	}
+	if err := policy.SetContentLengthRange(1, maxBytes); err != nil {
+		return nil, fmt.Errorf("set size range in upload policy: %w", err)
+	}
 
 	url, formData, err := s.client.PresignedPostPolicy(ctx, policy)
 	if err != nil {
