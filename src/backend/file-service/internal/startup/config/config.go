@@ -34,15 +34,16 @@ type Config struct {
 	BreakerCooldown             time.Duration
 	BreakerIntervalCounter      time.Duration
 
-	SiloEndpoint      string
-	SiloAccessKey     string
-	SiloSecretKey     string
-	SiloBucket        string
-	SiloPingTimeout   time.Duration
-	MinioAccessKey    string
-	MinioSecretKey    string
-	SiloUploadURLTTL  time.Duration
-	SiloMaxUploadSize int64
+	SiloEndpoint       string
+	SiloAccessKey      string
+	SiloSecretKey      string
+	SiloBucket         string
+	SiloPingTimeout    time.Duration
+	MinioAccessKey     string
+	MinioSecretKey     string
+	SiloUploadURLTTL   time.Duration
+	SiloMaxUploadSize  int64
+	SiloDownloadURLTTL time.Duration
 }
 
 func NewConfig() (*Config, error) {
@@ -77,6 +78,7 @@ func NewConfig() (*Config, error) {
 	siloPingTimeout := readDuration("SILO_PING_TIMEOUT")
 	siloUploadURLTTL := readDuration("SILO_UPLOAD_URL_TTL")
 	siloMaxUploadSize := readInt64("SILO_MAX_UPLOAD_SIZE")
+	siloDownloadURLTTL := readDuration("SILO_DOWNLOAD_URL_TTL")
 
 	return &Config{
 		GRPCPort:                port,
@@ -104,13 +106,14 @@ func NewConfig() (*Config, error) {
 		BreakerCooldown:             breakerCooldown,
 		BreakerIntervalCounter:      breakerIntervalCounter,
 
-		SiloEndpoint:      siloHost + ":" + siloPort,
-		SiloAccessKey:     siloAccessKey,
-		SiloSecretKey:     siloSecretKey,
-		SiloBucket:        siloBucket,
-		SiloPingTimeout:   siloPingTimeout,
-		SiloUploadURLTTL:  siloUploadURLTTL,
-		SiloMaxUploadSize: siloMaxUploadSize,
+		SiloEndpoint:       siloHost + ":" + siloPort,
+		SiloAccessKey:      siloAccessKey,
+		SiloSecretKey:      siloSecretKey,
+		SiloBucket:         siloBucket,
+		SiloPingTimeout:    siloPingTimeout,
+		SiloUploadURLTTL:   siloUploadURLTTL,
+		SiloMaxUploadSize:  siloMaxUploadSize,
+		SiloDownloadURLTTL: siloDownloadURLTTL,
 	}, nil
 }
 

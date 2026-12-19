@@ -102,3 +102,15 @@ func (s *SiloClient) Stat(ctx context.Context, key string) (*models.ObjectInfo, 
 	}
 	return &models.ObjectInfo{Size: uint64(info.Size), ContentType: info.ContentType}, nil
 }
+
+func (s *SiloClient) PresignDownload(
+	ctx context.Context,
+	key string,
+	ttl time.Duration,
+) (string, error) {
+	url, err := s.client.PresignedGetObject(ctx, s.bucket, key, ttl, nil)
+	if err != nil {
+		return "", fmt.Errorf("presign download: %w", err)
+	}
+	return url.String(), nil
+}

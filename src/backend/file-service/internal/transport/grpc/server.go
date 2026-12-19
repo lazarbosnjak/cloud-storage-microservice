@@ -21,14 +21,17 @@ import (
 type Server struct {
 	pb.UnimplementedFileServer
 
-	pingHandler         *ping.Handler
-	createFileHandler   *file.UploadHandler
-	createFolderHandler *folder.CreateHandler
-	renameFileHandler   *file.RenameHandler
-	renameFolderHandler *folder.RenameHandler
-	listContentsHandler *folder.ListContentsHandler
-	getFileHandler      *file.GetHandler
-	getFolderHandler    *folder.GetHandler
+	pingHandler            *ping.Handler
+	createFileHandler      *file.UploadHandler
+	createFolderHandler    *folder.CreateHandler
+	renameFileHandler      *file.RenameHandler
+	renameFolderHandler    *folder.RenameHandler
+	listContentsHandler    *folder.ListContentsHandler
+	getFileHandler         *file.GetHandler
+	getFolderHandler       *folder.GetHandler
+	presignUploadHandler   *file.PresignHandler
+	confirmUploadHandler   *file.ConfirmHandler
+	presignDownloadHandler *file.DownloadHandler
 }
 
 func NewServer(
@@ -40,16 +43,22 @@ func NewServer(
 	listContentsHandler *folder.ListContentsHandler,
 	getFileHandler *file.GetHandler,
 	getFolderHandler *folder.GetHandler,
+	presignUploadHandler *file.PresignHandler,
+	confirmUploadHandler *file.ConfirmHandler,
+	presignDownloadHandler *file.DownloadHandler,
 ) *Server {
 	return &Server{
-		pingHandler:         pingHandler,
-		createFileHandler:   createFileHandler,
-		createFolderHandler: createFolderHandler,
-		renameFileHandler:   renameFileHandler,
-		renameFolderHandler: renameFolderHandler,
-		listContentsHandler: listContentsHandler,
-		getFileHandler:      getFileHandler,
-		getFolderHandler:    getFolderHandler,
+		pingHandler:            pingHandler,
+		createFileHandler:      createFileHandler,
+		createFolderHandler:    createFolderHandler,
+		renameFileHandler:      renameFileHandler,
+		renameFolderHandler:    renameFolderHandler,
+		listContentsHandler:    listContentsHandler,
+		getFileHandler:         getFileHandler,
+		getFolderHandler:       getFolderHandler,
+		presignUploadHandler:   presignUploadHandler,
+		confirmUploadHandler:   confirmUploadHandler,
+		presignDownloadHandler: presignDownloadHandler,
 	}
 }
 
@@ -98,6 +107,12 @@ func mapError(err error) error {
 
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, err.Error())
+
+	case errors.Is(err, models.ErrUploadIncomplete):
+		return status.Error(codes.FailedPrecondition, "upload not completed")
+
+	case errors.Is(err, models.ErrInvalidFileID):
+		return status.Error(codes.InvalidArgument, err.Error())
 
 	default:
 		slog.Error("file service RPC failed", "err", err)
@@ -367,4 +382,81 @@ func (s *Server) GetFolder(
 	}
 
 	return toFolderMetadataReply(result), nil
+}
+
+func (s *Server) PresignUpload(
+	ctx context.Context,
+	req *pb.PresignUploadRequest,
+) (*pb.PresignUploadReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.presignUploadHandler.Handle(
+		ctx,
+		file.PresignCommand{
+			Name:        req.GetName(),
+			Size:        req.GetSize(),
+			ContentType: req.GetContentType(),
+			ParentID:    req.GetParentId(),
+			OwnerID:     req.GetOwnerId(),
+		},
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.PresignUploadReply{
+		FileId:     result.Metadata.ID,
+		StorageKey: result.Metadata.StorageKey,
+		UploadUrl:  result.UploadURL,
+		FormFields: result.FormFileds,
+	}, nil
+}
+
+func (s *Server) ConfirmUpload(
+	ctx context.Context,
+	req *pb.ConfirmUploadRequest,
+) (*pb.FileMetadataReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.confirmUploadHandler.Handle(
+		ctx,
+		file.ConfirmCommand{
+			FileID:  req.GetFileId(),
+			OwnerID: req.GetOwnerId(),
+		},
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return toFileMetadataReply(result), nil
+}
+
+func (s *Server) PresignDownload(
+	ctx context.Context,
+	req *pb.PresignDownloadRequest,
+) (*pb.PresignDownloadReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.presignDownloadHandler.Handle(
+		ctx,
+		file.DownloadCommand{
+			FileID:  req.GetFileId(),
+			OwnerID: req.GetOwnerId(),
+		},
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.PresignDownloadReply{
+		Url:       result.URL,
+		ExpiresAt: formatTime(result.ExpiresAt),
+	}, nil
 }

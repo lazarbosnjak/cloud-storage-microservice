@@ -151,6 +151,10 @@ func (s *Server) run() error {
 	getFileHandler := file.NewGetHandler(fileRepository)
 	getFolderHandler := folder.NewGetHandler(folderRepository)
 
+	presignUploadHandler := file.NewPresignHanlder(fileRepository, folderRepository, quotaClient, siloClient, s.config.SiloUploadURLTTL, s.config.SiloMaxUploadSize)
+	confirmUploadHanlder := file.NewConfirmHandler(fileRepository, quotaClient, siloClient)
+	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
+
 	pb.RegisterFileServer(
 		grpcServer,
 		transportgrpc.NewServer(
@@ -162,6 +166,9 @@ func (s *Server) run() error {
 			listContentsHandler,
 			getFileHandler,
 			getFolderHandler,
+			presignUploadHandler,
+			confirmUploadHanlder,
+			presignDownloadHandler,
 		),
 	)
 
