@@ -14,6 +14,26 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+func (s *Server) GetAllGroupsByOwnerId(
+	ctx context.Context,
+	in *pb.GetAllGroupsByOwnerIdRequest,
+) (*pb.GetAllGroupsByOwnerIdResponse, error) {
+	groups, err := s.Handlers.GetAllGroupsByOwnerID.Handle(ctx, in.GetOwnerId())
+	if err != nil {
+		return nil, err
+	}
+
+	response := make([]*pb.Group, 0, len(groups))
+	for _, group := range groups {
+		pbGroup := toPbGroup(group)
+		response = append(response, pbGroup)
+	}
+
+	return &pb.GetAllGroupsByOwnerIdResponse{
+		Groups: response,
+	}, nil
+}
+
 func (s *Server) CreateGroup(
 	ctx context.Context,
 	in *pb.CreateGroupRequest,
@@ -147,5 +167,26 @@ func deleteGroupError(err error) error {
 
 	default:
 		return status.Error(codes.Internal, "delete group failed")
+	}
+}
+
+func toPbGroup(modelGroup *model.Group) *pb.Group {
+	members := make([]*pb.User, 0, len(modelGroup.Members))
+	for _, member := range modelGroup.Members {
+		m := &pb.User{
+			Id:   member.ID,
+			Name: member.Name,
+		}
+		members = append(members, m)
+	}
+
+	return &pb.Group{
+		Id:   modelGroup.ID,
+		Name: modelGroup.Name,
+		Owner: &pb.User{
+			Id:   modelGroup.Owner.ID,
+			Name: modelGroup.Owner.Name,
+		},
+		Members: members,
 	}
 }

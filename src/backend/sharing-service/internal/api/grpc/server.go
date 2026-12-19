@@ -6,6 +6,7 @@ import (
 
 	groupcreate "sharing-service/internal/application/group/create"
 	groupdelete "sharing-service/internal/application/group/delete"
+	groupgetallbyownerid "sharing-service/internal/application/group/getallbyownerid"
 	groupupdate "sharing-service/internal/application/group/update"
 
 	pb "proto/sharing"
@@ -18,9 +19,10 @@ type Server struct {
 }
 
 type Handlers struct {
-	CreateGroup *groupcreate.Handler
-	UpdateGroup *groupupdate.Handler
-	DeleteGroup *groupdelete.Handler
+	CreateGroup           *groupcreate.Handler
+	UpdateGroup           *groupupdate.Handler
+	DeleteGroup           *groupdelete.Handler
+	GetAllGroupsByOwnerID *groupgetallbyownerid.Handler
 }
 
 func NewServer(handlers *Handlers) *Server {

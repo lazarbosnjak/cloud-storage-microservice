@@ -13,6 +13,53 @@ import (
 
 const dbName = "neo4j"
 
+func (c *Neo4JClient) GetAllGroupsByOwnerID(
+	ctx context.Context,
+	ownerID string,
+) ([]*model.Group, error) {
+	session := c.driver.NewSession(ctx, neo4j.SessionConfig{
+		DatabaseName: dbName,
+	})
+	defer func() {
+		if err := session.Close(ctx); err != nil {
+			slog.Error("neo4j session close", "err", err)
+		}
+	}()
+
+	groups, err := neo4j.ExecuteRead(ctx, session,
+		func(tx neo4j.ManagedTransaction) ([]*model.Group, error) {
+			const cypher = `
+				MATCH (owner:User {id: $ownerId})-[:OWNS]->(g:Group)
+				OPTIONAL MATCH (m:User)-[:MEMBER_OF]->(g)
+				RETURN g.id AS id, g.name AS name, owner.id AS ownerId, owner.name AS ownerName,
+					collect(m {.id, .name}) AS members
+			`
+			result, err := tx.Run(ctx, cypher, map[string]any{"ownerId": ownerID})
+			if err != nil {
+				return nil, err
+			}
+			records, err := result.Collect(ctx)
+			if err != nil {
+				return nil, err
+			}
+
+			groups := make([]*model.Group, 0, len(records))
+			for _, rec := range records {
+				g, err := groupFromRecord(rec)
+				if err != nil {
+					return nil, err
+				}
+				groups = append(groups, g)
+			}
+			return groups, nil
+		})
+	if err != nil {
+		return nil, fmt.Errorf("GetAllGroupsByUserId execute read: %w", err)
+	}
+
+	return groups, nil
+}
+
 func (c *Neo4JClient) CreateGroup(
 	ctx context.Context,
 	group *model.Group,
@@ -219,4 +266,58 @@ func (c *Neo4JClient) DeleteGroup(
 	}
 
 	return nil
+}
+
+func groupFromRecord(rec *neo4j.Record) (*model.Group, error) {
+	id, _, err := neo4j.GetRecordValue[string](rec, "id")
+	if err != nil {
+		return nil, fmt.Errorf("group id: %w", err)
+	}
+	name, _, err := neo4j.GetRecordValue[string](rec, "name")
+	if err != nil {
+		return nil, fmt.Errorf("group name: %w", err)
+	}
+	ownerID, _, err := neo4j.GetRecordValue[string](rec, "ownerId")
+	if err != nil {
+		return nil, fmt.Errorf("owner id: %w", err)
+	}
+	ownerName, _, err := neo4j.GetRecordValue[string](rec, "ownerName")
+	if err != nil {
+		return nil, fmt.Errorf("owner name: %w", err)
+	}
+	rawMembers, _, err := neo4j.GetRecordValue[[]any](rec, "members")
+	if err != nil {
+		return nil, fmt.Errorf("members name: %w", err)
+	}
+	members, err := usersFromMaps(rawMembers)
+	if err != nil {
+		return nil, fmt.Errorf("group %s: %w", id, err)
+	}
+
+	return &model.Group{
+		ID:      id,
+		Name:    name,
+		Owner:   &model.User{ID: ownerID, Name: ownerName},
+		Members: members,
+	}, nil
+}
+
+func usersFromMaps(raw []any) ([]*model.User, error) {
+	users := make([]*model.User, 0, len(raw))
+	for i, item := range raw {
+		m, ok := item.(map[string]any)
+		if !ok {
+			return nil, fmt.Errorf("member %d: expected map[string]any, got %T", i, item)
+		}
+		id, ok := m["id"].(string)
+		if !ok {
+			return nil, fmt.Errorf("member %d: id is %T, expected string", i, m["id"])
+		}
+		name, ok := m["name"].(string)
+		if !ok {
+			return nil, fmt.Errorf("member %d: name is %T, expected string", i, m["name"])
+		}
+		users = append(users, &model.User{ID: id, Name: name})
+	}
+	return users, nil
 }
