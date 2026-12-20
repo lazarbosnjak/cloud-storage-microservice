@@ -44,6 +44,8 @@ const (
 	ApiGateway_AuthMagicLinkSignIn_FullMethodName       = "/api_gateway.ApiGateway/AuthMagicLinkSignIn"
 	ApiGateway_NotificationsGetAllByUser_FullMethodName = "/api_gateway.ApiGateway/NotificationsGetAllByUser"
 	ApiGateway_CreateGroup_FullMethodName               = "/api_gateway.ApiGateway/CreateGroup"
+	ApiGateway_GetAllGroups_FullMethodName              = "/api_gateway.ApiGateway/GetAllGroups"
+	ApiGateway_GetGroup_FullMethodName                  = "/api_gateway.ApiGateway/GetGroup"
 	ApiGateway_UpdateGroup_FullMethodName               = "/api_gateway.ApiGateway/UpdateGroup"
 	ApiGateway_DeleteGroup_FullMethodName               = "/api_gateway.ApiGateway/DeleteGroup"
 )
@@ -75,6 +77,8 @@ type ApiGatewayClient interface {
 	AuthMagicLinkSignIn(ctx context.Context, in *auth.MagicLinkSignInRequest, opts ...grpc.CallOption) (*AuthMagicLinkSignInResponse, error)
 	NotificationsGetAllByUser(ctx context.Context, in *NotificationsGetAllByUserRequest, opts ...grpc.CallOption) (*notification.GetAllByUserResponse, error)
 	CreateGroup(ctx context.Context, in *GatewayCreateGroupRequest, opts ...grpc.CallOption) (*GatewayCreatedGroupReply, error)
+	GetAllGroups(ctx context.Context, in *GatewayGetAllGroupsRequest, opts ...grpc.CallOption) (*GatewayGroupsReply, error)
+	GetGroup(ctx context.Context, in *GatewayGetGroupRequest, opts ...grpc.CallOption) (*GatewayGroupReply, error)
 	UpdateGroup(ctx context.Context, in *GatewayUpdateGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
 	DeleteGroup(ctx context.Context, in *GatewayDeleteGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
 }
@@ -317,6 +321,26 @@ func (c *apiGatewayClient) CreateGroup(ctx context.Context, in *GatewayCreateGro
 	return out, nil
 }
 
+func (c *apiGatewayClient) GetAllGroups(ctx context.Context, in *GatewayGetAllGroupsRequest, opts ...grpc.CallOption) (*GatewayGroupsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayGroupsReply)
+	err := c.cc.Invoke(ctx, ApiGateway_GetAllGroups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) GetGroup(ctx context.Context, in *GatewayGetGroupRequest, opts ...grpc.CallOption) (*GatewayGroupReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayGroupReply)
+	err := c.cc.Invoke(ctx, ApiGateway_GetGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *apiGatewayClient) UpdateGroup(ctx context.Context, in *GatewayUpdateGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GatewayEmptyReply)
@@ -364,6 +388,8 @@ type ApiGatewayServer interface {
 	AuthMagicLinkSignIn(context.Context, *auth.MagicLinkSignInRequest) (*AuthMagicLinkSignInResponse, error)
 	NotificationsGetAllByUser(context.Context, *NotificationsGetAllByUserRequest) (*notification.GetAllByUserResponse, error)
 	CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error)
+	GetAllGroups(context.Context, *GatewayGetAllGroupsRequest) (*GatewayGroupsReply, error)
+	GetGroup(context.Context, *GatewayGetGroupRequest) (*GatewayGroupReply, error)
 	UpdateGroup(context.Context, *GatewayUpdateGroupRequest) (*GatewayEmptyReply, error)
 	DeleteGroup(context.Context, *GatewayDeleteGroupRequest) (*GatewayEmptyReply, error)
 	mustEmbedUnimplementedApiGatewayServer()
@@ -444,6 +470,12 @@ func (UnimplementedApiGatewayServer) NotificationsGetAllByUser(context.Context, 
 }
 func (UnimplementedApiGatewayServer) CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateGroup not implemented")
+}
+func (UnimplementedApiGatewayServer) GetAllGroups(context.Context, *GatewayGetAllGroupsRequest) (*GatewayGroupsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAllGroups not implemented")
+}
+func (UnimplementedApiGatewayServer) GetGroup(context.Context, *GatewayGetGroupRequest) (*GatewayGroupReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGroup not implemented")
 }
 func (UnimplementedApiGatewayServer) UpdateGroup(context.Context, *GatewayUpdateGroupRequest) (*GatewayEmptyReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateGroup not implemented")
@@ -886,6 +918,42 @@ func _ApiGateway_CreateGroup_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ApiGateway_GetAllGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayGetAllGroupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).GetAllGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_GetAllGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).GetAllGroups(ctx, req.(*GatewayGetAllGroupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_GetGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayGetGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).GetGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_GetGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).GetGroup(ctx, req.(*GatewayGetGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ApiGateway_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GatewayUpdateGroupRequest)
 	if err := dec(in); err != nil {
@@ -1020,6 +1088,14 @@ var ApiGateway_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateGroup",
 			Handler:    _ApiGateway_CreateGroup_Handler,
+		},
+		{
+			MethodName: "GetAllGroups",
+			Handler:    _ApiGateway_GetAllGroups_Handler,
+		},
+		{
+			MethodName: "GetGroup",
+			Handler:    _ApiGateway_GetGroup_Handler,
 		},
 		{
 			MethodName: "UpdateGroup",

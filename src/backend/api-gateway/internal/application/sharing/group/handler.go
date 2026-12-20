@@ -23,6 +23,29 @@ func (h *Handler) CreateGroup(
 	return h.client.CreateGroup(ctx, input)
 }
 
+func (h *Handler) GetAllGroups(
+	ctx context.Context,
+	ownerID string,
+) ([]*appsharing.Group, error) {
+	return h.client.GetAllGroupsByOwnerID(ctx, ownerID)
+}
+
+func (h *Handler) GetGroup(
+	ctx context.Context,
+	id, userID string,
+) (*appsharing.Group, error) {
+	group, err := h.client.GetGroupByID(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+
+	if !group.HasAccess(userID) {
+		return nil, appsharing.ErrGroupNotFound
+	}
+
+	return group, nil
+}
+
 func (h *Handler) UpdateGroup(
 	ctx context.Context,
 	input appsharing.UpdateGroupInput,
