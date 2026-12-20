@@ -130,8 +130,7 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	}
 	id := hex.EncodeToString(idBytes)
 
-	// TODO: check if blob at the end is necessary
-	storageKey := fmt.Sprintf("users/%s/files/%s/blob", ownerID, id)
+	storageKey := fmt.Sprintf("users/%s/files/%s", ownerID, id)
 
 	grant, err := h.signer.PresignUpload(ctx, storageKey, maxBytes, contentType, h.uploadURLTTL)
 	if err != nil {

@@ -39,8 +39,8 @@ type ConfirmCommand struct {
 }
 
 func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*models.FileMetadata, error) {
-	fileID := cmd.FileID
-	ownerID := cmd.OwnerID
+	fileID := strings.TrimSpace(cmd.FileID)
+	ownerID := strings.TrimSpace(cmd.OwnerID)
 	name := strings.TrimSpace(cmd.Name)
 	contentType := strings.TrimSpace(cmd.ContentType)
 	storageKey := strings.TrimSpace(cmd.StorageKey)
@@ -57,8 +57,13 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	if contentType == "" {
 		return nil, models.ErrInvalidFileContentType
 	}
-	// FIXME: Maybe better concatenation here. I am not 100% sure, but it seems like exploitation might be possible
-	if storageKey == "" || strings.HasPrefix(storageKey, "users/"+ownerID+"/files/") {
+
+	parts := strings.Split(storageKey, "/")
+	if len(parts) != 4 ||
+		parts[0] != "users" ||
+		parts[1] != ownerID ||
+		parts[2] != "files" ||
+		parts[3] == "" {
 		return nil, models.ErrInvalidFileStorageKey
 	}
 
