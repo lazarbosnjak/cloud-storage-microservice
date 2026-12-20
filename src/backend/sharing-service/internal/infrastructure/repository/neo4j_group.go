@@ -60,6 +60,49 @@ func (c *Neo4JClient) GetAllGroupsByOwnerID(
 	return groups, nil
 }
 
+func (c *Neo4JClient) GetGroupByID(
+	ctx context.Context,
+	groupID string,
+) (*model.Group, error) {
+	session := c.driver.NewSession(ctx, neo4j.SessionConfig{
+		DatabaseName: dbName,
+	})
+	defer func() {
+		if err := session.Close(ctx); err != nil {
+			slog.Error("neo4j session close", "err", err)
+		}
+	}()
+
+	group, err := neo4j.ExecuteRead(ctx, session,
+		func(tx neo4j.ManagedTransaction) (*model.Group, error) {
+			const cypher = `
+				MATCH (owner:User)-[:OWNS]->(g:Group {id: $groupId})
+				OPTIONAL MATCH (m:User)-[:MEMBER_OF]->(g)
+				RETURN g.id AS id, g.name AS name, owner.id AS ownerId, owner.name AS ownerName,
+					collect(m {.id, .name}) AS members
+			`
+			result, err := tx.Run(ctx, cypher, map[string]any{"groupId": groupID})
+			if err != nil {
+				return nil, err
+			}
+
+			if !result.Next(ctx) {
+				if err := result.Err(); err != nil {
+					return nil, err
+				}
+
+				return nil, model.ErrGroupNotFound
+			}
+
+			return groupFromRecord(result.Record())
+		})
+	if err != nil {
+		return nil, fmt.Errorf("GetGroupByID execute read: %w", err)
+	}
+
+	return group, nil
+}
+
 func (c *Neo4JClient) CreateGroup(
 	ctx context.Context,
 	group *model.Group,

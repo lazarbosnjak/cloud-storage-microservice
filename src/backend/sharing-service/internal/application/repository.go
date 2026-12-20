@@ -11,4 +11,5 @@ type Repository interface {
 	UpdateGroup(ctx context.Context, group *model.Group) error
 	DeleteGroup(ctx context.Context, groupID string, ownerID string) error
 	GetAllGroupsByOwnerID(ctx context.Context, ownerID string) ([]*model.Group, error)
+	GetGroupByID(ctx context.Context, groupID string) (*model.Group, error)
 }

@@ -7,6 +7,7 @@ import (
 
 	groupcreate "sharing-service/internal/application/group/create"
 	groupdelete "sharing-service/internal/application/group/delete"
+	groupgetbyid "sharing-service/internal/application/group/getbyid"
 	groupupdate "sharing-service/internal/application/group/update"
 	"sharing-service/internal/domain/model"
 
@@ -32,6 +33,39 @@ func (s *Server) GetAllGroupsByOwnerId(
 	return &pb.GetAllGroupsByOwnerIdResponse{
 		Groups: response,
 	}, nil
+}
+
+func (s *Server) GetGroupById(
+	ctx context.Context,
+	in *pb.GetGroupByIdRequest,
+) (*pb.GetGroupByIdResponse, error) {
+	group, err := s.Handlers.GetGroupByID.Handle(ctx, in.GetGroupId())
+	if err != nil {
+		return nil, getGroupByIDError(err)
+	}
+
+	return &pb.GetGroupByIdResponse{
+		Group: toPbGroup(group),
+	}, nil
+}
+
+func getGroupByIDError(err error) error {
+	switch {
+	case errors.Is(err, context.Canceled):
+		return status.Error(codes.Canceled, "request canceled")
+
+	case errors.Is(err, context.DeadlineExceeded):
+		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
+
+	case errors.Is(err, groupgetbyid.ErrInvalidGroup):
+		return status.Error(codes.InvalidArgument, "invalid group")
+
+	case errors.Is(err, model.ErrGroupNotFound):
+		return status.Error(codes.NotFound, "group not found")
+
+	default:
+		return status.Error(codes.Internal, "get group by id failed")
+	}
 }
 
 func (s *Server) CreateGroup(
