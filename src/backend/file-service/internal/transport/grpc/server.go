@@ -10,7 +10,6 @@ import (
 	"file-service/internal/application/folder"
 	"file-service/internal/application/ping"
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/quota"
 
 	pb "proto/file"
 
@@ -22,7 +21,6 @@ type Server struct {
 	pb.UnimplementedFileServer
 
 	pingHandler            *ping.Handler
-	createFileHandler      *file.UploadHandler
 	createFolderHandler    *folder.CreateHandler
 	renameFileHandler      *file.RenameHandler
 	renameFolderHandler    *folder.RenameHandler
@@ -36,7 +34,6 @@ type Server struct {
 
 func NewServer(
 	pingHandler *ping.Handler,
-	createFileHandler *file.UploadHandler,
 	createFolderHandler *folder.CreateHandler,
 	renameFileHandler *file.RenameHandler,
 	renameFolderHandler *folder.RenameHandler,
@@ -49,7 +46,6 @@ func NewServer(
 ) *Server {
 	return &Server{
 		pingHandler:            pingHandler,
-		createFileHandler:      createFileHandler,
 		createFolderHandler:    createFolderHandler,
 		renameFileHandler:      renameFileHandler,
 		renameFolderHandler:    renameFolderHandler,
@@ -64,18 +60,18 @@ func NewServer(
 
 func mapError(err error) error {
 	switch {
-	case errors.Is(err, quota.ErrInsufficientStorage):
+	case errors.Is(err, models.ErrInsufficientStorage):
 		slog.Warn("file upload rejected: insufficient storage")
 		return status.Error(codes.ResourceExhausted, "insufficient storage")
 
-	case errors.Is(err, quota.ErrUserNotFound):
+	case errors.Is(err, models.ErrUserNotFound):
 		return status.Error(codes.NotFound, "user not found")
 
-	case errors.Is(err, quota.ErrInvalidStorageUsage):
+	case errors.Is(err, models.ErrInvalidStorageUsage):
 		slog.Warn("invalid storage usage")
 		return status.Error(codes.FailedPrecondition, "invalid storage usage")
 
-	case errors.Is(err, quota.ErrStorageUnavailable):
+	case errors.Is(err, models.ErrStorageUnavailable):
 		slog.Error("user storage unavailable", "err", err)
 		return status.Error(codes.Unavailable, "user storage unavailable")
 
@@ -166,44 +162,6 @@ func (s *Server) Ping(
 	}
 
 	return &pb.PingReply{Message: message}, nil
-}
-
-func (s *Server) CreateFile(
-	ctx context.Context,
-	req *pb.CreateFileRequest,
-) (*pb.CreateFileReply, error) {
-	if req == nil {
-		return nil, status.Error(
-			codes.InvalidArgument,
-			"request cannot be nil",
-		)
-	}
-
-	result, err := s.createFileHandler.Handle(
-		ctx,
-		file.UploadCommand{
-			Name:        req.GetName(),
-			Size:        req.GetSize(),
-			ContentType: req.GetContentType(),
-			ParentID:    req.GetParentId(),
-			OwnerID:     req.GetOwnerId(),
-		},
-	)
-	if err != nil {
-		return nil, mapError(err)
-	}
-
-	return &pb.CreateFileReply{
-		Id:          result.ID,
-		Name:        result.Name,
-		Size:        result.Size,
-		ContentType: result.ContentType,
-		StorageKey:  result.StorageKey,
-		ParentId:    result.ParentID,
-		OwnerId:     result.OwnerID,
-		CreatedAt:   formatTime(result.CreatedAt),
-		UpdatedAt:   formatTime(result.UpdatedAt),
-	}, nil
 }
 
 func (s *Server) CreateFolder(

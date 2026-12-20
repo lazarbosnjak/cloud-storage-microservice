@@ -6,8 +6,8 @@ import (
 	"encoding/hex"
 	"errors"
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/quota"
 	"file-service/internal/domain/repository"
+	userdomain "file-service/internal/domain/user"
 	"fmt"
 	"strings"
 	"time"
@@ -24,18 +24,18 @@ type UploadSigner interface {
 }
 
 type PresignHandler struct {
-	fileRepository   repository.UploadRepository
+	fileRepository   repository.FileRepository
 	folderRepository repository.FolderRepository
-	quotaClient      quota.Client
+	userService      userdomain.Client
 	signer           UploadSigner
 	uploadURLTTL     time.Duration
 	maxUploadSize    int64
 }
 
 func NewPresignHanlder(
-	fileRepo repository.UploadRepository,
+	fileRepo repository.FileRepository,
 	folderRepo repository.FolderRepository,
-	quotaClient quota.Client,
+	userService userdomain.Client,
 	signer UploadSigner,
 	uploadURLTTL time.Duration,
 	maxUploadSize int64,
@@ -43,7 +43,7 @@ func NewPresignHanlder(
 	return &PresignHandler{
 		fileRepository:   fileRepo,
 		folderRepository: folderRepo,
-		quotaClient:      quotaClient,
+		userService:      userService,
 		signer:           signer,
 		uploadURLTTL:     uploadURLTTL,
 		maxUploadSize:    maxUploadSize,
@@ -105,9 +105,9 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 		return nil, models.ErrDuplicateFileName
 	}
 
-	info, err := h.quotaClient.GetStorage(ctx, ownerID)
+	info, err := h.userService.GetStorage(ctx, ownerID)
 	if err != nil {
-		return nil, fmt.Errorf("get storage quota: %w", err)
+		return nil, fmt.Errorf("get storage: %w", err)
 	}
 
 	available := info.Available
@@ -116,12 +116,12 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	maxBytes := h.maxUploadSize
 	if info.Available < maxBytes {
 		if info.Available <= 0 {
-			return nil, quota.ErrInsufficientStorage
+			return nil, models.ErrInsufficientStorage
 		}
 		maxBytes = available
 	}
 	if cmd.Size > uint64(maxBytes) {
-		return nil, quota.ErrInsufficientStorage
+		return nil, models.ErrInsufficientStorage
 	}
 
 	idBytes := make([]byte, 16)

@@ -64,10 +64,6 @@ func (h *DownloadHandler) Handle(ctx context.Context, cmd DownloadCommand) (*Dow
 		return nil, models.ErrResourceNotFound
 	}
 
-	if meta.Status != models.StatusActive {
-		return nil, models.ErrResourceNotFound
-	}
-
 	url, err := h.signer.PresignDownload(ctx, meta.StorageKey, h.downloadURLTTL)
 	if err != nil {
 		return nil, err

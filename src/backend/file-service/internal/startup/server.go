@@ -120,13 +120,13 @@ func (s *Server) run() error {
 	}
 
 	slog.Info("file indexes initialized successfully")
-	quotaClient, err := userclient.NewClient(s.config)
+	userClient, err := userclient.NewClient(s.config)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
 	}
 
 	defer func() {
-		if err := quotaClient.Close(); err != nil {
+		if err := userClient.Close(); err != nil {
 			slog.Error("failed to close user service client", "err", err)
 		}
 	}()
@@ -137,7 +137,6 @@ func (s *Server) run() error {
 	fileRepository := infrarepo.NewFileRepository(db)
 
 	pingHandler := ping.NewHandler(s.config.PingDelay)
-	createFileHandler := file.NewUploadHandler(fileRepository, folderRepository, quotaClient)
 	createFolderHandler := folder.NewCreateHandler(folderRepository)
 
 	renameFileHandler := file.NewRenameHandler(fileRepository)
@@ -151,15 +150,14 @@ func (s *Server) run() error {
 	getFileHandler := file.NewGetHandler(fileRepository)
 	getFolderHandler := folder.NewGetHandler(folderRepository)
 
-	presignUploadHandler := file.NewPresignHanlder(fileRepository, folderRepository, quotaClient, siloClient, s.config.SiloUploadURLTTL, s.config.SiloMaxUploadSize)
-	confirmUploadHanlder := file.NewConfirmHandler(fileRepository, quotaClient, siloClient)
+	presignUploadHandler := file.NewPresignHanlder(fileRepository, folderRepository, userClient, siloClient, s.config.SiloUploadURLTTL, s.config.SiloMaxUploadSize)
+	confirmUploadHanlder := file.NewConfirmHandler(fileRepository, userClient, siloClient)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
 
 	pb.RegisterFileServer(
 		grpcServer,
 		transportgrpc.NewServer(
 			pingHandler,
-			createFileHandler,
 			createFolderHandler,
 			renameFileHandler,
 			renameFolderHandler,

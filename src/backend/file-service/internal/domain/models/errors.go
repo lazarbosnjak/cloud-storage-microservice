@@ -28,4 +28,10 @@ var (
 	// Object
 	ErrObjectNotFound   = errors.New("object not found")
 	ErrUploadIncomplete = errors.New("upload not completed")
+
+	// User
+	ErrInsufficientStorage = errors.New("insufficient storage")
+	ErrUserNotFound        = errors.New("user not found")
+	ErrStorageUnavailable  = errors.New("user storage unavailable")
+	ErrInvalidStorageUsage = errors.New("invalid storage usage")
 )

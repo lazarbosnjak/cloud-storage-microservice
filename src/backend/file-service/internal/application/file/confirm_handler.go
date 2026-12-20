@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"file-service/internal/domain/models"
-	"file-service/internal/domain/quota"
 	"file-service/internal/domain/repository"
+	userdomain "file-service/internal/domain/user"
 	"fmt"
 	"strings"
 	"time"
@@ -17,16 +17,16 @@ type ObjectInspector interface {
 
 type ConfirmHandler struct {
 	fileRepository repository.FileRepository
-	quotaClient    quota.Client
+	userService    userdomain.Client
 	inspector      ObjectInspector
 }
 
 func NewConfirmHandler(
 	fileRepository repository.FileRepository,
-	quotaClient quota.Client,
+	userService userdomain.Client,
 	inspector ObjectInspector,
 ) *ConfirmHandler {
-	return &ConfirmHandler{fileRepository: fileRepository, quotaClient: quotaClient, inspector: inspector}
+	return &ConfirmHandler{fileRepository: fileRepository, userService: userService, inspector: inspector}
 }
 
 type ConfirmCommand struct {
@@ -57,7 +57,7 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	if contentType == "" {
 		return nil, models.ErrInvalidFileContentType
 	}
-	// FIXME: Maybe better concatenation here. I am not 100% sure, but possible exploitation
+	// FIXME: Maybe better concatenation here. I am not 100% sure, but it seems like exploitation might be possible
 	if storageKey == "" || strings.HasPrefix(storageKey, "users/"+ownerID+"/files/") {
 		return nil, models.ErrInvalidFileStorageKey
 	}
@@ -94,24 +94,34 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 		UpdatedAt:   now,
 	}
 
-	// WARNING: delta ahead
-	var delta int64
-	if existing == nil {
-		delta = int64(obj.Size)
-	} else {
+	oldSize := int64(0)
+	if existing != nil {
 		target.ID = existing.ID
 		target.CreatedAt = existing.CreatedAt
 		if !now.After(existing.UpdatedAt) {
 			now = existing.UpdatedAt.Add(time.Millisecond)
 			target.UpdatedAt = now
 		}
-		delta = int64(obj.Size) - int64(existing.Size)
+		oldSize = int64(existing.Size)
 	}
 
-	// SAGA
-	if delta != 0 {
-		if _, err := h.quotaClient.AdjustStorageUsage(ctx, ownerID, delta); err != nil {
-			return nil, fmt.Errorf("adjust storage: %w", err)
+	info, err := h.userService.GetStorage(ctx, ownerID)
+	if err != nil {
+		return nil, fmt.Errorf("get storage usage: %w", err)
+	}
+
+	previousUsed := info.Used
+	newUsed := previousUsed - oldSize + int64(obj.Size)
+	if newUsed < 0 {
+		return nil, models.ErrInvalidStorageUsage
+	}
+	if newUsed > info.Quota {
+		return nil, models.ErrInsufficientStorage
+	}
+
+	if newUsed != previousUsed {
+		if _, err := h.userService.SetStorageUsage(ctx, ownerID, newUsed, previousUsed); err != nil {
+			return nil, fmt.Errorf("set storage usage: %w", err)
 		}
 	}
 
@@ -123,12 +133,14 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	}
 
 	if err := persist(); err != nil {
-		if delta != 0 {
+		if newUsed != previousUsed {
 			rollbackCtx, cancel := context.WithTimeout(
-				context.WithoutCancel(ctx), 5*time.Second,
+				context.WithoutCancel(ctx),
+				5*time.Second,
 			)
 			defer cancel()
-			if _, rbErr := h.quotaClient.AdjustStorageUsage(rollbackCtx, ownerID, -delta); rbErr != nil {
+
+			if _, rbErr := h.userService.SetStorageUsage(rollbackCtx, ownerID, previousUsed, newUsed); rbErr != nil {
 				return nil, errors.Join(
 					fmt.Errorf("persist file: %w", err),
 					fmt.Errorf("rollback storage: %w", rbErr),
