@@ -54,6 +54,33 @@ type FolderContents struct {
 	Folders []*FolderMetadata
 }
 
+type PresignUploadInput struct {
+	Name        string
+	Size        uint64
+	ContentType string
+	ParentID    string
+}
+
+type PresignUploadResult struct {
+	FileID     string
+	StorageKey string
+	UploadURL  string
+	FormFields map[string]string
+}
+
+type ConfirmUploadInput struct {
+	FileID      string
+	StorageKey  string
+	Name        string
+	ParentID    string
+	ContentType string
+}
+
+type DownloadResult struct {
+	URL       string
+	ExpiresAt string
+}
+
 type Client interface {
 	GetFile(ctx context.Context, id, ownerID string) (*FileMetadata, error)
 	GetFolder(ctx context.Context, id, ownerID string) (*FolderMetadata, error)
@@ -65,4 +92,8 @@ type Client interface {
 	RenameFolder(ctx context.Context, id, ownerID, name string) error
 
 	ListFolderContents(ctx context.Context, folderID, ownerID string) (*FolderContents, error)
+
+	PresignUpload(ctx context.Context, input PresignUploadInput, ownerID string) (*PresignUploadResult, error)
+	ConfirmUpload(ctx context.Context, input ConfirmUploadInput, ownerID string) (*FileMetadata, error)
+	PresignDownload(ctx context.Context, id string, ownerID string) (*DownloadResult, error)
 }

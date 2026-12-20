@@ -16,24 +16,26 @@ func NewHandler(client appfile.Client) *Handler {
 	}
 }
 
-func (h *Handler) GetFile(
-	ctx context.Context,
-	id string,
-	ownerID string,
-) (*appfile.FileMetadata, error) {
+func (h *Handler) GetFile(ctx context.Context, id string, ownerID string) (*appfile.FileMetadata, error) {
 	return h.client.GetFile(ctx, id, ownerID)
 }
 
-func (h *Handler) CreateFile(
-	ctx context.Context,
-	input appfile.CreateFileInput,
-) (*appfile.CreatedFile, error) {
+func (h *Handler) CreateFile(ctx context.Context, input appfile.CreateFileInput) (*appfile.CreatedFile, error) {
 	return h.client.CreateFile(ctx, input)
 }
 
-func (h *Handler) RenameFile(
-	ctx context.Context,
-	id, ownerID, name string,
-) error {
+func (h *Handler) RenameFile(ctx context.Context, id, ownerID, name string) error {
 	return h.client.RenameFile(ctx, id, ownerID, name)
+}
+
+func (h *Handler) PresignUpload(ctx context.Context, input appfile.PresignUploadInput, ownerID string) (*appfile.PresignUploadResult, error) {
+	return h.client.PresignUpload(ctx, input, ownerID)
+}
+
+func (h *Handler) ConfirmUpload(ctx context.Context, input appfile.ConfirmUploadInput, ownerID string) (*appfile.FileMetadata, error) {
+	return h.client.ConfirmUpload(ctx, input, ownerID)
+}
+
+func (h *Handler) PresignDownload(ctx context.Context, id string, ownerID string) (*appfile.DownloadResult, error) {
+	return h.client.PresignDownload(ctx, id, ownerID)
 }

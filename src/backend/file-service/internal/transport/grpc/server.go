@@ -17,6 +17,8 @@ import (
 	"google.golang.org/grpc/status"
 )
 
+// TODO: split this file in multiple smaller ones. It would be easier to change and more readable.
+
 type Server struct {
 	pb.UnimplementedFileServer
 
