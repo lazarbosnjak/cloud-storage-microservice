@@ -20,7 +20,7 @@ type fileRepository struct {
 
 func NewFileRepository(
 	db *mongo.Database,
-) repository.UploadRepository {
+) repository.FileRepository {
 	return &fileRepository{
 		collection: db.Collection("files"),
 	}
@@ -176,6 +176,7 @@ func (r *fileRepository) UpdateVersion(
 		bson.M{
 			"$set": bson.M{
 				"size":        file.Size,
+				"etag":        file.Etag,
 				"contentType": file.ContentType,
 				"storageKey":  file.StorageKey,
 				"updatedAt":   file.UpdatedAt,
@@ -192,36 +193,6 @@ func (r *fileRepository) UpdateVersion(
 
 	if result.MatchedCount == 0 {
 		return models.ErrFileVersionConflict
-	}
-
-	return nil
-}
-
-func (r *fileRepository) MarkActive(ctx context.Context, id string, size uint64, updatedAt time.Time) error {
-	result, err := r.collection.UpdateOne(
-		ctx,
-		bson.M{
-			"_id":    id,
-			"status": models.StatusPending,
-		},
-		bson.M{
-			"$set": bson.M{
-				"status":    models.StatusActive,
-				"size":      size,
-				"updatedAt": updatedAt,
-			},
-		},
-	)
-	if err != nil {
-		return fmt.Errorf("failed to activate file: %w", err)
-	}
-
-	if result.MatchedCount == 0 {
-		return models.ErrResourceNotFound
-	}
-
-	if result.ModifiedCount == 0 {
-		return models.ErrFileStatusConflict
 	}
 
 	return nil

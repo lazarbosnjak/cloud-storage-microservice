@@ -134,6 +134,10 @@ message PresignUploadReply {
 message ConfirmUploadRequest {
   string file_id = 1;
   string owner_id = 2;
+  string storage_key = 3;
+  string name = 4;
+  string parent_id = 5;
+  string content_type = 6;
 }
 
 message PresignDownloadRequest {

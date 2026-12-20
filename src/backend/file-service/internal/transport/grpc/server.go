@@ -407,8 +407,8 @@ func (s *Server) PresignUpload(
 	}
 
 	return &pb.PresignUploadReply{
-		FileId:     result.Metadata.ID,
-		StorageKey: result.Metadata.StorageKey,
+		FileId:     result.FileID,
+		StorageKey: result.StorageKey,
 		UploadUrl:  result.UploadURL,
 		FormFields: result.FormFileds,
 	}, nil
@@ -425,8 +425,12 @@ func (s *Server) ConfirmUpload(
 	result, err := s.confirmUploadHandler.Handle(
 		ctx,
 		file.ConfirmCommand{
-			FileID:  req.GetFileId(),
-			OwnerID: req.GetOwnerId(),
+			FileID:      req.GetFileId(),
+			OwnerID:     req.GetOwnerId(),
+			StorageKey:  req.GetStorageKey(),
+			Name:        req.GetName(),
+			ParentID:    req.GetParentId(),
+			ContentType: req.GetContentType(),
 		},
 	)
 	if err != nil {

@@ -59,9 +59,11 @@ type PresignCommand struct {
 }
 
 type PresignResult struct {
-	Metadata   *models.FileMetadata
-	UploadURL  string
-	FormFileds map[string]string
+	FileID         string
+	StorageKey     string
+	UploadURL      string
+	FormFileds     map[string]string
+	ReplacesFileID string
 }
 
 func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*PresignResult, error) {
@@ -108,12 +110,18 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 		return nil, fmt.Errorf("get storage quota: %w", err)
 	}
 
+	available := info.Available
+	available += int64(existing.Size)
+
 	maxBytes := h.maxUploadSize
 	if info.Available < maxBytes {
 		if info.Available <= 0 {
 			return nil, quota.ErrInsufficientStorage
 		}
-		maxBytes = info.Available
+		maxBytes = available
+	}
+	if cmd.Size > uint64(maxBytes) {
+		return nil, quota.ErrInsufficientStorage
 	}
 
 	idBytes := make([]byte, 16)
@@ -122,6 +130,7 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	}
 	id := hex.EncodeToString(idBytes)
 
+	// TODO: check if blob at the end is necessary
 	storageKey := fmt.Sprintf("users/%s/files/%s/blob", ownerID, id)
 
 	grant, err := h.signer.PresignUpload(ctx, storageKey, maxBytes, contentType, h.uploadURLTTL)
@@ -129,27 +138,13 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 		return nil, err
 	}
 
-	now := time.Now().UTC().Truncate(time.Millisecond)
-	metadata := &models.FileMetadata{
-		ID:          id,
-		Name:        name,
-		Size:        0,
-		ContentType: contentType,
-		StorageKey:  storageKey,
-		ParentID:    cmd.ParentID,
-		OwnerID:     ownerID,
-		Status:      models.StatusPending,
-		CreatedAt:   now,
-		UpdatedAt:   now,
-	}
-
-	if err := h.fileRepository.Create(ctx, metadata); err != nil {
-		return nil, fmt.Errorf("create pending: %w", err)
-	}
-
-	return &PresignResult{
-		Metadata:   metadata,
+	result := &PresignResult{
+		FileID:     id,
+		StorageKey: storageKey,
 		UploadURL:  grant.URL,
 		FormFileds: grant.FormFileds,
-	}, nil
+	}
+	result.ReplacesFileID = existing.ID
+
+	return result, nil
 }

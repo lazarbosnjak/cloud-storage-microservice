@@ -113,6 +113,7 @@ func (h *UploadHandler) Handle(
 
 		id := hex.EncodeToString(idBytes)
 
+		// TODO: storage key from object store instead of placeholder
 		metadata := &models.FileMetadata{
 			ID:          id,
 			Name:        name,

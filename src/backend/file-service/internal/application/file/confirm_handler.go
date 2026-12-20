@@ -7,6 +7,7 @@ import (
 	"file-service/internal/domain/quota"
 	"file-service/internal/domain/repository"
 	"fmt"
+	"strings"
 	"time"
 )
 
@@ -29,13 +30,20 @@ func NewConfirmHandler(
 }
 
 type ConfirmCommand struct {
-	FileID  string
-	OwnerID string
+	FileID      string
+	OwnerID     string
+	StorageKey  string
+	Name        string
+	ParentID    string
+	ContentType string
 }
 
 func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*models.FileMetadata, error) {
 	fileID := cmd.FileID
 	ownerID := cmd.OwnerID
+	name := strings.TrimSpace(cmd.Name)
+	contentType := strings.TrimSpace(cmd.ContentType)
+	storageKey := strings.TrimSpace(cmd.StorageKey)
 
 	if fileID == "" {
 		return nil, models.ErrInvalidFileID
@@ -43,23 +51,18 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	if ownerID == "" {
 		return nil, models.ErrInvalidFileOwner
 	}
-
-	fileMetadata, err := h.fileRepository.GetByID(ctx, fileID)
-	if errors.Is(err, models.ErrResourceNotFound) {
-		return nil, models.ErrResourceNotFound
+	if name == "" {
+		return nil, models.ErrInvalidFileName
 	}
-	if err != nil {
-		return nil, fmt.Errorf("get file metadata: %w", err)
+	if contentType == "" {
+		return nil, models.ErrInvalidFileContentType
 	}
-	if fileMetadata == nil || fileMetadata.OwnerID != ownerID {
-		return nil, models.ErrResourceNotFound
-	}
-
-	if fileMetadata.Status == models.StatusActive {
-		return fileMetadata, nil
+	// FIXME: Maybe better concatenation here. I am not 100% sure, but possible exploitation
+	if storageKey == "" || strings.HasPrefix(storageKey, "users/"+ownerID+"/files/") {
+		return nil, models.ErrInvalidFileStorageKey
 	}
 
-	obj, err := h.inspector.Stat(ctx, fileMetadata.StorageKey)
+	obj, err := h.inspector.Stat(ctx, storageKey)
 	if errors.Is(err, models.ErrObjectNotFound) {
 		return nil, models.ErrUploadIncomplete
 	}
@@ -67,41 +70,73 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 		return nil, fmt.Errorf("stat object: %w", err)
 	}
 
-	delta := int64(obj.Size)
-
-	if _, err := h.quotaClient.AdjustStorageUsage(ctx, fileMetadata.OwnerID, delta); err != nil {
-		return nil, fmt.Errorf("reserve storage: %w", err)
+	existing, err := h.fileRepository.GetByNameAndParent(ctx, name, cmd.ParentID, ownerID)
+	if err != nil && !errors.Is(err, models.ErrResourceNotFound) {
+		return nil, fmt.Errorf("find existing file: %w", err)
 	}
 
-	now := time.Now().UTC().Truncate(time.Millisecond)
+	if existing != nil && existing.Etag == obj.Etag {
+		return existing, nil
+	}
 
-	if err := h.fileRepository.MarkActive(ctx, fileMetadata.ID, obj.Size, now); err != nil {
-		// FIXME: Timeout time could be set from config. To be discussed...
-		rollbackCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
-		defer cancel()
+	now := time.Now().UTC().Truncate(time.Microsecond)
 
-		// FIXME: This now changes on false negative... F*CK AdjustStorage!
-		if _, rollbackErr := h.quotaClient.AdjustStorageUsage(rollbackCtx, fileMetadata.OwnerID, -delta); rollbackErr != nil {
-			return nil, errors.Join(
-				fmt.Errorf("active file: %w", err),
-				fmt.Errorf("rollback storage: %w", rollbackErr),
+	target := &models.FileMetadata{
+		ID:          fileID,
+		Name:        name,
+		Size:        obj.Size,
+		ContentType: contentType,
+		StorageKey:  storageKey,
+		Etag:        obj.Etag,
+		ParentID:    cmd.ParentID,
+		OwnerID:     ownerID,
+		CreatedAt:   now,
+		UpdatedAt:   now,
+	}
+
+	// WARNING: delta ahead
+	var delta int64
+	if existing == nil {
+		delta = int64(obj.Size)
+	} else {
+		target.ID = existing.ID
+		target.CreatedAt = existing.CreatedAt
+		if !now.After(existing.UpdatedAt) {
+			now = existing.UpdatedAt.Add(time.Millisecond)
+			target.UpdatedAt = now
+		}
+		delta = int64(obj.Size) - int64(existing.Size)
+	}
+
+	// SAGA
+	if delta != 0 {
+		if _, err := h.quotaClient.AdjustStorageUsage(ctx, ownerID, delta); err != nil {
+			return nil, fmt.Errorf("adjust storage: %w", err)
+		}
+	}
+
+	persist := func() error {
+		if existing == nil {
+			return h.fileRepository.Create(ctx, target)
+		}
+		return h.fileRepository.UpdateVersion(ctx, target, existing.UpdatedAt)
+	}
+
+	if err := persist(); err != nil {
+		if delta != 0 {
+			rollbackCtx, cancel := context.WithTimeout(
+				context.WithoutCancel(ctx), 5*time.Second,
 			)
+			defer cancel()
+			if _, rbErr := h.quotaClient.AdjustStorageUsage(rollbackCtx, ownerID, -delta); rbErr != nil {
+				return nil, errors.Join(
+					fmt.Errorf("persist file: %w", err),
+					fmt.Errorf("rollback storage: %w", rbErr),
+				)
+			}
 		}
-
-		// FIXME: There may be fancier solutions to this problem. This one is kinda expensive.
-		// Problem was that MarkActive could return false negative.
-		// result.MatchedCount would return > 0 if it matches with id, but since we are filtering it with status pending and
-		// at the same time changing status to active. That means that result.MatchedCount would be equals to 0 even if
-		// operation was successfull and return us an error.
-		latest, getErr := h.fileRepository.GetByID(ctx, fileID)
-		if getErr == nil && latest != nil && latest.OwnerID == ownerID && latest.Status == models.StatusActive {
-			return latest, nil
-		}
-
-		return nil, fmt.Errorf("active file: %w", err)
+		return nil, fmt.Errorf("persist file: %w", err)
 	}
-	fileMetadata.Status = models.StatusActive
-	fileMetadata.Size = obj.Size
-	fileMetadata.UpdatedAt = now
-	return fileMetadata, nil
+
+	return target, nil
 }
