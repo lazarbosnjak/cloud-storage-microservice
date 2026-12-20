@@ -8,6 +8,8 @@ import (
 	"sharing-service/internal/api/grpc"
 	"sharing-service/internal/application/group/create"
 	groupdelete "sharing-service/internal/application/group/delete"
+	groupgetallbyownerid "sharing-service/internal/application/group/getallbyownerid"
+	groupgetbyid "sharing-service/internal/application/group/getbyid"
 	"sharing-service/internal/application/group/update"
 	"sharing-service/internal/infrastructure/clients/user"
 	"sharing-service/internal/infrastructure/repository"
@@ -24,11 +26,15 @@ func (s *Server) newAPIServer(ctx context.Context, conns *serviceConns) (pb.Shar
 	createGroupRequest := create.NewHandler(repo, userClient)
 	updateGroupRequest := update.NewHandler(repo, userClient)
 	deleteGroupRequest := groupdelete.NewHandler(repo)
+	getAllGroupsByOwnerID := groupgetallbyownerid.NewHandler(repo)
+	getGroupByID := groupgetbyid.NewHandler(repo)
 
 	handlers := &grpc.Handlers{
-		CreateGroup: createGroupRequest,
-		UpdateGroup: updateGroupRequest,
-		DeleteGroup: deleteGroupRequest,
+		CreateGroup:           createGroupRequest,
+		UpdateGroup:           updateGroupRequest,
+		DeleteGroup:           deleteGroupRequest,
+		GetAllGroupsByOwnerID: getAllGroupsByOwnerID,
+		GetGroupByID:          getGroupByID,
 	}
 
 	return grpc.NewServer(handlers), nil

@@ -2,6 +2,7 @@ package grpc
 
 import (
 	"context"
+	"errors"
 
 	pb "proto/api-gateway"
 
@@ -36,6 +37,54 @@ func (s *Server) CreateGroup(
 	return &pb.GatewayCreatedGroupReply{
 		Id: id,
 	}, nil
+}
+
+func (s *Server) GetAllGroups(
+	ctx context.Context,
+	_ *pb.GatewayGetAllGroupsRequest,
+) (*pb.GatewayGroupsReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	groups, err := s.Handlers.GroupHandler.GetAllGroups(ctx, ownerID)
+	if err != nil {
+		return nil, err
+	}
+
+	reply := &pb.GatewayGroupsReply{
+		Groups: make([]*pb.GatewayGroupReply, 0, len(groups)),
+	}
+	for _, g := range groups {
+		reply.Groups = append(reply.Groups, toGatewayGroupReply(g))
+	}
+
+	return reply, nil
+}
+
+func (s *Server) GetGroup(
+	ctx context.Context,
+	req *pb.GatewayGetGroupRequest,
+) (*pb.GatewayGroupReply, error) {
+	userID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req == nil || req.GetId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "group id is required")
+	}
+
+	group, err := s.Handlers.GroupHandler.GetGroup(ctx, req.GetId(), userID)
+	if err != nil {
+		if errors.Is(err, appsharing.ErrGroupNotFound) {
+			return nil, status.Error(codes.NotFound, "group not found")
+		}
+		return nil, err
+	}
+
+	return toGatewayGroupReply(group), nil
 }
 
 func (s *Server) UpdateGroup(
@@ -83,4 +132,25 @@ func (s *Server) DeleteGroup(
 	}
 
 	return &pb.GatewayEmptyReply{}, nil
+}
+
+func toGatewayGroupUser(u appsharing.GroupUser) *pb.GatewayGroupUser {
+	return &pb.GatewayGroupUser{
+		Id:   u.ID,
+		Name: u.Name,
+	}
+}
+
+func toGatewayGroupReply(g *appsharing.Group) *pb.GatewayGroupReply {
+	members := make([]*pb.GatewayGroupUser, 0, len(g.Members))
+	for _, m := range g.Members {
+		members = append(members, toGatewayGroupUser(m))
+	}
+
+	return &pb.GatewayGroupReply{
+		Id:      g.ID,
+		Name:    g.Name,
+		Owner:   toGatewayGroupUser(g.Owner),
+		Members: members,
+	}
 }

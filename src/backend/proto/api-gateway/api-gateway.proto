@@ -163,6 +163,18 @@ service ApiGateway {
     };
   }
 
+  rpc GetAllGroups (GatewayGetAllGroupsRequest) returns (GatewayGroupsReply) {
+    option (google.api.http) = {
+      get: "/api/groups"
+    };
+  }
+
+  rpc GetGroup (GatewayGetGroupRequest) returns (GatewayGroupReply) {
+    option (google.api.http) = {
+      get: "/api/groups/{id}"
+    };
+  }
+
   rpc UpdateGroup (GatewayUpdateGroupRequest) returns (GatewayEmptyReply) {
     option (google.api.http) = {
       put: "/api/groups/{id}"
@@ -323,4 +335,26 @@ message GatewayUpdateGroupRequest {
 
 message GatewayDeleteGroupRequest {
   string id = 1;
+}
+
+message GatewayGetAllGroupsRequest {}
+
+message GatewayGetGroupRequest {
+  string id = 1;
+}
+
+message GatewayGroupUser {
+  string id = 1;
+  string name = 2;
+}
+
+message GatewayGroupReply {
+  string id = 1;
+  string name = 2;
+  GatewayGroupUser owner = 3;
+  repeated GatewayGroupUser members = 4;
+}
+
+message GatewayGroupsReply {
+  repeated GatewayGroupReply groups = 1;
 }

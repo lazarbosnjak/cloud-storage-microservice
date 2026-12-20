@@ -37,6 +37,41 @@ func (c *GRPCClient) CreateGroup(
 	return reply.GetGroupId(), nil
 }
 
+func (c *GRPCClient) GetAllGroupsByOwnerID(
+	ctx context.Context,
+	ownerID string,
+) ([]*appsharing.Group, error) {
+	reply, err := c.client.GetAllGroupsByOwnerId(ctx, &sharingPb.GetAllGroupsByOwnerIdRequest{
+		OwnerId: ownerID,
+	})
+	if err != nil {
+		c.logger.Error("get all groups by owner id failed", "err", err)
+		return nil, err
+	}
+
+	groups := make([]*appsharing.Group, 0, len(reply.GetGroups()))
+	for _, g := range reply.GetGroups() {
+		groups = append(groups, fromPbGroup(g))
+	}
+
+	return groups, nil
+}
+
+func (c *GRPCClient) GetGroupByID(
+	ctx context.Context,
+	id string,
+) (*appsharing.Group, error) {
+	reply, err := c.client.GetGroupById(ctx, &sharingPb.GetGroupByIdRequest{
+		GroupId: id,
+	})
+	if err != nil {
+		c.logger.Error("get group by id failed", "err", err)
+		return nil, err
+	}
+
+	return fromPbGroup(reply.GetGroup()), nil
+}
+
 func (c *GRPCClient) UpdateGroup(
 	ctx context.Context,
 	input appsharing.UpdateGroupInput,
@@ -78,4 +113,25 @@ func toPbUsers(ids []string) []*sharingPb.User {
 	}
 
 	return users
+}
+
+func fromPbUser(u *sharingPb.User) appsharing.GroupUser {
+	return appsharing.GroupUser{
+		ID:   u.GetId(),
+		Name: u.GetName(),
+	}
+}
+
+func fromPbGroup(g *sharingPb.Group) *appsharing.Group {
+	members := make([]appsharing.GroupUser, 0, len(g.GetMembers()))
+	for _, m := range g.GetMembers() {
+		members = append(members, fromPbUser(m))
+	}
+
+	return &appsharing.Group{
+		ID:      g.GetId(),
+		Name:    g.GetName(),
+		Owner:   fromPbUser(g.GetOwner()),
+		Members: members,
+	}
 }

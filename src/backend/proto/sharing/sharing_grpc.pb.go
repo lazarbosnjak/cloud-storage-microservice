@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Sharing_Ping_FullMethodName        = "/sharing.Sharing/Ping"
-	Sharing_CreateGroup_FullMethodName = "/sharing.Sharing/CreateGroup"
-	Sharing_UpdateGroup_FullMethodName = "/sharing.Sharing/UpdateGroup"
-	Sharing_DeleteGroup_FullMethodName = "/sharing.Sharing/DeleteGroup"
+	Sharing_Ping_FullMethodName                  = "/sharing.Sharing/Ping"
+	Sharing_CreateGroup_FullMethodName           = "/sharing.Sharing/CreateGroup"
+	Sharing_GetAllGroupsByOwnerId_FullMethodName = "/sharing.Sharing/GetAllGroupsByOwnerId"
+	Sharing_GetGroupById_FullMethodName          = "/sharing.Sharing/GetGroupById"
+	Sharing_UpdateGroup_FullMethodName           = "/sharing.Sharing/UpdateGroup"
+	Sharing_DeleteGroup_FullMethodName           = "/sharing.Sharing/DeleteGroup"
 )
 
 // SharingClient is the client API for Sharing service.
@@ -31,6 +33,8 @@ const (
 type SharingClient interface {
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingReply, error)
 	CreateGroup(ctx context.Context, in *CreateGroupRequest, opts ...grpc.CallOption) (*CreateGroupResponse, error)
+	GetAllGroupsByOwnerId(ctx context.Context, in *GetAllGroupsByOwnerIdRequest, opts ...grpc.CallOption) (*GetAllGroupsByOwnerIdResponse, error)
+	GetGroupById(ctx context.Context, in *GetGroupByIdRequest, opts ...grpc.CallOption) (*GetGroupByIdResponse, error)
 	UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*UpdateGroupResponse, error)
 	DeleteGroup(ctx context.Context, in *DeleteGroupRequest, opts ...grpc.CallOption) (*DeleteGroupResponse, error)
 }
@@ -63,6 +67,26 @@ func (c *sharingClient) CreateGroup(ctx context.Context, in *CreateGroupRequest,
 	return out, nil
 }
 
+func (c *sharingClient) GetAllGroupsByOwnerId(ctx context.Context, in *GetAllGroupsByOwnerIdRequest, opts ...grpc.CallOption) (*GetAllGroupsByOwnerIdResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetAllGroupsByOwnerIdResponse)
+	err := c.cc.Invoke(ctx, Sharing_GetAllGroupsByOwnerId_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *sharingClient) GetGroupById(ctx context.Context, in *GetGroupByIdRequest, opts ...grpc.CallOption) (*GetGroupByIdResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetGroupByIdResponse)
+	err := c.cc.Invoke(ctx, Sharing_GetGroupById_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *sharingClient) UpdateGroup(ctx context.Context, in *UpdateGroupRequest, opts ...grpc.CallOption) (*UpdateGroupResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(UpdateGroupResponse)
@@ -89,6 +113,8 @@ func (c *sharingClient) DeleteGroup(ctx context.Context, in *DeleteGroupRequest,
 type SharingServer interface {
 	Ping(context.Context, *PingRequest) (*PingReply, error)
 	CreateGroup(context.Context, *CreateGroupRequest) (*CreateGroupResponse, error)
+	GetAllGroupsByOwnerId(context.Context, *GetAllGroupsByOwnerIdRequest) (*GetAllGroupsByOwnerIdResponse, error)
+	GetGroupById(context.Context, *GetGroupByIdRequest) (*GetGroupByIdResponse, error)
 	UpdateGroup(context.Context, *UpdateGroupRequest) (*UpdateGroupResponse, error)
 	DeleteGroup(context.Context, *DeleteGroupRequest) (*DeleteGroupResponse, error)
 	mustEmbedUnimplementedSharingServer()
@@ -106,6 +132,12 @@ func (UnimplementedSharingServer) Ping(context.Context, *PingRequest) (*PingRepl
 }
 func (UnimplementedSharingServer) CreateGroup(context.Context, *CreateGroupRequest) (*CreateGroupResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateGroup not implemented")
+}
+func (UnimplementedSharingServer) GetAllGroupsByOwnerId(context.Context, *GetAllGroupsByOwnerIdRequest) (*GetAllGroupsByOwnerIdResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAllGroupsByOwnerId not implemented")
+}
+func (UnimplementedSharingServer) GetGroupById(context.Context, *GetGroupByIdRequest) (*GetGroupByIdResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGroupById not implemented")
 }
 func (UnimplementedSharingServer) UpdateGroup(context.Context, *UpdateGroupRequest) (*UpdateGroupResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method UpdateGroup not implemented")
@@ -170,6 +202,42 @@ func _Sharing_CreateGroup_Handler(srv interface{}, ctx context.Context, dec func
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Sharing_GetAllGroupsByOwnerId_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetAllGroupsByOwnerIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SharingServer).GetAllGroupsByOwnerId(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sharing_GetAllGroupsByOwnerId_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SharingServer).GetAllGroupsByOwnerId(ctx, req.(*GetAllGroupsByOwnerIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Sharing_GetGroupById_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetGroupByIdRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SharingServer).GetGroupById(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Sharing_GetGroupById_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SharingServer).GetGroupById(ctx, req.(*GetGroupByIdRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _Sharing_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(UpdateGroupRequest)
 	if err := dec(in); err != nil {
@@ -220,6 +288,14 @@ var Sharing_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateGroup",
 			Handler:    _Sharing_CreateGroup_Handler,
+		},
+		{
+			MethodName: "GetAllGroupsByOwnerId",
+			Handler:    _Sharing_GetAllGroupsByOwnerId_Handler,
+		},
+		{
+			MethodName: "GetGroupById",
+			Handler:    _Sharing_GetGroupById_Handler,
 		},
 		{
 			MethodName: "UpdateGroup",

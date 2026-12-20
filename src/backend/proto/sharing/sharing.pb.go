@@ -104,6 +104,7 @@ func (x *PingReply) GetMessage() string {
 type User struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -141,6 +142,13 @@ func (*User) Descriptor() ([]byte, []int) {
 func (x *User) GetId() string {
 	if x != nil {
 		return x.Id
+	}
+	return ""
+}
+
+func (x *User) GetName() string {
+	if x != nil {
+		return x.Name
 	}
 	return ""
 }
@@ -441,6 +449,250 @@ func (*DeleteGroupResponse) Descriptor() ([]byte, []int) {
 	return file_sharing_proto_rawDescGZIP(), []int{8}
 }
 
+type Group struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Owner         *User                  `protobuf:"bytes,3,opt,name=owner,proto3" json:"owner,omitempty"`
+	Members       []*User                `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Group) Reset() {
+	*x = Group{}
+	mi := &file_sharing_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Group) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Group) ProtoMessage() {}
+
+func (x *Group) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Group.ProtoReflect.Descriptor instead.
+func (*Group) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *Group) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Group) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Group) GetOwner() *User {
+	if x != nil {
+		return x.Owner
+	}
+	return nil
+}
+
+func (x *Group) GetMembers() []*User {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
+type GetAllGroupsByOwnerIdRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OwnerId       string                 `protobuf:"bytes,1,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllGroupsByOwnerIdRequest) Reset() {
+	*x = GetAllGroupsByOwnerIdRequest{}
+	mi := &file_sharing_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllGroupsByOwnerIdRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllGroupsByOwnerIdRequest) ProtoMessage() {}
+
+func (x *GetAllGroupsByOwnerIdRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllGroupsByOwnerIdRequest.ProtoReflect.Descriptor instead.
+func (*GetAllGroupsByOwnerIdRequest) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *GetAllGroupsByOwnerIdRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type GetAllGroupsByOwnerIdResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Groups        []*Group               `protobuf:"bytes,1,rep,name=groups,proto3" json:"groups,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetAllGroupsByOwnerIdResponse) Reset() {
+	*x = GetAllGroupsByOwnerIdResponse{}
+	mi := &file_sharing_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetAllGroupsByOwnerIdResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetAllGroupsByOwnerIdResponse) ProtoMessage() {}
+
+func (x *GetAllGroupsByOwnerIdResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetAllGroupsByOwnerIdResponse.ProtoReflect.Descriptor instead.
+func (*GetAllGroupsByOwnerIdResponse) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *GetAllGroupsByOwnerIdResponse) GetGroups() []*Group {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
+type GetGroupByIdRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GroupId       string                 `protobuf:"bytes,1,opt,name=group_id,json=groupId,proto3" json:"group_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGroupByIdRequest) Reset() {
+	*x = GetGroupByIdRequest{}
+	mi := &file_sharing_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGroupByIdRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGroupByIdRequest) ProtoMessage() {}
+
+func (x *GetGroupByIdRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGroupByIdRequest.ProtoReflect.Descriptor instead.
+func (*GetGroupByIdRequest) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetGroupByIdRequest) GetGroupId() string {
+	if x != nil {
+		return x.GroupId
+	}
+	return ""
+}
+
+type GetGroupByIdResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Group         *Group                 `protobuf:"bytes,1,opt,name=group,proto3" json:"group,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetGroupByIdResponse) Reset() {
+	*x = GetGroupByIdResponse{}
+	mi := &file_sharing_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetGroupByIdResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetGroupByIdResponse) ProtoMessage() {}
+
+func (x *GetGroupByIdResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_sharing_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetGroupByIdResponse.ProtoReflect.Descriptor instead.
+func (*GetGroupByIdResponse) Descriptor() ([]byte, []int) {
+	return file_sharing_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *GetGroupByIdResponse) GetGroup() *Group {
+	if x != nil {
+		return x.Group
+	}
+	return nil
+}
+
 var File_sharing_proto protoreflect.FileDescriptor
 
 const file_sharing_proto_rawDesc = "" +
@@ -448,9 +700,10 @@ const file_sharing_proto_rawDesc = "" +
 	"\rsharing.proto\x12\asharing\"\r\n" +
 	"\vPingRequest\"%\n" +
 	"\tPingReply\x12\x18\n" +
-	"\amessage\x18\x01 \x01(\tR\amessage\"\x16\n" +
+	"\amessage\x18\x01 \x01(\tR\amessage\"*\n" +
 	"\x04User\x12\x0e\n" +
-	"\x02id\x18\x01 \x01(\tR\x02id\"v\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"v\n" +
 	"\x12CreateGroupRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\x05owner\x18\x02 \x01(\v2\r.sharing.UserR\x05owner\x12'\n" +
@@ -466,10 +719,25 @@ const file_sharing_proto_rawDesc = "" +
 	"\x12DeleteGroupRequest\x12\x19\n" +
 	"\bgroup_id\x18\x01 \x01(\tR\agroupId\x12#\n" +
 	"\x05owner\x18\x02 \x01(\v2\r.sharing.UserR\x05owner\"\x15\n" +
-	"\x13DeleteGroupResponse2\xa1\x02\n" +
+	"\x13DeleteGroupResponse\"y\n" +
+	"\x05Group\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12#\n" +
+	"\x05owner\x18\x03 \x01(\v2\r.sharing.UserR\x05owner\x12'\n" +
+	"\amembers\x18\x04 \x03(\v2\r.sharing.UserR\amembers\"9\n" +
+	"\x1cGetAllGroupsByOwnerIdRequest\x12\x19\n" +
+	"\bowner_id\x18\x01 \x01(\tR\aownerId\"G\n" +
+	"\x1dGetAllGroupsByOwnerIdResponse\x12&\n" +
+	"\x06groups\x18\x01 \x03(\v2\x0e.sharing.GroupR\x06groups\"0\n" +
+	"\x13GetGroupByIdRequest\x12\x19\n" +
+	"\bgroup_id\x18\x01 \x01(\tR\agroupId\"<\n" +
+	"\x14GetGroupByIdResponse\x12$\n" +
+	"\x05group\x18\x01 \x01(\v2\x0e.sharing.GroupR\x05group2\xda\x03\n" +
 	"\aSharing\x122\n" +
 	"\x04Ping\x12\x14.sharing.PingRequest\x1a\x12.sharing.PingReply\"\x00\x12J\n" +
-	"\vCreateGroup\x12\x1b.sharing.CreateGroupRequest\x1a\x1c.sharing.CreateGroupResponse\"\x00\x12J\n" +
+	"\vCreateGroup\x12\x1b.sharing.CreateGroupRequest\x1a\x1c.sharing.CreateGroupResponse\"\x00\x12h\n" +
+	"\x15GetAllGroupsByOwnerId\x12%.sharing.GetAllGroupsByOwnerIdRequest\x1a&.sharing.GetAllGroupsByOwnerIdResponse\"\x00\x12M\n" +
+	"\fGetGroupById\x12\x1c.sharing.GetGroupByIdRequest\x1a\x1d.sharing.GetGroupByIdResponse\"\x00\x12J\n" +
 	"\vUpdateGroup\x12\x1b.sharing.UpdateGroupRequest\x1a\x1c.sharing.UpdateGroupResponse\"\x00\x12J\n" +
 	"\vDeleteGroup\x12\x1b.sharing.DeleteGroupRequest\x1a\x1c.sharing.DeleteGroupResponse\"\x00B\x0fZ\rproto/sharingb\x06proto3"
 
@@ -485,37 +753,50 @@ func file_sharing_proto_rawDescGZIP() []byte {
 	return file_sharing_proto_rawDescData
 }
 
-var file_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_sharing_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_sharing_proto_goTypes = []any{
-	(*PingRequest)(nil),         // 0: sharing.PingRequest
-	(*PingReply)(nil),           // 1: sharing.PingReply
-	(*User)(nil),                // 2: sharing.User
-	(*CreateGroupRequest)(nil),  // 3: sharing.CreateGroupRequest
-	(*CreateGroupResponse)(nil), // 4: sharing.CreateGroupResponse
-	(*UpdateGroupRequest)(nil),  // 5: sharing.UpdateGroupRequest
-	(*UpdateGroupResponse)(nil), // 6: sharing.UpdateGroupResponse
-	(*DeleteGroupRequest)(nil),  // 7: sharing.DeleteGroupRequest
-	(*DeleteGroupResponse)(nil), // 8: sharing.DeleteGroupResponse
+	(*PingRequest)(nil),                   // 0: sharing.PingRequest
+	(*PingReply)(nil),                     // 1: sharing.PingReply
+	(*User)(nil),                          // 2: sharing.User
+	(*CreateGroupRequest)(nil),            // 3: sharing.CreateGroupRequest
+	(*CreateGroupResponse)(nil),           // 4: sharing.CreateGroupResponse
+	(*UpdateGroupRequest)(nil),            // 5: sharing.UpdateGroupRequest
+	(*UpdateGroupResponse)(nil),           // 6: sharing.UpdateGroupResponse
+	(*DeleteGroupRequest)(nil),            // 7: sharing.DeleteGroupRequest
+	(*DeleteGroupResponse)(nil),           // 8: sharing.DeleteGroupResponse
+	(*Group)(nil),                         // 9: sharing.Group
+	(*GetAllGroupsByOwnerIdRequest)(nil),  // 10: sharing.GetAllGroupsByOwnerIdRequest
+	(*GetAllGroupsByOwnerIdResponse)(nil), // 11: sharing.GetAllGroupsByOwnerIdResponse
+	(*GetGroupByIdRequest)(nil),           // 12: sharing.GetGroupByIdRequest
+	(*GetGroupByIdResponse)(nil),          // 13: sharing.GetGroupByIdResponse
 }
 var file_sharing_proto_depIdxs = []int32{
-	2, // 0: sharing.CreateGroupRequest.owner:type_name -> sharing.User
-	2, // 1: sharing.CreateGroupRequest.members:type_name -> sharing.User
-	2, // 2: sharing.UpdateGroupRequest.owner:type_name -> sharing.User
-	2, // 3: sharing.UpdateGroupRequest.members:type_name -> sharing.User
-	2, // 4: sharing.DeleteGroupRequest.owner:type_name -> sharing.User
-	0, // 5: sharing.Sharing.Ping:input_type -> sharing.PingRequest
-	3, // 6: sharing.Sharing.CreateGroup:input_type -> sharing.CreateGroupRequest
-	5, // 7: sharing.Sharing.UpdateGroup:input_type -> sharing.UpdateGroupRequest
-	7, // 8: sharing.Sharing.DeleteGroup:input_type -> sharing.DeleteGroupRequest
-	1, // 9: sharing.Sharing.Ping:output_type -> sharing.PingReply
-	4, // 10: sharing.Sharing.CreateGroup:output_type -> sharing.CreateGroupResponse
-	6, // 11: sharing.Sharing.UpdateGroup:output_type -> sharing.UpdateGroupResponse
-	8, // 12: sharing.Sharing.DeleteGroup:output_type -> sharing.DeleteGroupResponse
-	9, // [9:13] is the sub-list for method output_type
-	5, // [5:9] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	2,  // 0: sharing.CreateGroupRequest.owner:type_name -> sharing.User
+	2,  // 1: sharing.CreateGroupRequest.members:type_name -> sharing.User
+	2,  // 2: sharing.UpdateGroupRequest.owner:type_name -> sharing.User
+	2,  // 3: sharing.UpdateGroupRequest.members:type_name -> sharing.User
+	2,  // 4: sharing.DeleteGroupRequest.owner:type_name -> sharing.User
+	2,  // 5: sharing.Group.owner:type_name -> sharing.User
+	2,  // 6: sharing.Group.members:type_name -> sharing.User
+	9,  // 7: sharing.GetAllGroupsByOwnerIdResponse.groups:type_name -> sharing.Group
+	9,  // 8: sharing.GetGroupByIdResponse.group:type_name -> sharing.Group
+	0,  // 9: sharing.Sharing.Ping:input_type -> sharing.PingRequest
+	3,  // 10: sharing.Sharing.CreateGroup:input_type -> sharing.CreateGroupRequest
+	10, // 11: sharing.Sharing.GetAllGroupsByOwnerId:input_type -> sharing.GetAllGroupsByOwnerIdRequest
+	12, // 12: sharing.Sharing.GetGroupById:input_type -> sharing.GetGroupByIdRequest
+	5,  // 13: sharing.Sharing.UpdateGroup:input_type -> sharing.UpdateGroupRequest
+	7,  // 14: sharing.Sharing.DeleteGroup:input_type -> sharing.DeleteGroupRequest
+	1,  // 15: sharing.Sharing.Ping:output_type -> sharing.PingReply
+	4,  // 16: sharing.Sharing.CreateGroup:output_type -> sharing.CreateGroupResponse
+	11, // 17: sharing.Sharing.GetAllGroupsByOwnerId:output_type -> sharing.GetAllGroupsByOwnerIdResponse
+	13, // 18: sharing.Sharing.GetGroupById:output_type -> sharing.GetGroupByIdResponse
+	6,  // 19: sharing.Sharing.UpdateGroup:output_type -> sharing.UpdateGroupResponse
+	8,  // 20: sharing.Sharing.DeleteGroup:output_type -> sharing.DeleteGroupResponse
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_sharing_proto_init() }
@@ -529,7 +810,7 @@ func file_sharing_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_sharing_proto_rawDesc), len(file_sharing_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
