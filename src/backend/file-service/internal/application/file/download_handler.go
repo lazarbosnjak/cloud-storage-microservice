@@ -60,7 +60,9 @@ func (h *DownloadHandler) Handle(ctx context.Context, cmd DownloadCommand) (*Dow
 		return nil, fmt.Errorf("get file metadata: %w", err)
 	}
 
-	if meta == nil || meta.OwnerID == ownerID {
+	// Safe lie: foreign-owned files report the same not-found as missing ones,
+	// so probing ids reveals nothing.
+	if meta == nil || meta.OwnerID != ownerID {
 		return nil, models.ErrResourceNotFound
 	}
 
