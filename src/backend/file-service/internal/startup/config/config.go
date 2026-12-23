@@ -35,6 +35,10 @@ type Config struct {
 	BreakerIntervalCounter      time.Duration
 
 	SiloEndpoint       string
+	SiloPublicEndpoint string
+	SiloRegion         string
+	SiloGrantSecret    string
+	SiloGrantTTL       time.Duration
 	SiloAccessKey      string
 	SiloSecretKey      string
 	SiloBucket         string
@@ -47,73 +51,45 @@ type Config struct {
 }
 
 func NewConfig() (*Config, error) {
-	port := read("GRPC_PORT")
-	gracefulTimeout := readDuration("GRACEFUL_SHUTDOWN_TIMEOUT")
-
-	mongoHost := read("MONGO_HOST")
-	mongoPort := read("MONGO_PORT")
-	mongoUsername := read("MONGO_INITDB_ROOT_USERNAME")
-	mongoPassword := read("MONGO_INITDB_ROOT_PASSWORD")
-	mongoDB := read("MONGO_DB")
-	mongoPingTimeout := readDuration("MONGO_PING_TIMEOUT")
-	mongoDisconnectTimeout := readDuration("MONGO_DISCONNECT_TIMEOUT")
-	pingDelay := readDuration("PING_DELAY")
-
-	userServiceAddress := read("USER_SERVICE_ADDRESS")
-	userServiceTimeout := readDuration("USER_SERVICE_TIMEOUT")
-
-	tracingServiceName := read("TRACING_SERVICE_NAME")
-	tracingOTLPEndpoint := read("TRACING_OTLP_ENDPOINT")
-
-	defaultGlobalRequestTimeout := readDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
-	breakerFailureThreshold := readInteger("BREAKER_FAILURE_THRESHOLD")
-	breakerCooldown := readDuration("BREAKER_COOLDOWN")
-	breakerIntervalCounter := readDuration("BREAKER_INTERVAL_COUNTER")
-
-	siloHost := read("SILO_HOST")
-	siloPort := read("SILO_PORT")
-	siloAccessKey := read("SILO_ROOT_USER")
-	siloSecretKey := read("SILO_ROOT_PASSWORD")
-	siloBucket := read("SILO_BUCKET")
-	siloPingTimeout := readDuration("SILO_PING_TIMEOUT")
-	siloUploadURLTTL := readDuration("SILO_UPLOAD_URL_TTL")
-	siloMaxUploadSize := readInt64("SILO_MAX_UPLOAD_SIZE")
-	siloDownloadURLTTL := readDuration("SILO_DOWNLOAD_URL_TTL")
 
 	return &Config{
-		GRPCPort:                port,
-		GracefulShutdownTimeout: gracefulTimeout,
+		GRPCPort:                read("GRPC_PORT"),
+		GracefulShutdownTimeout: readDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
 
-		MongoHost:              mongoHost,
-		MongoPort:              mongoPort,
-		MongoUsername:          mongoUsername,
-		MongoPassword:          mongoPassword,
-		MongoDB:                mongoDB,
-		MongoPingTimeout:       mongoPingTimeout,
-		MongoDisconnectTimeout: mongoDisconnectTimeout,
+		MongoHost:              read("MONGO_HOST"),
+		MongoPort:              read("MONGO_PORT"),
+		MongoUsername:          read("MONGO_INITDB_ROOT_USERNAME"),
+		MongoPassword:          read("MONGO_INITDB_ROOT_PASSWORD"),
+		MongoDB:                read("MONGO_DB"),
+		MongoPingTimeout:       readDuration("MONGO_PING_TIMEOUT"),
+		MongoDisconnectTimeout: readDuration("MONGO_DISCONNECT_TIMEOUT"),
 
-		UserServiceAddress: userServiceAddress,
-		UserServiceTimeout: userServiceTimeout,
-		PingDelay:          pingDelay,
+		UserServiceAddress: read("USER_SERVICE_ADDRESS"),
+		UserServiceTimeout: readDuration("USER_SERVICE_TIMEOUT"),
+		PingDelay:          readDuration("PING_DELAY"),
 
-		TracingOTLPEndpoint: tracingOTLPEndpoint,
-		TracingServiceName:  tracingServiceName,
+		TracingOTLPEndpoint: read("TRACING_OTLP_ENDPOINT"),
+		TracingServiceName:  read("TRACING_SERVICE_NAME"),
 
 		TLSConfigFiles: loadTLSConfigFiles(),
 
-		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
-		BreakerFailureThreshold:     uint(breakerFailureThreshold),
-		BreakerCooldown:             breakerCooldown,
-		BreakerIntervalCounter:      breakerIntervalCounter,
+		DefaultGlobalRequestTimeout: readDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+		BreakerFailureThreshold:     uint(readInteger("BREAKER_FAILURE_THRESHOLD")),
+		BreakerCooldown:             readDuration("BREAKER_COOLDOWN"),
+		BreakerIntervalCounter:      readDuration("BREAKER_INTERVAL_COUNTER"),
 
-		SiloEndpoint:       siloHost + ":" + siloPort,
-		SiloAccessKey:      siloAccessKey,
-		SiloSecretKey:      siloSecretKey,
-		SiloBucket:         siloBucket,
-		SiloPingTimeout:    siloPingTimeout,
-		SiloUploadURLTTL:   siloUploadURLTTL,
-		SiloMaxUploadSize:  siloMaxUploadSize,
-		SiloDownloadURLTTL: siloDownloadURLTTL,
+		SiloEndpoint:       read("SILO_HOST") + ":" + read("SILO_PORT"),
+		SiloPublicEndpoint: read("SILO_PUBLIC_ENDPOINT"),
+		SiloRegion:         read("SILO_REGION"),
+		SiloGrantSecret:    read("SILO_GRANT_SECRET"),
+		SiloGrantTTL:       readDuration("SILO_GRANT_TTL"),
+		SiloAccessKey:      read("SILO_ACCESS_KEY"),
+		SiloSecretKey:      read("SILO_SECRET_KEY"),
+		SiloBucket:         read("SILO_BUCKET"),
+		SiloPingTimeout:    readDuration("SILO_PING_TIMEOUT"),
+		SiloUploadURLTTL:   readDuration("SILO_UPLOAD_URL_TTL"),
+		SiloMaxUploadSize:  readInt64("SILO_MAX_UPLOAD_SIZE"),
+		SiloDownloadURLTTL: readDuration("SILO_DOWNLOAD_URL_TTL"),
 	}, nil
 }
 
