@@ -5,7 +5,6 @@ import (
 	"file-service/internal/domain/models"
 	"file-service/internal/startup/config"
 	"fmt"
-	"io"
 	"log/slog"
 	"time"
 
@@ -14,18 +13,30 @@ import (
 )
 
 type SiloClient struct {
-	client *minio.Client
-	bucket string
+	client        *minio.Client // internal endpoint: StatObject, bucket bootstrap
+	presignClient *minio.Client // public endpoint: signatures browsers can reach
+	bucket        string
 }
 
 func NewSiloClient(ctx context.Context, cfg *config.Config) (*SiloClient, error) {
 	client, err := minio.New(cfg.SiloEndpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(cfg.SiloAccessKey, cfg.SiloSecretKey, ""),
 		Secure: false,
+		Region: cfg.SiloRegion,
 	})
 	if err != nil {
 		slog.Error("create silo client", "error", err)
 		return nil, fmt.Errorf("failed to create Silo client: %w", err)
+	}
+
+	presignClient, err := minio.New(cfg.SiloPublicEndpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(cfg.SiloAccessKey, cfg.SiloSecretKey, ""),
+		Secure: false,
+		Region: cfg.SiloRegion,
+	})
+	if err != nil {
+		slog.Error("create silo presign client", "error", err)
+		return nil, fmt.Errorf("failed to create Silo presign client: %w", err)
 	}
 
 	pingCtx, cancel := context.WithTimeout(ctx, cfg.SiloPingTimeout)
@@ -38,31 +49,26 @@ func NewSiloClient(ctx context.Context, cfg *config.Config) (*SiloClient, error)
 	}
 
 	if !exists {
-		if err := client.MakeBucket(pingCtx, cfg.SiloBucket, minio.MakeBucketOptions{}); err != nil {
-			slog.Error("create bucket", "error", err)
-			return nil, fmt.Errorf("failed to create bucket %q: %w", cfg.SiloBucket, err)
-		}
+		return nil, fmt.Errorf("Silo bucket %q does not exist; run the Silo bootstrap first", cfg.SiloBucket)
 	}
 
 	return &SiloClient{
-		client: client,
-		bucket: cfg.SiloBucket,
+		client:        client,
+		presignClient: presignClient,
+		bucket:        cfg.SiloBucket,
 	}, nil
-}
-
-func (s *SiloClient) PutProbe(ctx context.Context, key string, r io.Reader, size int64) error {
-	_, err := s.client.PutObject(ctx, s.bucket, key, r, size, minio.PutObjectOptions{})
-
-	return err
 }
 
 func (s *SiloClient) PresignUpload(
 	ctx context.Context,
 	key string,
-	maxBytes int64,
+	size uint64,
 	contentType string,
 	ttl time.Duration,
 ) (*models.UploadGrant, error) {
+	if size == 0 || size > uint64(1<<63-1) {
+		return nil, fmt.Errorf("invalid upload size")
+	}
 	policy := minio.NewPostPolicy()
 
 	if err := policy.SetBucket(s.bucket); err != nil {
@@ -79,18 +85,18 @@ func (s *SiloClient) PresignUpload(
 	if err := policy.SetExpires(time.Now().UTC().Add(ttl)); err != nil {
 		return nil, fmt.Errorf("set expiry in upload policy: %w", err)
 	}
-	if err := policy.SetContentLengthRange(1, maxBytes); err != nil {
+	if err := policy.SetContentLengthRange(int64(size), int64(size)); err != nil {
 		return nil, fmt.Errorf("set size range in upload policy: %w", err)
 	}
 
-	url, formData, err := s.client.PresignedPostPolicy(ctx, policy)
+	url, formData, err := s.presignClient.PresignedPostPolicy(ctx, policy)
 	if err != nil {
 		return nil, fmt.Errorf("presign upload: %w", err)
 	}
 
 	return &models.UploadGrant{
 		URL:        url.String(),
-		FormFileds: formData,
+		FormFields: formData,
 	}, nil
 }
 
@@ -111,7 +117,7 @@ func (s *SiloClient) PresignDownload(
 	key string,
 	ttl time.Duration,
 ) (string, error) {
-	url, err := s.client.PresignedGetObject(ctx, s.bucket, key, ttl, nil)
+	url, err := s.presignClient.PresignedGetObject(ctx, s.bucket, key, ttl, nil)
 	if err != nil {
 		return "", fmt.Errorf("presign download: %w", err)
 	}

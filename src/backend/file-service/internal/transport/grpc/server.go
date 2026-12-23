@@ -109,6 +109,12 @@ func mapError(err error) error {
 	case errors.Is(err, models.ErrUploadIncomplete):
 		return status.Error(codes.FailedPrecondition, "upload not completed")
 
+	case errors.Is(err, models.ErrGrantExpired):
+		return status.Error(codes.FailedPrecondition, "upload grant expired")
+
+	case errors.Is(err, models.ErrInvalidGrant):
+		return status.Error(codes.InvalidArgument, "invalid upload grant")
+
 	case errors.Is(err, models.ErrInvalidFileID):
 		return status.Error(codes.InvalidArgument, err.Error())
 
@@ -368,9 +374,9 @@ func (s *Server) PresignUpload(
 
 	return &pb.PresignUploadReply{
 		FileId:     result.FileID,
-		StorageKey: result.StorageKey,
 		UploadUrl:  result.UploadURL,
-		FormFields: result.FormFileds,
+		FormFields: result.FormFields,
+		GrantToken: result.GrantToken,
 	}, nil
 }
 
@@ -385,12 +391,9 @@ func (s *Server) ConfirmUpload(
 	result, err := s.confirmUploadHandler.Handle(
 		ctx,
 		file.ConfirmCommand{
-			FileID:      req.GetFileId(),
-			OwnerID:     req.GetOwnerId(),
-			StorageKey:  req.GetStorageKey(),
-			Name:        req.GetName(),
-			ParentID:    req.GetParentId(),
-			ContentType: req.GetContentType(),
+			FileID:     req.GetFileId(),
+			OwnerID:    req.GetOwnerId(),
+			GrantToken: req.GetGrantToken(),
 		},
 	)
 	if err != nil {

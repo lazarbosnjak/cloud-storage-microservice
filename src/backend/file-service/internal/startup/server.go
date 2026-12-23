@@ -93,8 +93,6 @@ func (s *Server) run() error {
 
 	slog.Info("successfully connected to Silo")
 
-	_ = siloClient // will be used in a bit
-
 	listener, err := net.Listen("tcp", ":"+s.config.GRPCPort)
 	if err != nil {
 		return fmt.Errorf("start gRPC listener: %w", err)
@@ -150,8 +148,22 @@ func (s *Server) run() error {
 	getFileHandler := file.NewGetHandler(fileRepository)
 	getFolderHandler := folder.NewGetHandler(folderRepository)
 
-	presignUploadHandler := file.NewPresignHanlder(fileRepository, folderRepository, userClient, siloClient, s.config.SiloUploadURLTTL, s.config.SiloMaxUploadSize)
-	confirmUploadHanlder := file.NewConfirmHandler(fileRepository, userClient, siloClient)
+	grantSigner, err := file.NewGrantSigner(s.config.SiloGrantSecret)
+	if err != nil {
+		return fmt.Errorf("initialize upload grant signer: %w", err)
+	}
+
+	presignUploadHandler := file.NewPresignHandler(
+		fileRepository,
+		folderRepository,
+		userClient,
+		siloClient,
+		grantSigner,
+		s.config.SiloUploadURLTTL,
+		s.config.SiloGrantTTL,
+		s.config.SiloMaxUploadSize,
+	)
+	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
 
 	pb.RegisterFileServer(
@@ -165,7 +177,7 @@ func (s *Server) run() error {
 			getFileHandler,
 			getFolderHandler,
 			presignUploadHandler,
-			confirmUploadHanlder,
+			confirmUploadHandler,
 			presignDownloadHandler,
 		),
 	)
