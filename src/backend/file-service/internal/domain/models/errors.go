@@ -8,11 +8,9 @@ var (
 	ErrInvalidFileContentType = errors.New("file content type cannot be empty")
 	ErrInvalidFileStorageKey  = errors.New("file storage key cannot be empty")
 	ErrInvalidFileParent      = errors.New("parent folder not found or inaccessible")
-	ErrDuplicateFileName      = errors.New("file with that name already exists")
 	ErrInvalidFileID          = errors.New("file ID cannot be empty")
 	ErrInvalidFileOwner       = errors.New("file owner cannot be empty")
 	ErrInvalidFileName        = errors.New("file name cannot be empty")
-	ErrFileStatusConflict     = errors.New("file status conflict")
 
 	// Folders
 	ErrInvalidFolderName   = errors.New("folder name cannot be empty")
@@ -28,6 +26,8 @@ var (
 	// Object
 	ErrObjectNotFound   = errors.New("object not found")
 	ErrUploadIncomplete = errors.New("upload not completed")
+	ErrInvalidGrant     = errors.New("invalid upload grant")
+	ErrGrantExpired     = errors.New("upload grant expired")
 
 	// User
 	ErrInsufficientStorage = errors.New("insufficient storage")
