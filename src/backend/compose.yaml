@@ -96,6 +96,8 @@ services:
         condition: service_healthy
       silo-file-service:
         condition: service_healthy
+      silo-bootstrap:
+        condition: service_completed_successfully
 
   mongo-file-service:
     image: mongo:9.0
@@ -116,8 +118,10 @@ services:
     image: pgsty/silo:latest
     container_name: silo-file-service
     restart: unless-stopped
-    command: server /data
     env_file: ./file-service/.env
+    command: server /data --console-address ":9001"
+    ports:
+      - "9001:9001"
     healthcheck:
       test: ["CMD", "silo", "healthcheck"]
       interval: 10s
@@ -125,6 +129,29 @@ services:
       retries: 10
     volumes:
       - file_silo_data:/data
+
+  silo-bootstrap:
+    image: pgsty/silo:latest
+    depends_on:
+      silo-file-service:
+        condition: service_healthy
+    env_file: ./file-service/.env
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    volumes:
+      - ./silo-bootstrap/bootstrap.sh:/bootstrap.sh:ro
+    restart: "no"
+
+  silo-proxy:
+    image: nginx:1.27-alpine
+    container_name: silo-proxy
+    restart: unless-stopped
+    ports:
+      - "9000:80"
+    depends_on:
+      silo-file-service:
+        condition: service_healthy
+    volumes:
+      - ./silo-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
   
   sharing-service:
     image: sharing-service
