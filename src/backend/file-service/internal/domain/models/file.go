@@ -2,11 +2,6 @@ package models
 
 import "time"
 
-const (
-	StatusPending = "pending"
-	StatusActive  = "active"
-)
-
 type FileMetadata struct {
 	ID          string    `bson:"_id"`
 	Name        string    `bson:"name"`
@@ -22,5 +17,5 @@ type FileMetadata struct {
 
 type UploadGrant struct {
 	URL        string
-	FormFileds map[string]string
+	FormFields map[string]string
 }
