@@ -22,19 +22,6 @@ type FolderMetadata struct {
 	UpdatedAt string
 }
 
-type CreateFileInput struct {
-	Name        string
-	Size        uint64
-	ContentType string
-	ParentID    string
-	OwnerID     string
-}
-
-type CreatedFile struct {
-	FileMetadata
-	StorageKey string
-}
-
 type CreateFolderInput struct {
 	Name     string
 	ParentID string
@@ -63,17 +50,14 @@ type PresignUploadInput struct {
 
 type PresignUploadResult struct {
 	FileID     string
-	StorageKey string
 	UploadURL  string
 	FormFields map[string]string
+	GrantToken string
 }
 
 type ConfirmUploadInput struct {
-	FileID      string
-	StorageKey  string
-	Name        string
-	ParentID    string
-	ContentType string
+	FileID     string
+	GrantToken string
 }
 
 type DownloadResult struct {
@@ -85,7 +69,6 @@ type Client interface {
 	GetFile(ctx context.Context, id, ownerID string) (*FileMetadata, error)
 	GetFolder(ctx context.Context, id, ownerID string) (*FolderMetadata, error)
 
-	CreateFile(ctx context.Context, input CreateFileInput) (*CreatedFile, error)
 	CreateFolder(ctx context.Context, input CreateFolderInput) (*CreatedFolder, error)
 
 	RenameFile(ctx context.Context, id, ownerID, name string) error

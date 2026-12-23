@@ -92,49 +92,6 @@ func (s *Server) GetFolder(
 	}, nil
 }
 
-func (s *Server) CreateFile(
-	ctx context.Context,
-	req *pb.GatewayCreateFileRequest,
-) (*pb.GatewayCreatedFileReply, error) {
-	ownerID, err := ownerIDFromContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if req == nil || req.GetName() == "" {
-		return nil, status.Error(
-			codes.InvalidArgument,
-			"file name is required",
-		)
-	}
-
-	result, err := s.Handlers.FileHandler.CreateFile(
-		ctx,
-		appfile.CreateFileInput{
-			Name:        req.GetName(),
-			Size:        req.GetSize(),
-			ContentType: req.GetContentType(),
-			ParentID:    req.GetParentId(),
-			OwnerID:     ownerID,
-		},
-	)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return &pb.GatewayCreatedFileReply{
-		Id:          result.ID,
-		Name:        result.Name,
-		Size:        result.Size,
-		ContentType: result.ContentType,
-		ParentId:    result.ParentID,
-		OwnerId:     result.OwnerID,
-		CreatedAt:   result.CreatedAt,
-		UpdatedAt:   result.UpdatedAt,
-	}, nil
-}
-
 func (s *Server) RenameFile(
 	ctx context.Context,
 	req *pb.GatewayRenameRequest,
@@ -285,9 +242,9 @@ func (s *Server) PresignUpload(ctx context.Context, req *pb.GatewayPresignUpload
 
 	return &pb.GatewayPresignUploadReply{
 		FileId:     result.FileID,
-		StorageKey: result.StorageKey,
 		UploadUrl:  result.UploadURL,
 		FormFields: result.FormFields,
+		GrantToken: result.GrantToken,
 	}, nil
 }
 
@@ -296,18 +253,15 @@ func (s *Server) ConfirmUpload(ctx context.Context, req *pb.GatewayConfirmUpload
 	if err != nil {
 		return nil, err
 	}
-	if req.GetStorageKey() == "" || req.GetName() == "" {
-		return nil, status.Error(codes.InvalidArgument, "storage key and file name are required")
+	if req.GetId() == "" || req.GetGrantToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "file id and grant token are required")
 	}
 
 	result, err := s.Handlers.FileHandler.ConfirmUpload(
 		ctx,
 		appfile.ConfirmUploadInput{
-			FileID:      req.GetId(),
-			StorageKey:  req.GetStorageKey(),
-			Name:        req.GetName(),
-			ParentID:    req.GetParentId(),
-			ContentType: req.GetContentType(),
+			FileID:     req.GetId(),
+			GrantToken: req.GetGrantToken(),
 		},
 		ownerID,
 	)

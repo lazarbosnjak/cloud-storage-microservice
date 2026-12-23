@@ -70,41 +70,6 @@ func (c *GRPCClient) GetFolder(
 	}, nil
 }
 
-func (c *GRPCClient) CreateFile(
-	ctx context.Context,
-	input appfile.CreateFileInput,
-) (*appfile.CreatedFile, error) {
-	reply, err := c.client.CreateFile(
-		ctx,
-		&filePb.CreateFileRequest{
-			Name:        input.Name,
-			Size:        input.Size,
-			ContentType: input.ContentType,
-			ParentId:    input.ParentID,
-			OwnerId:     input.OwnerID,
-		},
-	)
-
-	if err != nil {
-		c.logger.Error("create file failed", "error", err)
-		return nil, err
-	}
-
-	return &appfile.CreatedFile{
-		FileMetadata: appfile.FileMetadata{
-			ID:          reply.GetId(),
-			Name:        reply.GetName(),
-			Size:        reply.GetSize(),
-			ContentType: reply.GetContentType(),
-			ParentID:    reply.GetParentId(),
-			OwnerID:     reply.GetOwnerId(),
-			CreatedAt:   reply.GetCreatedAt(),
-			UpdatedAt:   reply.GetUpdatedAt(),
-		},
-		StorageKey: reply.GetStorageKey(),
-	}, nil
-}
-
 func (c *GRPCClient) CreateFolder(
 	ctx context.Context,
 	input appfile.CreateFolderInput,
@@ -225,9 +190,9 @@ func (c *GRPCClient) PresignUpload(
 
 	return &appfile.PresignUploadResult{
 		FileID:     reply.GetFileId(),
-		StorageKey: reply.GetStorageKey(),
 		UploadURL:  reply.GetUploadUrl(),
 		FormFields: reply.GetFormFields(),
+		GrantToken: reply.GetGrantToken(),
 	}, nil
 }
 
@@ -237,14 +202,13 @@ func (c *GRPCClient) ConfirmUpload(
 	ownerID string,
 ) (*appfile.FileMetadata, error) {
 	reply, err := c.client.ConfirmUpload(ctx, &filePb.ConfirmUploadRequest{
-		FileId:      input.FileID,
-		StorageKey:  input.StorageKey,
-		Name:        input.Name,
-		ParentId:    input.ParentID,
-		ContentType: input.ContentType,
+		FileId:     input.FileID,
+		OwnerId:    ownerID,
+		GrantToken: input.GrantToken,
 	})
 	if err != nil {
 		c.logger.Error("confirm upload failed", "error", err)
+		return nil, err
 	}
 
 	return &appfile.FileMetadata{
@@ -265,10 +229,12 @@ func (c *GRPCClient) PresignDownload(
 	ownerID string,
 ) (*appfile.DownloadResult, error) {
 	reply, err := c.client.PresignDownload(ctx, &filePb.PresignDownloadRequest{
-		FileId: id,
+		FileId:  id,
+		OwnerId: ownerID,
 	})
 	if err != nil {
 		c.logger.Error("presign download failed", "error", err)
+		return nil, err
 	}
 
 	return &appfile.DownloadResult{
