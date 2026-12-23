@@ -82,13 +82,6 @@ service ApiGateway {
   }
 
 
-  rpc CreateFile (GatewayCreateFileRequest) returns (GatewayCreatedFileReply) {
-    option (google.api.http) = {
-      post: "/api/files"
-      body: "*"
-    };
-  }
-
   rpc RenameFile (GatewayRenameRequest) returns (GatewayEmptyReply) {
     option (google.api.http) = {
       patch: "/api/files/{id}/name"
@@ -241,27 +234,6 @@ message GatewayFolderMetadataReply {
   string updated_at = 6;
 }
 
-message GatewayCreateFileRequest {
-  reserved 4;
-  reserved "storage_key";
-
-  string name = 1;
-  uint64 size = 2;
-  string content_type = 3;
-  string parent_id = 5;
-}
-
-message GatewayCreatedFileReply {
-  string id = 1;
-  string name = 2;
-  uint64 size = 3;
-  string content_type = 4;
-  string parent_id = 5;
-  string owner_id = 6;
-  string created_at = 7;
-  string updated_at = 8;
-}
-
 message GatewayCreateFolderRequest {
   string name = 1;
   string parent_id = 2;
@@ -315,17 +287,18 @@ message GatewayPresignUploadRequest {
 
 message GatewayPresignUploadReply {
   string file_id = 1;
-  string storage_key = 2;
+  reserved 2;
+  reserved "storage_key";
   string upload_url = 3;
   map<string, string> form_fields = 4;
+  string grant_token = 5;
 }
 
 message GatewayConfirmUploadRequest {
   string id = 1;
-  string storage_key = 2;
-  string name = 3;
-  string parent_id = 4;
-  string content_type = 5;
+  reserved 2, 3, 4, 5;
+  reserved "storage_key", "name", "parent_id", "content_type";
+  string grant_token = 6;
 }
 
 message GatewayPresignDownloadRequest {

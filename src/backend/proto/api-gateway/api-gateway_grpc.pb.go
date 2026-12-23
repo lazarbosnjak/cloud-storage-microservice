@@ -32,7 +32,6 @@ const (
 	ApiGateway_AuthRefresh_FullMethodName               = "/api_gateway.ApiGateway/AuthRefresh"
 	ApiGateway_GetFile_FullMethodName                   = "/api_gateway.ApiGateway/GetFile"
 	ApiGateway_GetFolder_FullMethodName                 = "/api_gateway.ApiGateway/GetFolder"
-	ApiGateway_CreateFile_FullMethodName                = "/api_gateway.ApiGateway/CreateFile"
 	ApiGateway_RenameFile_FullMethodName                = "/api_gateway.ApiGateway/RenameFile"
 	ApiGateway_CreateFolder_FullMethodName              = "/api_gateway.ApiGateway/CreateFolder"
 	ApiGateway_RenameFolder_FullMethodName              = "/api_gateway.ApiGateway/RenameFolder"
@@ -63,7 +62,6 @@ type ApiGatewayClient interface {
 	AuthRefresh(ctx context.Context, in *AuthRefreshRequest, opts ...grpc.CallOption) (*AuthRefreshResponse, error)
 	GetFile(ctx context.Context, in *GatewayGetFileRequest, opts ...grpc.CallOption) (*GatewayFileMetadataReply, error)
 	GetFolder(ctx context.Context, in *GatewayGetFolderRequest, opts ...grpc.CallOption) (*GatewayFolderMetadataReply, error)
-	CreateFile(ctx context.Context, in *GatewayCreateFileRequest, opts ...grpc.CallOption) (*GatewayCreatedFileReply, error)
 	RenameFile(ctx context.Context, in *GatewayRenameRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
 	CreateFolder(ctx context.Context, in *GatewayCreateFolderRequest, opts ...grpc.CallOption) (*GatewayCreatedFolderReply, error)
 	RenameFolder(ctx context.Context, in *GatewayRenameRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
@@ -191,16 +189,6 @@ func (c *apiGatewayClient) GetFolder(ctx context.Context, in *GatewayGetFolderRe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GatewayFolderMetadataReply)
 	err := c.cc.Invoke(ctx, ApiGateway_GetFolder_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
-func (c *apiGatewayClient) CreateFile(ctx context.Context, in *GatewayCreateFileRequest, opts ...grpc.CallOption) (*GatewayCreatedFileReply, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GatewayCreatedFileReply)
-	err := c.cc.Invoke(ctx, ApiGateway_CreateFile_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -352,7 +340,6 @@ type ApiGatewayServer interface {
 	AuthRefresh(context.Context, *AuthRefreshRequest) (*AuthRefreshResponse, error)
 	GetFile(context.Context, *GatewayGetFileRequest) (*GatewayFileMetadataReply, error)
 	GetFolder(context.Context, *GatewayGetFolderRequest) (*GatewayFolderMetadataReply, error)
-	CreateFile(context.Context, *GatewayCreateFileRequest) (*GatewayCreatedFileReply, error)
 	RenameFile(context.Context, *GatewayRenameRequest) (*GatewayEmptyReply, error)
 	CreateFolder(context.Context, *GatewayCreateFolderRequest) (*GatewayCreatedFolderReply, error)
 	RenameFolder(context.Context, *GatewayRenameRequest) (*GatewayEmptyReply, error)
@@ -408,9 +395,6 @@ func (UnimplementedApiGatewayServer) GetFile(context.Context, *GatewayGetFileReq
 }
 func (UnimplementedApiGatewayServer) GetFolder(context.Context, *GatewayGetFolderRequest) (*GatewayFolderMetadataReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetFolder not implemented")
-}
-func (UnimplementedApiGatewayServer) CreateFile(context.Context, *GatewayCreateFileRequest) (*GatewayCreatedFileReply, error) {
-	return nil, status.Error(codes.Unimplemented, "method CreateFile not implemented")
 }
 func (UnimplementedApiGatewayServer) RenameFile(context.Context, *GatewayRenameRequest) (*GatewayEmptyReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method RenameFile not implemented")
@@ -666,24 +650,6 @@ func _ApiGateway_GetFolder_Handler(srv interface{}, ctx context.Context, dec fun
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ApiGatewayServer).GetFolder(ctx, req.(*GatewayGetFolderRequest))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
-func _ApiGateway_CreateFile_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GatewayCreateFileRequest)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(ApiGatewayServer).CreateFile(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: ApiGateway_CreateFile_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ApiGatewayServer).CreateFile(ctx, req.(*GatewayCreateFileRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -972,10 +938,6 @@ var ApiGateway_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetFolder",
 			Handler:    _ApiGateway_GetFolder_Handler,
-		},
-		{
-			MethodName: "CreateFile",
-			Handler:    _ApiGateway_CreateFile_Handler,
 		},
 		{
 			MethodName: "RenameFile",
