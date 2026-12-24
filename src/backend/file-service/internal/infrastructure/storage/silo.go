@@ -2,11 +2,14 @@ package storage
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"file-service/internal/domain/models"
 	"file-service/internal/startup/config"
 	"fmt"
 	"log/slog"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -20,10 +23,26 @@ type SiloClient struct {
 }
 
 func NewSiloClient(ctx context.Context, cfg *config.Config) (*SiloClient, error) {
+
+	caCert, err := os.ReadFile(cfg.TLSConfigFiles.CAFile)
+	if err != nil {
+		return nil, fmt.Errorf("read CA cert: %w", err)
+	}
+	caPool := x509.NewCertPool()
+	caPool.AppendCertsFromPEM(caCert)
+
+	transport := &http.Transport{
+		TLSClientConfig: &tls.Config{
+			RootCAs:    caPool,
+			MinVersion: tls.VersionTLS12,
+		},
+	}
+
 	client, err := minio.New(cfg.SiloEndpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(cfg.SiloAccessKey, cfg.SiloSecretKey, ""),
-		Secure: false,
-		Region: cfg.SiloRegion,
+		Creds:     credentials.NewStaticV4(cfg.SiloAccessKey, cfg.SiloSecretKey, ""),
+		Secure:    true,
+		Region:    cfg.SiloRegion,
+		Transport: transport,
 	})
 	if err != nil {
 		slog.Error("create silo client", "error", err)
