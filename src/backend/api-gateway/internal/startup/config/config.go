@@ -2,8 +2,6 @@ package config
 
 import (
 	"log/slog"
-	"os"
-	"strconv"
 	"time"
 )
 
@@ -16,6 +14,9 @@ type Config struct {
 	JwtPublicKeyPath            string
 	FileServiceGRPCAddr         string
 	NotificationServiceGRPCAddr string
+
+	SiloProxyPort        string
+	SiloInternalEndpoint string
 
 	RateLimitRPS        uint
 	RateLimitBucketSize uint
@@ -33,57 +34,34 @@ type Config struct {
 }
 
 func NewConfig(logger *slog.Logger) *Config {
-	grpcPort := getString("GRPC_PORT")
-	restPort := getString("REST_PORT")
-	userServiceGRPCAddr := getString("USER_SERVICE_GRPC_ADDR")
-	authServiceGRPCAddr := getString("AUTH_SERVICE_GRPC_ADDR")
-	jwtPublicKeyPath := getString("JWT_PUBLIC_KEY_PATH")
-	fileServiceGRPCAddr := getString("FILE_SERVICE_GRPC_ADDR")
-	notifServiceGRPCAddr := getString("NOTIFICATION_SERVICE_GRPC_ADDR")
-
-	rateLimitRPS := getUInt("RATE_LIMIT_RPS")
-	rateLimitBucketSize := getUInt("RATE_LIMIT_BUCKET_SIZE")
-	rateLimitIdleTTL := getDuration("RATE_LIMIT_IDLE_TTL")
-
-	tracingServiceName := getString("TRACING_SERVICE_NAME")
-	tracingOTLPEndpoint := getString("TRACING_OTLP_ENDPOINT")
-
-	defaultGlobalRequestTimeout := getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT")
-	breakerFailureThreshold := getUInt("BREAKER_FAILURE_THRESHOLD")
-	breakerCooldown := getDuration("BREAKER_COOLDOWN")
-	breakerIntervalCounter := getDuration("BREAKER_INTERVAL_COUNTER")
-
-	res, err := strconv.Atoi(os.Getenv("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"))
-	if err != nil || res == 0 {
-		logger.Error("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS env missing or not a number")
-		os.Exit(1)
-	}
-	gracefulShutdownTimeout := time.Second * time.Duration(res)
 
 	tlsConfigFiles := loadTLSConfigFiles()
 
 	return &Config{
-		GrpcServerPort:              grpcPort,
-		RestServerPort:              restPort,
-		GracefulShutdownTimeout:     gracefulShutdownTimeout,
-		UserServiceGRPCAddr:         userServiceGRPCAddr,
-		AuthServiceGRPCAddr:         authServiceGRPCAddr,
-		JwtPublicKeyPath:            jwtPublicKeyPath,
-		FileServiceGRPCAddr:         fileServiceGRPCAddr,
-		NotificationServiceGRPCAddr: notifServiceGRPCAddr,
+		GrpcServerPort:              getString("GRPC_PORT"),
+		RestServerPort:              getString("REST_PORT"),
+		GracefulShutdownTimeout:     getDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
+		UserServiceGRPCAddr:         getString("USER_SERVICE_GRPC_ADDR"),
+		AuthServiceGRPCAddr:         getString("AUTH_SERVICE_GRPC_ADDR"),
+		JwtPublicKeyPath:            getString("JWT_PUBLIC_KEY_PATH"),
+		FileServiceGRPCAddr:         getString("FILE_SERVICE_GRPC_ADDR"),
+		NotificationServiceGRPCAddr: getString("NOTIFICATION_SERVICE_GRPC_ADDR"),
 
-		RateLimitRPS:        uint(rateLimitRPS),
-		RateLimitBucketSize: uint(rateLimitBucketSize),
-		RateLimitIdleTTL:    rateLimitIdleTTL,
+		SiloProxyPort:        getString("SILO_PROXY_PORT"),
+		SiloInternalEndpoint: getString("SILO_INTERNAL_ENDPOINT"),
 
-		TracingServiceName:  tracingServiceName,
-		TracingOTLPEndpoint: tracingOTLPEndpoint,
+		RateLimitRPS:        getUInt("RATE_LIMIT_RPS"),
+		RateLimitBucketSize: getUInt("RATE_LIMIT_BUCKET_SIZE"),
+		RateLimitIdleTTL:    getDuration("RATE_LIMIT_IDLE_TTL"),
+
+		TracingServiceName:  getString("TRACING_SERVICE_NAME"),
+		TracingOTLPEndpoint: getString("TRACING_OTLP_ENDPOINT"),
 
 		TLSConfigFiles: tlsConfigFiles,
 
-		DefaultGlobalRequestTimeout: defaultGlobalRequestTimeout,
-		BreakerFailureThreshold:     uint(breakerFailureThreshold),
-		BreakerCooldown:             breakerCooldown,
-		BreakerIntervalCounter:      breakerIntervalCounter,
+		DefaultGlobalRequestTimeout: getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+		BreakerFailureThreshold:     getUInt("BREAKER_FAILURE_THRESHOLD"),
+		BreakerCooldown:             getDuration("BREAKER_COOLDOWN"),
+		BreakerIntervalCounter:      getDuration("BREAKER_INTERVAL_COUNTER"),
 	}
 }
