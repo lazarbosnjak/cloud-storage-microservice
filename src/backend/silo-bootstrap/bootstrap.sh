@@ -5,14 +5,28 @@ mcli alias set local "http://silo-file-service:9000" "$MINIO_ROOT_USER" "$MINIO_
 
 mcli mb --ignore-existing "local/$SILO_BUCKET"
 
-if ! mcli admin user list local | grep -q "^$SILO_ACCESS_KEY"; then
-  mcli admin user add local "$SILO_ACCESS_KEY" "$SILO_SECRET_KEY"
-fi
+# Creates the user, or updates the secret if it already exists
+mcli admin user add local "$SILO_ACCESS_KEY" "$SILO_SECRET_KEY"
 
-POLICY=$(printf '%s' "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:DeleteObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$SILO_BUCKET\",\"arn:aws:s3:::$SILO_BUCKET/*\"]}]}")
+cat > /tmp/pouch-file-service.json <<EOF
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::$SILO_BUCKET", "arn:aws:s3:::$SILO_BUCKET/*"]
+    }
+  ]
+}
+EOF
 
-if ! mcli admin policy list local | grep -q "^pouch-file-service"; then
-  mcli admin policy add local pouch-file-service "$POLICY"
-fi
+# Creates the policy, or overwrites it with the current version
+mcli admin policy create local pouch-file-service /tmp/pouch-file-service.json
 
-mcli admin policy attach local pouch-file-service --user "$SILO_ACCESS_KEY" || true
+# Attach only if not already attached (no grep in this image)
+USER_INFO=$(mcli admin user info local "$SILO_ACCESS_KEY")
+case "$USER_INFO" in
+  *pouch-file-service*) echo "Policy already attached." ;;
+  *) mcli admin policy attach local pouch-file-service --user "$SILO_ACCESS_KEY" ;;
+esac
