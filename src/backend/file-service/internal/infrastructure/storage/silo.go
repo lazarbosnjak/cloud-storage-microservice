@@ -49,7 +49,7 @@ func NewSiloClient(ctx context.Context, cfg *config.Config) (*SiloClient, error)
 	}
 
 	if !exists {
-		return nil, fmt.Errorf("Silo bucket %q does not exist; run the Silo bootstrap first", cfg.SiloBucket)
+		return nil, fmt.Errorf("silo bucket %q does not exist; run the Silo bootstrap first", cfg.SiloBucket)
 	}
 
 	return &SiloClient{
