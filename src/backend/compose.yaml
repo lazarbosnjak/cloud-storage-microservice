@@ -146,7 +146,7 @@ services:
     container_name: silo-proxy
     restart: unless-stopped
     ports:
-      - "9000:80"
+      - "9443:80"
     depends_on:
       silo-file-service:
         condition: service_healthy
