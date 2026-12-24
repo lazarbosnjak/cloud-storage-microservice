@@ -83,6 +83,11 @@ func (s *Server) run() error {
 	}
 	defer s.closeConn("rest gateway", rest.conn)
 
+	siloProxy, err := s.newSiloProxyServer()
+	if err != nil {
+		return fmt.Errorf("create silo proxy server: %w", err)
+	}
+
 	g, gctx := errgroup.WithContext(ctx)
 
 	g.Go(func() error {
@@ -104,20 +109,28 @@ func (s *Server) run() error {
 	})
 
 	g.Go(func() error {
+		s.logger.Info("Silo proxy server started", "port", s.config.SiloProxyPort)
+		if err := siloProxy.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+			return fmt.Errorf("silo proxy server error: %w", err)
+		}
+		return nil
+	})
+
+	g.Go(func() error {
 		rest.rateLimiter.RunCleanup(gctx)
 		return nil
 	})
 
 	g.Go(func() error {
 		<-gctx.Done()
-		s.shutdown(rest.server, grpcServer, tp)
+		s.shutdown(rest.server, siloProxy, grpcServer, tp)
 		return nil
 	})
 
 	return g.Wait()
 }
 
-func (s *Server) shutdown(gwServer *http.Server, grpcServer *grpc.Server, tp *sdktrace.TracerProvider) {
+func (s *Server) shutdown(gwServer *http.Server, siloProxy *http.Server, grpcServer *grpc.Server, tp *sdktrace.TracerProvider) {
 	s.logger.Info("gracefully shutting down...")
 
 	ctx, cancel := context.WithTimeout(context.Background(), s.config.GracefulShutdownTimeout)
@@ -125,6 +138,10 @@ func (s *Server) shutdown(gwServer *http.Server, grpcServer *grpc.Server, tp *sd
 
 	if err := gwServer.Shutdown(ctx); err != nil {
 		s.logger.Error("failed to shut down REST server", "err", err)
+	}
+
+	if err := siloProxy.Shutdown(ctx); err != nil {
+		s.logger.Error("failed to shut down silo proxy server", "err", err)
 	}
 
 	done := make(chan struct{})

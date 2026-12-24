@@ -24,6 +24,7 @@ services:
         target: tls.key
     ports:
       - "${API_GATEWAY_REST_PORT}:${API_GATEWAY_REST_PORT}"
+      - "${SILO_PORT}:${SILO_PORT}"
     depends_on:
       - jaeger
 
@@ -141,18 +142,6 @@ services:
       - ./silo-bootstrap/bootstrap.sh:/bootstrap.sh:ro
     restart: "no"
 
-  silo-proxy:
-    image: nginx:1.27-alpine
-    container_name: silo-proxy
-    restart: unless-stopped
-    ports:
-      - "9443:80"
-    depends_on:
-      silo-file-service:
-        condition: service_healthy
-    volumes:
-      - ./silo-proxy/nginx.conf:/etc/nginx/nginx.conf:ro
-  
   sharing-service:
     image: sharing-service
     container_name: sharing-service
