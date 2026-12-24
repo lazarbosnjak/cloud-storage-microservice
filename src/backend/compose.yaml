@@ -120,7 +120,15 @@ services:
     container_name: silo-file-service
     restart: unless-stopped
     env_file: ./file-service/.env
-    command: server /data --console-address ":9001"
+    environment: *tls-env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /certs/CAs
+        ln -sf /run/secrets/tls.crt /certs/public.crt
+        ln -sf /run/secrets/tls.key /certs/private.key
+        ln -sf /run/secrets/ca.crt /certs/CAs/ca.crt
+        exec silo server /data --console-address ":9001" --certs-dir /certs
     ports:
       - "9001:9001"
     healthcheck:
@@ -130,6 +138,13 @@ services:
       retries: 10
     volumes:
       - file_silo_data:/data
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: silo_crt
+        target: tls.crt
+      - source: silo_key
+        target: tls.key
 
   silo-bootstrap:
     image: pgsty/silo:latest
@@ -282,6 +297,10 @@ secrets:
     file: ./cert/generated/file-service.crt
   file_service_key:
     file: ./cert/generated/file-service.key
+  silo_crt:
+    file: ./cert/generated/silo.crt
+  silo_key:
+    file: ./cert/generated/silo.key
   sharing_service_crt:
     file: ./cert/generated/sharing-service.crt
   sharing_service_key:

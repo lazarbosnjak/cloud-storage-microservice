@@ -21,6 +21,7 @@ const (
 	userService         = "user-service"
 	authService         = "auth-service"
 	fileService         = "file-service"
+	siloObjectStore     = "silo"
 	notificationService = "notification-service"
 	sharingService      = "sharing-service"
 	analyticsService    = "analytics-service"
@@ -56,6 +57,7 @@ func main() {
 		userService:         {userService},
 		authService:         {authService},
 		fileService:         {fileService},
+		siloObjectStore:     {siloObjectStore},
 		notificationService: {notificationService},
 		sharingService:      {sharingService},
 		analyticsService:    {analyticsService},
