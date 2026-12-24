@@ -16,6 +16,6 @@ type FileMetadata struct {
 }
 
 type UploadGrant struct {
-	URL        string
-	FormFields map[string]string
+	URL     string
+	Headers map[string]string
 }

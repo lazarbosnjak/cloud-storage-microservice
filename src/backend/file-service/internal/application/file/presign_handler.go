@@ -67,7 +67,7 @@ type PresignCommand struct {
 type PresignResult struct {
 	FileID     string
 	UploadURL  string
-	FormFields map[string]string
+	Headers    map[string]string
 	GrantToken string
 }
 
@@ -161,7 +161,7 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	return &PresignResult{
 		FileID:     grantID,
 		UploadURL:  uploadGrant.URL,
-		FormFields: uploadGrant.FormFields,
+		Headers:    uploadGrant.Headers,
 		GrantToken: grantToken,
 	}, nil
 }

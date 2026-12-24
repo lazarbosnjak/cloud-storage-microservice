@@ -901,7 +901,7 @@ type PresignUploadReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FileId        string                 `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
 	UploadUrl     string                 `protobuf:"bytes,2,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
-	FormFields    map[string]string      `protobuf:"bytes,3,rep,name=form_fields,json=formFields,proto3" json:"form_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Headers       map[string]string      `protobuf:"bytes,3,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	GrantToken    string                 `protobuf:"bytes,4,opt,name=grant_token,json=grantToken,proto3" json:"grant_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -951,9 +951,9 @@ func (x *PresignUploadReply) GetUploadUrl() string {
 	return ""
 }
 
-func (x *PresignUploadReply) GetFormFields() map[string]string {
+func (x *PresignUploadReply) GetHeaders() map[string]string {
 	if x != nil {
-		return x.FormFields
+		return x.Headers
 	}
 	return nil
 }
@@ -1196,16 +1196,15 @@ const file_file_proto_rawDesc = "" +
 	"\x04size\x18\x02 \x01(\x04R\x04size\x12!\n" +
 	"\fcontent_type\x18\x03 \x01(\tR\vcontentType\x12\x1b\n" +
 	"\tparent_id\x18\x04 \x01(\tR\bparentId\x12\x19\n" +
-	"\bowner_id\x18\x05 \x01(\tR\aownerId\"\xf2\x01\n" +
+	"\bowner_id\x18\x05 \x01(\tR\aownerId\"\xe5\x01\n" +
 	"\x12PresignUploadReply\x12\x17\n" +
 	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x1d\n" +
 	"\n" +
-	"upload_url\x18\x02 \x01(\tR\tuploadUrl\x12D\n" +
-	"\vform_fields\x18\x03 \x03(\v2#.PresignUploadReply.FormFieldsEntryR\n" +
-	"formFields\x12\x1f\n" +
+	"upload_url\x18\x02 \x01(\tR\tuploadUrl\x12:\n" +
+	"\aheaders\x18\x03 \x03(\v2 .PresignUploadReply.HeadersEntryR\aheaders\x12\x1f\n" +
 	"\vgrant_token\x18\x04 \x01(\tR\n" +
-	"grantToken\x1a=\n" +
-	"\x0fFormFieldsEntry\x12\x10\n" +
+	"grantToken\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"k\n" +
 	"\x14ConfirmUploadRequest\x12\x17\n" +
@@ -1268,12 +1267,12 @@ var file_file_proto_goTypes = []any{
 	(*ConfirmUploadRequest)(nil),      // 16: ConfirmUploadRequest
 	(*PresignDownloadRequest)(nil),    // 17: PresignDownloadRequest
 	(*PresignDownloadReply)(nil),      // 18: PresignDownloadReply
-	nil,                               // 19: PresignUploadReply.FormFieldsEntry
+	nil,                               // 19: PresignUploadReply.HeadersEntry
 }
 var file_file_proto_depIdxs = []int32{
 	13, // 0: ListFolderContentsReply.folders:type_name -> FolderMetadataReply
 	12, // 1: ListFolderContentsReply.files:type_name -> FileMetadataReply
-	19, // 2: PresignUploadReply.form_fields:type_name -> PresignUploadReply.FormFieldsEntry
+	19, // 2: PresignUploadReply.headers:type_name -> PresignUploadReply.HeadersEntry
 	0,  // 3: File.Ping:input_type -> PingRequest
 	2,  // 4: File.CreateFolder:input_type -> CreateFolderRequest
 	4,  // 5: File.RenameFile:input_type -> RenameFileRequest

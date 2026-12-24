@@ -375,7 +375,7 @@ func (s *Server) PresignUpload(
 	return &pb.PresignUploadReply{
 		FileId:     result.FileID,
 		UploadUrl:  result.UploadURL,
-		FormFields: result.FormFields,
+		Headers:    result.Headers,
 		GrantToken: result.GrantToken,
 	}, nil
 }

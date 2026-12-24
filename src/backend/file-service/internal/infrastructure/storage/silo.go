@@ -6,6 +6,7 @@ import (
 	"file-service/internal/startup/config"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"time"
 
 	"github.com/minio/minio-go/v7"
@@ -69,34 +70,36 @@ func (s *SiloClient) PresignUpload(
 	if size == 0 || size > uint64(1<<63-1) {
 		return nil, fmt.Errorf("invalid upload size")
 	}
-	policy := minio.NewPostPolicy()
 
-	if err := policy.SetBucket(s.bucket); err != nil {
-		return nil, fmt.Errorf("set bucket in upload policy: %w", err)
-	}
-	if err := policy.SetKey(key); err != nil {
-		return nil, fmt.Errorf("set key in upload policy: %w", err)
-	}
+	headerMap := http.Header{}
+	headerMap.Set("If-None-Match", "*")
 	if contentType != "" {
-		if err := policy.SetContentType(contentType); err != nil {
-			return nil, fmt.Errorf("set content-type in upload policy: %w", err)
-		}
-	}
-	if err := policy.SetExpires(time.Now().UTC().Add(ttl)); err != nil {
-		return nil, fmt.Errorf("set expiry in upload policy: %w", err)
-	}
-	if err := policy.SetContentLengthRange(int64(size), int64(size)); err != nil {
-		return nil, fmt.Errorf("set size range in upload policy: %w", err)
+		headerMap.Set("Content-Type", contentType)
 	}
 
-	url, formData, err := s.presignClient.PresignedPostPolicy(ctx, policy)
+	url, err := s.presignClient.PresignHeader(
+		ctx,
+		http.MethodPut,
+		s.bucket,
+		key,
+		ttl,
+		nil,
+		headerMap,
+	)
 	if err != nil {
 		return nil, fmt.Errorf("presign upload: %w", err)
 	}
 
+	headers := make(map[string]string, len(headerMap))
+	for k, v := range headerMap {
+		if len(v) > 0 {
+			headers[k] = v[0]
+		}
+	}
+
 	return &models.UploadGrant{
-		URL:        url.String(),
-		FormFields: formData,
+		URL:     url.String(),
+		Headers: headers,
 	}, nil
 }
 
