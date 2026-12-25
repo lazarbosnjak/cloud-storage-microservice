@@ -14,4 +14,5 @@ type FileRepository interface {
 	ListByParentID(ctx context.Context, parentID string, ownerID string) ([]*models.FileMetadata, error)
 	GetByIdentity(ctx context.Context, ownerID string, parentID string, name string, contentType string) (*models.FileMetadata, error)
 	UpdateVersion(ctx context.Context, file *models.FileMetadata, expectedUpdatedAt time.Time) error
+	ListAllStorageKeys(ctx context.Context) ([]string, error)
 }

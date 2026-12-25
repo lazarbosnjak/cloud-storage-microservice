@@ -258,3 +258,32 @@ func EnsureFileIndexes(
 
 	return nil
 }
+
+func (r *fileRepository) ListAllStorageKeys(ctx context.Context) ([]string, error) {
+	cursor, err := r.collection.Find(
+		ctx,
+		bson.M{},
+		options.Find().SetProjection(bson.M{"storageKey": 1}),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list storage keys: %w", err)
+	}
+	defer cursor.Close()
+
+	var keys []string
+	for cursor.Next(ctx) {
+		var doc bson.M
+		if err := cursor.Decode(&doc); err != nil {
+			return nil, fmt.Errorf("failed to decode storage key: %w", err)
+		}
+		if key, ok := doc["storageKey"].(string); ok && key != "" {
+			keys = append(keys, key)
+		}
+	}
+
+	if err := cursor.Err(); err != nil {
+		return nil, fmt.Errorf("cursor error: %w", err)
+	}
+
+	return keys, nil
+}
