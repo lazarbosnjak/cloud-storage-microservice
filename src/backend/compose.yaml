@@ -124,11 +124,11 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
-        mkdir -p /certs/CAs
-        ln -sf /run/secrets/tls.crt /certs/public.crt
-        ln -sf /run/secrets/tls.key /certs/private.key
-        ln -sf /run/secrets/ca.crt /certs/CAs/ca.crt
-        exec silo server /data --console-address ":9001" --certs-dir /certs
+        mkdir -p /tmp/.silo/certs/CAs
+        ln -sf /run/secrets/tls.crt /tmp/.silo/certs/public.crt
+        ln -sf /run/secrets/tls.key /tmp/.silo/certs/private.key
+        ln -sf /run/secrets/ca.crt /tmp/.silo/certs/CAs/ca.crt
+        exec silo server /data --console-address ":9001" --certs-dir /tmp/.silo/certs
     ports:
       - "9001:9001"
     healthcheck:
@@ -155,6 +155,9 @@ services:
     entrypoint: ["/bin/sh", "/bootstrap.sh"]
     volumes:
       - ./silo-bootstrap/bootstrap.sh:/bootstrap.sh:ro
+    secrets:
+      - source: tls_ca
+        target: /certs/CAs/ca.crt
     restart: "no"
 
   sharing-service:

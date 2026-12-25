@@ -1,7 +1,11 @@
 #!/bin/sh
 set -eu
 
-mcli alias set local "http://silo-file-service:9000" "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
+# Trust the CA cert for HTTPS
+mkdir -p ~/.mc/certs/CAs/
+cp /certs/CAs/ca.crt ~/.mc/certs/CAs/
+
+mcli alias set local "https://silo-file-service:9000" "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"
 
 mcli mb --ignore-existing "local/$SILO_BUCKET"
 

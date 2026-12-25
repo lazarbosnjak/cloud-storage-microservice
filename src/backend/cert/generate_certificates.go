@@ -57,7 +57,7 @@ func main() {
 		userService:         {userService},
 		authService:         {authService},
 		fileService:         {fileService},
-		siloObjectStore:     {siloObjectStore},
+		siloObjectStore:     {siloObjectStore, "silo-file-service", "localhost"},
 		notificationService: {notificationService},
 		sharingService:      {sharingService},
 		analyticsService:    {analyticsService},

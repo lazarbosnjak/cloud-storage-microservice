@@ -268,7 +268,7 @@ func (r *fileRepository) ListAllStorageKeys(ctx context.Context) ([]string, erro
 	if err != nil {
 		return nil, fmt.Errorf("failed to list storage keys: %w", err)
 	}
-	defer cursor.Close()
+	defer cursor.Close(ctx)
 
 	var keys []string
 	for cursor.Next(ctx) {
