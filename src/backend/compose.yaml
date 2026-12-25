@@ -116,7 +116,7 @@ services:
       - file_mongo_data:/data/db
 
   silo-file-service:
-    image: pgsty/silo:latest
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     container_name: silo-file-service
     restart: unless-stopped
     env_file: ./file-service/.env
@@ -147,7 +147,7 @@ services:
         target: tls.key
 
   silo-bootstrap:
-    image: pgsty/silo:latest
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     depends_on:
       silo-file-service:
         condition: service_healthy
