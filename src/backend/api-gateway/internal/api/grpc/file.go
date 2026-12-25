@@ -12,6 +12,8 @@ import (
 	appfile "api-gateway/internal/application/file"
 )
 
+// TODO: Maybe split these in smaller files?
+
 func ownerIDFromContext(ctx context.Context) (string, error) {
 	md, ok := metadata.FromIncomingContext(ctx)
 	if !ok {
@@ -87,49 +89,6 @@ func (s *Server) GetFolder(
 		OwnerId:   result.OwnerID,
 		CreatedAt: result.CreatedAt,
 		UpdatedAt: result.UpdatedAt,
-	}, nil
-}
-
-func (s *Server) CreateFile(
-	ctx context.Context,
-	req *pb.GatewayCreateFileRequest,
-) (*pb.GatewayCreatedFileReply, error) {
-	ownerID, err := ownerIDFromContext(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	if req == nil || req.GetName() == "" {
-		return nil, status.Error(
-			codes.InvalidArgument,
-			"file name is required",
-		)
-	}
-
-	result, err := s.Handlers.FileHandler.CreateFile(
-		ctx,
-		appfile.CreateFileInput{
-			Name:        req.GetName(),
-			Size:        req.GetSize(),
-			ContentType: req.GetContentType(),
-			ParentID:    req.GetParentId(),
-			OwnerID:     ownerID,
-		},
-	)
-
-	if err != nil {
-		return nil, err
-	}
-
-	return &pb.GatewayCreatedFileReply{
-		Id:          result.ID,
-		Name:        result.Name,
-		Size:        result.Size,
-		ContentType: result.ContentType,
-		ParentId:    result.ParentID,
-		OwnerId:     result.OwnerID,
-		CreatedAt:   result.CreatedAt,
-		UpdatedAt:   result.UpdatedAt,
 	}, nil
 }
 
@@ -261,4 +220,91 @@ func (s *Server) ListFolderContents(
 	}
 
 	return reply, nil
+}
+
+func (s *Server) PresignUpload(ctx context.Context, req *pb.GatewayPresignUploadRequest) (*pb.GatewayPresignUploadReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req == nil || req.GetName() == "" {
+		return nil, status.Error(codes.InvalidArgument, "file name is required")
+	}
+	result, err := s.Handlers.FileHandler.PresignUpload(ctx, appfile.PresignUploadInput{
+		Name:        req.GetName(),
+		Size:        req.GetSize(),
+		ContentType: req.GetContentType(),
+		ParentID:    req.GetParentId(),
+	}, ownerID)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayPresignUploadReply{
+		FileId:     result.FileID,
+		UploadUrl:  result.UploadURL,
+		FormFields: result.FormFields,
+		GrantToken: result.GrantToken,
+	}, nil
+}
+
+func (s *Server) ConfirmUpload(ctx context.Context, req *pb.GatewayConfirmUploadRequest) (*pb.GatewayFileMetadataReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if req.GetId() == "" || req.GetGrantToken() == "" {
+		return nil, status.Error(codes.InvalidArgument, "file id and grant token are required")
+	}
+
+	result, err := s.Handlers.FileHandler.ConfirmUpload(
+		ctx,
+		appfile.ConfirmUploadInput{
+			FileID:     req.GetId(),
+			GrantToken: req.GetGrantToken(),
+		},
+		ownerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayFileMetadataReply{
+		Id:          result.ID,
+		Name:        result.Name,
+		Size:        result.Size,
+		ContentType: result.ContentType,
+		ParentId:    result.ParentID,
+		OwnerId:     result.OwnerID,
+		CreatedAt:   result.CreatedAt,
+		UpdatedAt:   result.UpdatedAt,
+	}, nil
+}
+
+func (s *Server) PresignDownload(
+	ctx context.Context,
+	req *pb.GatewayPresignDownloadRequest,
+) (*pb.GatewayPresignDownloadReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req == nil || req.GetId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "file id is required")
+	}
+
+	result, err := s.Handlers.FileHandler.PresignDownload(
+		ctx,
+		req.GetId(),
+		ownerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayPresignDownloadReply{
+		Url:       result.URL,
+		ExpiresAt: result.ExpiresAt,
+	}, nil
 }

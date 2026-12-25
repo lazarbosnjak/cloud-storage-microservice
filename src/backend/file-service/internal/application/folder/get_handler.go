@@ -31,11 +31,11 @@ func (h *GetHandler) Handle(
 	ownerID := strings.TrimSpace(query.OwnerID)
 
 	if id == "" {
-		return nil, ErrInvalidFolderID
+		return nil, models.ErrInvalidFolderID
 	}
 
 	if ownerID == "" {
-		return nil, ErrInvalidOwner
+		return nil, models.ErrInvalidFolderOwner
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -44,15 +44,15 @@ func (h *GetHandler) Handle(
 
 	result, err := h.repository.GetByID(ctx, id)
 	if err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
-			return nil, repository.ErrNotFound
+		if errors.Is(err, models.ErrResourceNotFound) {
+			return nil, models.ErrResourceNotFound
 		}
 
 		return nil, fmt.Errorf("get folder: %w", err)
 	}
 
 	if result == nil || result.OwnerID != ownerID {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	return result, nil

@@ -44,26 +44,26 @@ func (h *ListContentsHandler) Handle(
 	ownerID := strings.TrimSpace(query.OwnerID)
 
 	if ownerID == "" {
-		return nil, ErrInvalidOwner
+		return nil, models.ErrInvalidFolderOwner
 	}
 
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
 
-	// Prazan FolderID predstavlja root direktorijum.
+	// Empty folderID represents root directory
 	if folderID != "" {
 		parent, err := h.folderRepository.GetByID(ctx, folderID)
 		if err != nil {
-			if errors.Is(err, repository.ErrNotFound) {
-				return nil, repository.ErrNotFound
+			if errors.Is(err, models.ErrResourceNotFound) {
+				return nil, models.ErrResourceNotFound
 			}
 
 			return nil, fmt.Errorf("get parent folder: %w", err)
 		}
 
 		if parent.OwnerID != ownerID {
-			return nil, repository.ErrNotFound
+			return nil, models.ErrResourceNotFound
 		}
 	}
 

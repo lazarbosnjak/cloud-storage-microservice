@@ -30,7 +30,7 @@ func (c *GRPCClient) GetFile(
 		OwnerId: ownerID,
 	})
 	if err != nil {
-		c.logger.Error("get file failed", "err", err)
+		c.logger.Error("get file failed", "error", err)
 		return nil, err
 	}
 
@@ -56,7 +56,7 @@ func (c *GRPCClient) GetFolder(
 		OwnerId: ownerID,
 	})
 	if err != nil {
-		c.logger.Error("get folder failed", "err", err)
+		c.logger.Error("get folder failed", "error", err)
 		return nil, err
 	}
 
@@ -70,41 +70,6 @@ func (c *GRPCClient) GetFolder(
 	}, nil
 }
 
-func (c *GRPCClient) CreateFile(
-	ctx context.Context,
-	input appfile.CreateFileInput,
-) (*appfile.CreatedFile, error) {
-	reply, err := c.client.CreateFile(
-		ctx,
-		&filePb.CreateFileRequest{
-			Name:        input.Name,
-			Size:        input.Size,
-			ContentType: input.ContentType,
-			ParentId:    input.ParentID,
-			OwnerId:     input.OwnerID,
-		},
-	)
-
-	if err != nil {
-		c.logger.Error("create file failed", "err", err)
-		return nil, err
-	}
-
-	return &appfile.CreatedFile{
-		FileMetadata: appfile.FileMetadata{
-			ID:          reply.GetId(),
-			Name:        reply.GetName(),
-			Size:        reply.GetSize(),
-			ContentType: reply.GetContentType(),
-			ParentID:    reply.GetParentId(),
-			OwnerID:     reply.GetOwnerId(),
-			CreatedAt:   reply.GetCreatedAt(),
-			UpdatedAt:   reply.GetUpdatedAt(),
-		},
-		StorageKey: reply.GetStorageKey(),
-	}, nil
-}
-
 func (c *GRPCClient) CreateFolder(
 	ctx context.Context,
 	input appfile.CreateFolderInput,
@@ -115,7 +80,7 @@ func (c *GRPCClient) CreateFolder(
 		OwnerId:  input.OwnerID,
 	})
 	if err != nil {
-		c.logger.Error("create folder failed", "err", err)
+		c.logger.Error("create folder failed", "error", err)
 		return nil, err
 	}
 
@@ -138,7 +103,7 @@ func (c *GRPCClient) RenameFile(
 		Name:    name,
 	})
 	if err != nil {
-		c.logger.Error("rename file failed", "err", err)
+		c.logger.Error("rename file failed", "error", err)
 	}
 	return err
 }
@@ -153,7 +118,7 @@ func (c *GRPCClient) RenameFolder(
 		Name:    name,
 	})
 	if err != nil {
-		c.logger.Error("rename folder failed", "err", err)
+		c.logger.Error("rename folder failed", "error", err)
 	}
 	return err
 }
@@ -170,7 +135,7 @@ func (c *GRPCClient) ListFolderContents(
 		},
 	)
 	if err != nil {
-		c.logger.Error("list folder contents failed", "err", err)
+		c.logger.Error("list folder contents failed", "error", err)
 		return nil, err
 	}
 
@@ -204,4 +169,76 @@ func (c *GRPCClient) ListFolderContents(
 	}
 
 	return result, nil
+}
+
+func (c *GRPCClient) PresignUpload(
+	ctx context.Context,
+	input appfile.PresignUploadInput,
+	ownerID string,
+) (*appfile.PresignUploadResult, error) {
+	reply, err := c.client.PresignUpload(ctx, &filePb.PresignUploadRequest{
+		Name:        input.Name,
+		Size:        input.Size,
+		ContentType: input.ContentType,
+		ParentId:    input.ParentID,
+		OwnerId:     ownerID,
+	})
+	if err != nil {
+		c.logger.Error("presign upload failed", "error", err)
+		return nil, err
+	}
+
+	return &appfile.PresignUploadResult{
+		FileID:     reply.GetFileId(),
+		UploadURL:  reply.GetUploadUrl(),
+		FormFields: reply.GetHeaders(),
+		GrantToken: reply.GetGrantToken(),
+	}, nil
+}
+
+func (c *GRPCClient) ConfirmUpload(
+	ctx context.Context,
+	input appfile.ConfirmUploadInput,
+	ownerID string,
+) (*appfile.FileMetadata, error) {
+	reply, err := c.client.ConfirmUpload(ctx, &filePb.ConfirmUploadRequest{
+		FileId:     input.FileID,
+		OwnerId:    ownerID,
+		GrantToken: input.GrantToken,
+	})
+	if err != nil {
+		c.logger.Error("confirm upload failed", "error", err)
+		return nil, err
+	}
+
+	return &appfile.FileMetadata{
+		ID:          reply.GetId(),
+		Name:        reply.GetName(),
+		Size:        reply.GetSize(),
+		ContentType: reply.GetContentType(),
+		ParentID:    reply.GetParentId(),
+		OwnerID:     reply.GetOwnerId(),
+		CreatedAt:   reply.GetCreatedAt(),
+		UpdatedAt:   reply.GetUpdatedAt(),
+	}, nil
+}
+
+func (c *GRPCClient) PresignDownload(
+	ctx context.Context,
+	id string,
+	ownerID string,
+) (*appfile.DownloadResult, error) {
+	reply, err := c.client.PresignDownload(ctx, &filePb.PresignDownloadRequest{
+		FileId:  id,
+		OwnerId: ownerID,
+	})
+	if err != nil {
+		c.logger.Error("presign download failed", "error", err)
+		return nil, err
+	}
+
+	return &appfile.DownloadResult{
+		URL:       reply.GetUrl(),
+		ExpiresAt: reply.GetExpiresAt(),
+	}, nil
 }

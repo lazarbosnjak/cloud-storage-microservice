@@ -19,16 +19,8 @@ type CreateUserHandler interface {
 }
 
 type StorageHandler interface {
-	GetStorage(
-		ctx context.Context,
-		userID string,
-	) (domain.StorageInfo, error)
-
-	AdjustStorageUsage(
-		ctx context.Context,
-		userID string,
-		delta int64,
-	) (domain.StorageInfo, error)
+	GetStorage(ctx context.Context, userID string) (domain.StorageInfo, error)
+	SetStorageUsage(ctx context.Context, userID string, used int64, expectedUsed int64) (domain.StorageInfo, error)
 }
 
 type Handlers struct{}

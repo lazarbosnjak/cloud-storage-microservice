@@ -13,6 +13,7 @@ import (
 	"file-service/internal/application/file"
 	"file-service/internal/application/folder"
 	"file-service/internal/application/ping"
+	"file-service/internal/application/sweeper"
 	userclient "file-service/internal/infrastructure/clients/user"
 	"file-service/internal/infrastructure/database"
 	infrarepo "file-service/internal/infrastructure/repository"
@@ -93,8 +94,6 @@ func (s *Server) run() error {
 
 	slog.Info("successfully connected to Silo")
 
-	_ = siloClient // will be used in a bit
-
 	listener, err := net.Listen("tcp", ":"+s.config.GRPCPort)
 	if err != nil {
 		return fmt.Errorf("start gRPC listener: %w", err)
@@ -120,13 +119,13 @@ func (s *Server) run() error {
 	}
 
 	slog.Info("file indexes initialized successfully")
-	quotaClient, err := userclient.NewClient(s.config)
+	userClient, err := userclient.NewClient(s.config)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
 	}
 
 	defer func() {
-		if err := quotaClient.Close(); err != nil {
+		if err := userClient.Close(); err != nil {
 			slog.Error("failed to close user service client", "err", err)
 		}
 	}()
@@ -137,7 +136,6 @@ func (s *Server) run() error {
 	fileRepository := infrarepo.NewFileRepository(db)
 
 	pingHandler := ping.NewHandler(s.config.PingDelay)
-	createFileHandler := file.NewUploadHandler(fileRepository, folderRepository, quotaClient)
 	createFolderHandler := folder.NewCreateHandler(folderRepository)
 
 	renameFileHandler := file.NewRenameHandler(fileRepository)
@@ -151,23 +149,55 @@ func (s *Server) run() error {
 	getFileHandler := file.NewGetHandler(fileRepository)
 	getFolderHandler := folder.NewGetHandler(folderRepository)
 
+	grantSigner, err := file.NewGrantSigner(s.config.SiloGrantSecret)
+	if err != nil {
+		return fmt.Errorf("initialize upload grant signer: %w", err)
+	}
+
+	presignUploadHandler := file.NewPresignHandler(
+		fileRepository,
+		folderRepository,
+		userClient,
+		siloClient,
+		grantSigner,
+		s.config.SiloUploadURLTTL,
+		s.config.SiloGrantTTL,
+		s.config.SiloMaxUploadSize,
+	)
+	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
+	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
+
+	objectSweeper := sweeper.NewSweeper(
+		fileRepository,
+		siloClient,
+		s.config.SweeperInterval,
+		s.config.SweeperEnabled,
+	)
+
 	pb.RegisterFileServer(
 		grpcServer,
 		transportgrpc.NewServer(
 			pingHandler,
-			createFileHandler,
 			createFolderHandler,
 			renameFileHandler,
 			renameFolderHandler,
 			listContentsHandler,
 			getFileHandler,
 			getFolderHandler,
+			presignUploadHandler,
+			confirmUploadHandler,
+			presignDownloadHandler,
 		),
 	)
 
 	reflection.Register(grpcServer)
 
 	g, gctx := errgroup.WithContext(ctx)
+
+	g.Go(func() error {
+		objectSweeper.Run(gctx)
+		return nil
+	})
 
 	g.Go(func() error {
 		slog.Info("gRPC server started", "port", s.config.GRPCPort)

@@ -257,28 +257,29 @@ func (x *GetStorageRequest) GetUserId() string {
 	return ""
 }
 
-type AdjustStorageUsageRequest struct {
+type SetStorageUsageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        string                 `protobuf:"bytes,1,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Delta         int64                  `protobuf:"varint,2,opt,name=delta,proto3" json:"delta,omitempty"`
+	Used          int64                  `protobuf:"varint,2,opt,name=used,proto3" json:"used,omitempty"`
+	ExpectedUsed  int64                  `protobuf:"varint,3,opt,name=expected_used,json=expectedUsed,proto3" json:"expected_used,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *AdjustStorageUsageRequest) Reset() {
-	*x = AdjustStorageUsageRequest{}
+func (x *SetStorageUsageRequest) Reset() {
+	*x = SetStorageUsageRequest{}
 	mi := &file_user_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *AdjustStorageUsageRequest) String() string {
+func (x *SetStorageUsageRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*AdjustStorageUsageRequest) ProtoMessage() {}
+func (*SetStorageUsageRequest) ProtoMessage() {}
 
-func (x *AdjustStorageUsageRequest) ProtoReflect() protoreflect.Message {
+func (x *SetStorageUsageRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_user_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -290,21 +291,28 @@ func (x *AdjustStorageUsageRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use AdjustStorageUsageRequest.ProtoReflect.Descriptor instead.
-func (*AdjustStorageUsageRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use SetStorageUsageRequest.ProtoReflect.Descriptor instead.
+func (*SetStorageUsageRequest) Descriptor() ([]byte, []int) {
 	return file_user_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *AdjustStorageUsageRequest) GetUserId() string {
+func (x *SetStorageUsageRequest) GetUserId() string {
 	if x != nil {
 		return x.UserId
 	}
 	return ""
 }
 
-func (x *AdjustStorageUsageRequest) GetDelta() int64 {
+func (x *SetStorageUsageRequest) GetUsed() int64 {
 	if x != nil {
-		return x.Delta
+		return x.Used
+	}
+	return 0
+}
+
+func (x *SetStorageUsageRequest) GetExpectedUsed() int64 {
+	if x != nil {
+		return x.ExpectedUsed
 	}
 	return 0
 }
@@ -386,21 +394,22 @@ const file_user_proto_rawDesc = "" +
 	"\tfirstName\x18\x03 \x01(\tR\tfirstName\x12\x1a\n" +
 	"\blastName\x18\x04 \x01(\tR\blastName\",\n" +
 	"\x11GetStorageRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\"J\n" +
-	"\x19AdjustStorageUsageRequest\x12\x17\n" +
-	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x14\n" +
-	"\x05delta\x18\x02 \x01(\x03R\x05delta\"V\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\"j\n" +
+	"\x16SetStorageUsageRequest\x12\x17\n" +
+	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
+	"\x04used\x18\x02 \x01(\x03R\x04used\x12#\n" +
+	"\rexpected_used\x18\x03 \x01(\x03R\fexpectedUsed\"V\n" +
 	"\fStorageReply\x12\x14\n" +
 	"\x05quota\x18\x01 \x01(\x03R\x05quota\x12\x12\n" +
 	"\x04used\x18\x02 \x01(\x03R\x04used\x12\x1c\n" +
-	"\tavailable\x18\x03 \x01(\x03R\tavailable2\xfe\x01\n" +
+	"\tavailable\x18\x03 \x01(\x03R\tavailable2\xf8\x01\n" +
 	"\x04User\x12,\n" +
 	"\x04Ping\x12\x11.user.PingRequest\x1a\x0f.user.PingReply\"\x00\x12>\n" +
 	"\n" +
 	"CreateUser\x12\x17.user.CreateUserRequest\x1a\x15.user.CreateUserReply\"\x00\x12;\n" +
 	"\n" +
-	"GetStorage\x12\x17.user.GetStorageRequest\x1a\x12.user.StorageReply\"\x00\x12K\n" +
-	"\x12AdjustStorageUsage\x12\x1f.user.AdjustStorageUsageRequest\x1a\x12.user.StorageReply\"\x00B\fZ\n" +
+	"GetStorage\x12\x17.user.GetStorageRequest\x1a\x12.user.StorageReply\"\x00\x12E\n" +
+	"\x0fSetStorageUsage\x12\x1c.user.SetStorageUsageRequest\x1a\x12.user.StorageReply\"\x00B\fZ\n" +
 	"proto/userb\x06proto3"
 
 var (
@@ -417,23 +426,23 @@ func file_user_proto_rawDescGZIP() []byte {
 
 var file_user_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_user_proto_goTypes = []any{
-	(*PingRequest)(nil),               // 0: user.PingRequest
-	(*PingReply)(nil),                 // 1: user.PingReply
-	(*CreateUserReply)(nil),           // 2: user.CreateUserReply
-	(*CreateUserRequest)(nil),         // 3: user.CreateUserRequest
-	(*GetStorageRequest)(nil),         // 4: user.GetStorageRequest
-	(*AdjustStorageUsageRequest)(nil), // 5: user.AdjustStorageUsageRequest
-	(*StorageReply)(nil),              // 6: user.StorageReply
+	(*PingRequest)(nil),            // 0: user.PingRequest
+	(*PingReply)(nil),              // 1: user.PingReply
+	(*CreateUserReply)(nil),        // 2: user.CreateUserReply
+	(*CreateUserRequest)(nil),      // 3: user.CreateUserRequest
+	(*GetStorageRequest)(nil),      // 4: user.GetStorageRequest
+	(*SetStorageUsageRequest)(nil), // 5: user.SetStorageUsageRequest
+	(*StorageReply)(nil),           // 6: user.StorageReply
 }
 var file_user_proto_depIdxs = []int32{
 	0, // 0: user.User.Ping:input_type -> user.PingRequest
 	3, // 1: user.User.CreateUser:input_type -> user.CreateUserRequest
 	4, // 2: user.User.GetStorage:input_type -> user.GetStorageRequest
-	5, // 3: user.User.AdjustStorageUsage:input_type -> user.AdjustStorageUsageRequest
+	5, // 3: user.User.SetStorageUsage:input_type -> user.SetStorageUsageRequest
 	1, // 4: user.User.Ping:output_type -> user.PingReply
 	2, // 5: user.User.CreateUser:output_type -> user.CreateUserReply
 	6, // 6: user.User.GetStorage:output_type -> user.StorageReply
-	6, // 7: user.User.AdjustStorageUsage:output_type -> user.StorageReply
+	6, // 7: user.User.SetStorageUsage:output_type -> user.StorageReply
 	4, // [4:8] is the sub-list for method output_type
 	0, // [0:4] is the sub-list for method input_type
 	0, // [0:0] is the sub-list for extension type_name

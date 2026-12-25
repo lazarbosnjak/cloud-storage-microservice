@@ -70,75 +70,42 @@ func (r *UserRepository) GetStorage(
 	}, nil
 }
 
-func (r *UserRepository) AdjustStorageUsage(
-	ctx context.Context,
-	userID string,
-	delta int64,
-) (domain.StorageInfo, error) {
-	newUsage := bson.M{
-		"$add": bson.A{"$storageUsed", delta},
-	}
-
+func (r *UserRepository) SetStorageUsage(ctx context.Context, userID string, used int64, expectedUsed int64) (domain.StorageInfo, error) {
 	filter := bson.M{
-		"_id": userID,
-		"storageQuota": bson.M{
-			"$type": "long",
-			"$gt":   int64(0),
-		},
-		"storageUsed": bson.M{
-			"$type": "long",
-			"$gte":  int64(0),
-		},
+		"_id":          userID,
+		"storageUsed":  expectedUsed,
+		"storageQuota": bson.M{"$type": "long", "$gt": int64(0)},
 		"$expr": bson.M{
 			"$and": bson.A{
-				bson.M{
-					"$gte": bson.A{newUsage, int64(0)},
-				},
-				bson.M{
-					"$lte": bson.A{newUsage, "$storageQuota"},
-				},
+				bson.M{"$gte": bson.A{used, int64(0)}},
+				bson.M{"$lte": bson.A{used, "$storageQuota"}},
 			},
 		},
 	}
-
-	update := bson.M{
-		"$inc": bson.M{
-			"storageUsed": delta,
-		},
-	}
-
-	opts := options.FindOneAndUpdate().
-		SetReturnDocument(options.After)
+	update := bson.M{"$set": bson.M{"storageUsed": used}}
+	opts := options.FindOneAndUpdate().SetReturnDocument(options.After)
 
 	var storage domain.StorageInfo
+	err := r.collection.FindOneAndUpdate(ctx, filter, update, opts).Decode(&storage)
+	if err == nil {
+		// THIS IS WHERE STORAGE IS RETURNED SUCCESSFULLY
+		return storage, nil
+	}
+	if !errors.Is(err, mongo.ErrNoDocuments) {
+		return domain.StorageInfo{}, fmt.Errorf("set storage usage: %w", err)
+	}
 
-	err := r.collection.FindOneAndUpdate(
-		ctx,
-		filter,
-		update,
-		opts,
-	).Decode(&storage)
+	current, getErr := r.GetStorage(ctx, userID)
+	if getErr != nil {
+		return domain.StorageInfo{}, getErr
+	}
 
-	if errors.Is(err, mongo.ErrNoDocuments) {
-		current, getErr := r.GetStorage(ctx, userID)
-		if getErr != nil {
-			return domain.StorageInfo{}, getErr
-		}
-
-		if delta < -current.Used {
+	if used < 0 || used > current.Quota {
+		if used < 0 {
 			return domain.StorageInfo{}, domain.ErrInvalidStorageUsage
 		}
-
-		if delta > current.Quota-current.Used {
-			return domain.StorageInfo{}, domain.ErrInsufficientStorage
-		}
-
-		return domain.StorageInfo{}, domain.ErrInvalidStorageUsage
+		return domain.StorageInfo{}, domain.ErrInsufficientStorage
 	}
 
-	if err != nil {
-		return domain.StorageInfo{}, fmt.Errorf("adjust storage usage: %w", err)
-	}
-
-	return storage, nil
+	return domain.StorageInfo{}, domain.ErrStorageConflict
 }
