@@ -4,6 +4,7 @@ import (
 	"log/slog"
 	"os"
 	"strconv"
+	"strings"
 	"time"
 )
 
@@ -48,6 +49,9 @@ type Config struct {
 	SiloUploadURLTTL   time.Duration
 	SiloMaxUploadSize  int64
 	SiloDownloadURLTTL time.Duration
+
+	SweeperEnabled  bool
+	SweeperInterval time.Duration
 }
 
 func NewConfig() (*Config, error) {
@@ -90,6 +94,9 @@ func NewConfig() (*Config, error) {
 		SiloUploadURLTTL:   readDuration("SILO_UPLOAD_URL_TTL"),
 		SiloMaxUploadSize:  readInt64("SILO_MAX_UPLOAD_SIZE"),
 		SiloDownloadURLTTL: readDuration("SILO_DOWNLOAD_URL_TTL"),
+
+		SweeperEnabled:  readBool("SWEEPER_ENABLED"),
+		SweeperInterval: readDuration("SWEEPER_INTERVAL"),
 	}, nil
 }
 
@@ -142,4 +149,11 @@ func readInt64(key string) int64 {
 	}
 
 	return number
+}
+
+// reads key and converts to bool
+func readBool(key string) bool {
+	value := strings.ToLower(read(key))
+
+	return value == "true" || value == "1"
 }
