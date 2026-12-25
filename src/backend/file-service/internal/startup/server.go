@@ -13,6 +13,7 @@ import (
 	"file-service/internal/application/file"
 	"file-service/internal/application/folder"
 	"file-service/internal/application/ping"
+	"file-service/internal/application/sweeper"
 	userclient "file-service/internal/infrastructure/clients/user"
 	"file-service/internal/infrastructure/database"
 	infrarepo "file-service/internal/infrastructure/repository"
@@ -166,6 +167,13 @@ func (s *Server) run() error {
 	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
 
+	objectSweeper := sweeper.NewSweeper(
+		fileRepository,
+		siloClient,
+		s.config.SweeperInterval,
+		s.config.SweeperEnabled,
+	)
+
 	pb.RegisterFileServer(
 		grpcServer,
 		transportgrpc.NewServer(
@@ -185,6 +193,11 @@ func (s *Server) run() error {
 	reflection.Register(grpcServer)
 
 	g, gctx := errgroup.WithContext(ctx)
+
+	g.Go(func() error {
+		objectSweeper.Run(gctx)
+		return nil
+	})
 
 	g.Go(func() error {
 		slog.Info("gRPC server started", "port", s.config.GRPCPort)
