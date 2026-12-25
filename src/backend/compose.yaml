@@ -177,6 +177,8 @@ services:
     depends_on:
       notification-service-cassandra:
         condition: service_healthy
+      nats:
+        condition: service_healthy
 
   notification-service-cassandra:
     image: cassandra:6.0
@@ -192,7 +194,7 @@ services:
       - MAX_HEAP_SIZE=512M
       - HEAP_NEWSIZE=100M
     volumes:
-      - notification_service_cass_store:/var/lib/cassandra/data
+      - notification_service_cass_store:/var/lib/cassandra
 
   analytics-service:
     image: analytics-service
@@ -265,6 +267,28 @@ services:
       - source: jaeger_key
         target: tls.key
 
+  nats:
+    image: nats:2.15.4-alpine
+    container_name: nats
+    ports:
+      - "${NATS_PORT}:4222"
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8222/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    volumes:
+      - "nats_data:/data"
+      - ./configs/nats-server.conf:/etc/nats/nats-server.conf:ro
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: nats_crt
+        target: tls.crt
+      - source: nats_key
+        target: tls.key
+
 secrets:
   jwt_public_key:
     file: ./secrets/jwt_public.pem
@@ -305,6 +329,10 @@ secrets:
     file: ./cert/generated/jaeger.crt
   jaeger_key:
     file: ./cert/generated/jaeger.key
+  nats_crt:
+    file: ./cert/generated/nats.crt
+  nats_key:
+    file: ./cert/generated/nats.key
 
 volumes:
   auth_postgres_data:
@@ -312,3 +340,4 @@ volumes:
   file_mongo_data:
   notification_service_cass_store:
   sharing_service_data:
+  nats_data:
