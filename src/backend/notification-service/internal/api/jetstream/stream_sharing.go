@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"time"
 
+	"notification-service/internal/application/notification/create"
 	"notification-service/internal/domain/model"
 
+	"github.com/gocql/gocql"
 	natsjetstream "github.com/nats-io/nats.go/jetstream"
 )
 
@@ -16,6 +19,8 @@ type SharingServiceStream struct {
 
 	// Has FilterSubject set as "sharing.>"
 	sharingConsumer natsjetstream.Consumer
+
+	CreateNotificationHandler create.Handler
 }
 
 func NewSharingServiceStream(
@@ -43,8 +48,12 @@ func NewSharingServiceStream(
 	}, nil
 }
 
-func (s *SharingServiceStream) ConsumeAll() (stop func(), err error) {
-	stop = func() {}
+func (s *SharingServiceStream) ConsumeAll(
+	ctx context.Context,
+) (stop func(), err error) {
+	// FIXME:
+	// Following needs to be updated once sharing service actually
+	// exposes it's subjects
 	cc, _ := s.sharingConsumer.Consume(func(msg natsjetstream.Msg) {
 		var p model.Payload
 		slog.Info("recieved subject", "subject", msg.Subject())
@@ -71,10 +80,17 @@ func (s *SharingServiceStream) ConsumeAll() (stop func(), err error) {
 			}
 			return
 		}
-		// if err := handle(ctx, p); err != nil {
-		// 	msg.NakWithDelay(5 * time.Second) // temporary failure (e.g. Cassandra down): retry
-		// 	return
-		// }
+
+		cmd := create.Command{
+			UserID:  gocql.UUID{}, // WILL GET FROM msg.Data()
+			Payload: p,
+		}
+		if _, err := s.CreateNotificationHandler.Handle(ctx, cmd); err != nil {
+			if err := msg.NakWithDelay(10 * time.Second); err != nil {
+				slog.Error("jetstream message nack", "err", err)
+			}
+			return
+		}
 		if err := msg.Ack(); err != nil {
 			slog.Error("jetstream message ack", "err", err)
 		}

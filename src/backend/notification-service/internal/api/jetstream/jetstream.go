@@ -43,7 +43,7 @@ func InitializeJetStream(
 		return closeAndStop, err
 	}
 
-	stop, err := stream.ConsumeAll()
+	stop, err := stream.ConsumeAll(ctx)
 	if err != nil {
 		return closeAndStop, err
 	}
