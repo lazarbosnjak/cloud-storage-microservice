@@ -12,6 +12,7 @@ import (
 	"time"
 
 	notificationgrpc "notification-service/internal/api/grpc"
+	"notification-service/internal/api/jetstream"
 	getbyuser "notification-service/internal/application/notification/get_by_user"
 	"notification-service/internal/infrastructure/db/cassandra"
 	"notification-service/internal/infrastructure/tracing"
@@ -90,6 +91,24 @@ func (s *Server) run() error {
 	if err != nil {
 		return fmt.Errorf("listen on %s: %w", grpcAddr, err)
 	}
+
+	// TEST: NATS
+	///////////////////////////////////
+
+	go func() {
+		if err := jetstream.PublishMockData(s.cfg, ctx); err != nil {
+			slog.Info("ermm errro", "error", err)
+		}
+	}()
+
+	closeAndStopJS, err := jetstream.InitializeJetStream(ctx, s.cfg)
+	if err != nil {
+		return fmt.Errorf("initialize jetstream: %w", err)
+	}
+	defer closeAndStopJS()
+
+	///////////////////////////////////
+	///////////////////////////////////
 
 	g, gctx := errgroup.WithContext(ctx)
 
