@@ -30,15 +30,13 @@ func (s *Server) newSiloProxyServer() (*http.Server, error) {
 		},
 	}
 
-	proxy := httputil.NewSingleHostReverseProxy(target)
-	proxy.Transport = transport
-
-	proxy.Rewrite = func(pr *httputil.ProxyRequest) {
-		pr.SetURL(target)
-		pr.Out.Host = pr.In.Host
+	proxy := &httputil.ReverseProxy{
+		Rewrite: func(pr *httputil.ProxyRequest) {
+			pr.SetURL(target)
+			pr.Out.Host = pr.In.Host
+		},
+		Transport: transport,
 	}
-
-	proxy.BufferPool = nil
 
 	return &http.Server{
 		Addr:    ":" + s.config.SiloProxyPort,
