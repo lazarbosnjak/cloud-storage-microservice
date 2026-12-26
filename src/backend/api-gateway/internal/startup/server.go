@@ -110,7 +110,7 @@ func (s *Server) run() error {
 
 	g.Go(func() error {
 		s.logger.Info("Silo proxy server started", "port", s.config.SiloProxyPort)
-		if err := siloProxy.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if err := siloProxy.ListenAndServeTLS("", ""); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			return fmt.Errorf("silo proxy server error: %w", err)
 		}
 		return nil

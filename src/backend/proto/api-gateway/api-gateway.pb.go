@@ -1312,7 +1312,7 @@ type GatewayPresignUploadReply struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FileId        string                 `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
 	UploadUrl     string                 `protobuf:"bytes,3,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
-	FormFields    map[string]string      `protobuf:"bytes,4,rep,name=form_fields,json=formFields,proto3" json:"form_fields,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Headers       map[string]string      `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	GrantToken    string                 `protobuf:"bytes,5,opt,name=grant_token,json=grantToken,proto3" json:"grant_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1362,9 +1362,9 @@ func (x *GatewayPresignUploadReply) GetUploadUrl() string {
 	return ""
 }
 
-func (x *GatewayPresignUploadReply) GetFormFields() map[string]string {
+func (x *GatewayPresignUploadReply) GetHeaders() map[string]string {
 	if x != nil {
-		return x.FormFields
+		return x.Headers
 	}
 	return nil
 }
@@ -1606,16 +1606,15 @@ const file_api_gateway_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04size\x18\x02 \x01(\x04R\x04size\x12!\n" +
 	"\fcontent_type\x18\x03 \x01(\tR\vcontentType\x12\x1b\n" +
-	"\tparent_id\x18\x04 \x01(\tR\bparentId\"\x9f\x02\n" +
+	"\tparent_id\x18\x04 \x01(\tR\bparentId\"\x92\x02\n" +
 	"\x19GatewayPresignUploadReply\x12\x17\n" +
 	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12\x1d\n" +
 	"\n" +
-	"upload_url\x18\x03 \x01(\tR\tuploadUrl\x12W\n" +
-	"\vform_fields\x18\x04 \x03(\v26.api_gateway.GatewayPresignUploadReply.FormFieldsEntryR\n" +
-	"formFields\x12\x1f\n" +
+	"upload_url\x18\x03 \x01(\tR\tuploadUrl\x12M\n" +
+	"\aheaders\x18\x04 \x03(\v23.api_gateway.GatewayPresignUploadReply.HeadersEntryR\aheaders\x12\x1f\n" +
 	"\vgrant_token\x18\x05 \x01(\tR\n" +
-	"grantToken\x1a=\n" +
-	"\x0fFormFieldsEntry\x12\x10\n" +
+	"grantToken\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\x02\x10\x03R\vstorage_key\"\x92\x01\n" +
 	"\x1bGatewayConfirmUploadRequest\x12\x0e\n" +
@@ -1701,7 +1700,7 @@ var file_api_gateway_proto_goTypes = []any{
 	(*GatewayConfirmUploadRequest)(nil),       // 26: api_gateway.GatewayConfirmUploadRequest
 	(*GatewayPresignDownloadRequest)(nil),     // 27: api_gateway.GatewayPresignDownloadRequest
 	(*GatewayPresignDownloadReply)(nil),       // 28: api_gateway.GatewayPresignDownloadReply
-	nil,                                       // 29: api_gateway.GatewayPresignUploadReply.FormFieldsEntry
+	nil,                                       // 29: api_gateway.GatewayPresignUploadReply.HeadersEntry
 	(*auth.RegisterRequest)(nil),              // 30: auth.RegisterRequest
 	(*auth.SignInRequest)(nil),                // 31: auth.SignInRequest
 	(*auth.VerifyOtpRequest)(nil),             // 32: auth.VerifyOtpRequest
@@ -1720,7 +1719,7 @@ var file_api_gateway_proto_goTypes = []any{
 var file_api_gateway_proto_depIdxs = []int32{
 	11, // 0: api_gateway.GatewayFolderContentsReply.files:type_name -> api_gateway.GatewayFileMetadataReply
 	12, // 1: api_gateway.GatewayFolderContentsReply.folders:type_name -> api_gateway.GatewayFolderMetadataReply
-	29, // 2: api_gateway.GatewayPresignUploadReply.form_fields:type_name -> api_gateway.GatewayPresignUploadReply.FormFieldsEntry
+	29, // 2: api_gateway.GatewayPresignUploadReply.headers:type_name -> api_gateway.GatewayPresignUploadReply.HeadersEntry
 	0,  // 3: api_gateway.ApiGateway.Ping:input_type -> api_gateway.PingRequest
 	0,  // 4: api_gateway.ApiGateway.PingUser:input_type -> api_gateway.PingRequest
 	30, // 5: api_gateway.ApiGateway.AuthRegister:input_type -> auth.RegisterRequest

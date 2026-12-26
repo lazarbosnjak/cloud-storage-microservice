@@ -51,7 +51,7 @@ type PresignUploadInput struct {
 type PresignUploadResult struct {
 	FileID     string
 	UploadURL  string
-	FormFields map[string]string
+	Headers    map[string]string
 	GrantToken string
 }
 

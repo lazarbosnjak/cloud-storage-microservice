@@ -243,7 +243,7 @@ func (s *Server) PresignUpload(ctx context.Context, req *pb.GatewayPresignUpload
 	return &pb.GatewayPresignUploadReply{
 		FileId:     result.FileID,
 		UploadUrl:  result.UploadURL,
-		FormFields: result.FormFields,
+		Headers:    result.Headers,
 		GrantToken: result.GrantToken,
 	}, nil
 }

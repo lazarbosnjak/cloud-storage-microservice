@@ -290,7 +290,7 @@ message GatewayPresignUploadReply {
   reserved 2;
   reserved "storage_key";
   string upload_url = 3;
-  map<string, string> form_fields = 4;
+  map<string, string> headers = 4;
   string grant_token = 5;
 }
 

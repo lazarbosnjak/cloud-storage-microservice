@@ -51,7 +51,7 @@ func NewSiloClient(ctx context.Context, cfg *config.Config) (*SiloClient, error)
 
 	presignClient, err := minio.New(cfg.SiloPublicEndpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(cfg.SiloAccessKey, cfg.SiloSecretKey, ""),
-		Secure: false,
+		Secure: true,
 		Region: cfg.SiloRegion,
 	})
 	if err != nil {

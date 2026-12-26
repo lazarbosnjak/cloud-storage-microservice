@@ -38,8 +38,20 @@ func (s *Server) newSiloProxyServer() (*http.Server, error) {
 		Transport: transport,
 	}
 
+	cert, err := tls.LoadX509KeyPair(
+		s.config.TLSConfigFiles.CertFile,
+		s.config.TLSConfigFiles.KeyFile,
+	)
+	if err != nil {
+		return nil, fmt.Errorf("tlsconfig: load key pair: %w", err)
+	}
+
 	return &http.Server{
 		Addr:    ":" + s.config.SiloProxyPort,
 		Handler: proxy,
+		TLSConfig: &tls.Config{
+			Certificates: []tls.Certificate{cert},
+			MinVersion:   tls.VersionTLS12,
+		},
 	}, nil
 }

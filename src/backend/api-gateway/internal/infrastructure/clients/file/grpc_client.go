@@ -191,7 +191,7 @@ func (c *GRPCClient) PresignUpload(
 	return &appfile.PresignUploadResult{
 		FileID:     reply.GetFileId(),
 		UploadURL:  reply.GetUploadUrl(),
-		FormFields: reply.GetHeaders(),
+		Headers:    reply.GetHeaders(),
 		GrantToken: reply.GetGrantToken(),
 	}, nil
 }
