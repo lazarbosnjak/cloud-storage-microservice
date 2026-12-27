@@ -5,41 +5,21 @@ option go_package = "proto/file";
 
 service File {
   rpc Ping (PingRequest) returns (PingReply) {}
-  rpc CreateFile (CreateFileRequest) returns (CreateFileReply) {}
   rpc CreateFolder (CreateFolderRequest) returns (CreateFolderReply) {}
   rpc RenameFile (RenameFileRequest) returns (RenameFileReply) {}
   rpc RenameFolder (RenameFolderRequest) returns (RenameFolderReply) {}
   rpc ListFolderContents (ListFolderContentsRequest) returns (ListFolderContentsReply) {}
   rpc GetFile (GetFileRequest) returns (FileMetadataReply) {}
   rpc GetFolder (GetFolderRequest) returns (FolderMetadataReply) {}
+  rpc PresignUpload (PresignUploadRequest) returns (PresignUploadReply) {}
+  rpc ConfirmUpload (ConfirmUploadRequest) returns (FileMetadataReply) {}
+  rpc PresignDownload (PresignDownloadRequest) returns (PresignDownloadReply) {}
 }
 
 message PingRequest {}
 
 message PingReply {
   string message = 1;
-}
-
-
-message CreateFileRequest {
-  string name = 1;
-  uint64 size = 2;
-  string content_type = 3;
-  string storage_key = 4;
-  string parent_id = 5;
-  string owner_id = 6;
-}
-
-message CreateFileReply {
-  string id = 1;
-  string name = 2;
-  uint64 size = 3;
-  string content_type = 4;
-  string storage_key = 5;
-  string parent_id = 6;
-  string owner_id = 7;
-  string created_at = 8;
-  string updated_at = 9;
 }
 
 
@@ -111,4 +91,35 @@ message FolderMetadataReply {
   string owner_id = 4;
   string created_at = 5;
   string updated_at = 6;
+}
+
+message PresignUploadRequest {
+  string name = 1;
+  uint64 size = 2;
+  string content_type = 3;
+  string parent_id = 4;
+  string owner_id = 5;
+}
+
+message PresignUploadReply {
+  string file_id = 1;
+  string upload_url = 2;
+  map<string, string> headers = 3;
+  string grant_token = 4;
+}
+
+message ConfirmUploadRequest {
+  string file_id = 1;
+  string owner_id = 2;
+  string grant_token = 3;
+}
+
+message PresignDownloadRequest {
+  string file_id = 1;
+  string owner_id = 2;
+}
+
+message PresignDownloadReply {
+  string url = 1;
+  string expires_at = 2;
 }

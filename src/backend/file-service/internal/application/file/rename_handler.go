@@ -8,13 +8,8 @@ import (
 	"strings"
 	"time"
 
+	"file-service/internal/domain/models"
 	"file-service/internal/domain/repository"
-)
-
-var (
-	ErrInvalidFileID = errors.New("file ID cannot be empty")
-	ErrInvalidOwner  = errors.New("file owner cannot be empty")
-	ErrInvalidName   = errors.New("file name cannot be empty")
 )
 
 type RenameHandler struct {
@@ -38,17 +33,17 @@ func (h *RenameHandler) Handle(ctx context.Context, cmd RenameCommand) error {
 
 	if id == "" {
 		slog.Warn("file rename rejected: empty file ID")
-		return ErrInvalidFileID
+		return models.ErrInvalidFileID
 	}
 
 	if ownerID == "" {
 		slog.Warn("file rename rejected: empty owner ID")
-		return ErrInvalidOwner
+		return models.ErrInvalidFileOwner
 	}
 
 	if name == "" {
 		slog.Warn("file rename rejected: empty name")
-		return ErrInvalidName
+		return models.ErrInvalidFileName
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -62,7 +57,7 @@ func (h *RenameHandler) Handle(ctx context.Context, cmd RenameCommand) error {
 		name,
 		time.Now().UTC(),
 	); err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
+		if errors.Is(err, models.ErrResourceNotFound) {
 			return err
 		}
 

@@ -17,8 +17,8 @@ func getString(key string) string {
 	return val
 }
 
-func getUInt(key string) uint32 {
-	return uint32(getInt(key))
+func getUInt(key string) uint {
+	return uint(getInt(key))
 }
 
 func getInt(key string) int32 {

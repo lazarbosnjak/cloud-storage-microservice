@@ -1,28 +1,37 @@
 package grpc
 
 import (
+	"context"
 	pb "proto/user"
 
 	createuser "user-service/internal/application/user/create"
-	getbyids "user-service/internal/application/user/getbyids"
-	storageapp "user-service/internal/application/user/storage"
+
+	"user-service/internal/domain"
 )
 
 type Server struct {
 	pb.UnimplementedUserServer
-	CreateUserHandler    *createuser.Handler
-	StorageHandler       *storageapp.Handler
-	GetUsersByIdsHandler *getbyids.Handler
+	CreateUserHandler *createuser.Handler
+	StorageHandler    StorageHandler
 }
+
+type CreateUserHandler interface {
+	Register(ctx context.Context, query createuser.Query) error
+}
+
+type StorageHandler interface {
+	GetStorage(ctx context.Context, userID string) (domain.StorageInfo, error)
+	SetStorageUsage(ctx context.Context, userID string, used int64, expectedUsed int64) (domain.StorageInfo, error)
+}
+
+type Handlers struct{}
 
 func NewServer(
 	createUserHandler *createuser.Handler,
-	storageHandler *storageapp.Handler,
-	getUsersByIdsHandler *getbyids.Handler,
+	storageHandler StorageHandler,
 ) *Server {
 	return &Server{
-		CreateUserHandler:    createUserHandler,
-		StorageHandler:       storageHandler,
-		GetUsersByIdsHandler: getUsersByIdsHandler,
+		CreateUserHandler: createUserHandler,
+		StorageHandler:    storageHandler,
 	}
 }
