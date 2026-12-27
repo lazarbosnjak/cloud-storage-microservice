@@ -16,6 +16,7 @@ import (
 	userclient "file-service/internal/infrastructure/clients/user"
 	"file-service/internal/infrastructure/database"
 	infrarepo "file-service/internal/infrastructure/repository"
+	"file-service/internal/infrastructure/storage"
 	"file-service/internal/infrastructure/tracing"
 	"file-service/internal/startup/config"
 	transportgrpc "file-service/internal/transport/grpc"
@@ -31,13 +32,11 @@ import (
 
 type Server struct {
 	config *config.Config
-	logger *slog.Logger
 }
 
-func NewServer(cfg *config.Config, logger *slog.Logger) *Server {
+func NewServer(cfg *config.Config) *Server {
 	return &Server{
 		config: cfg,
-		logger: logger,
 	}
 }
 
@@ -70,7 +69,7 @@ func (s *Server) run() error {
 		return fmt.Errorf("connect to MongoDB: %w", err)
 	}
 
-	s.logger.Info("successfully connected to MongoDB")
+	slog.Info("successfully connected to MongoDB")
 
 	defer func() {
 		disconnectCtx, cancel := context.WithTimeout(
@@ -80,11 +79,21 @@ func (s *Server) run() error {
 		defer cancel()
 
 		if err := mongoClient.Disconnect(disconnectCtx); err != nil {
-			s.logger.Error("failed to disconnect from MongoDB", "err", err)
+			slog.Error("failed to disconnect from MongoDB", "err", err)
 		} else {
-			s.logger.Info("MongoDB connection closed successfully")
+			slog.Info("MongoDB connection closed successfully")
 		}
 	}()
+
+	siloClient, err := storage.NewSiloClient(ctx, s.config)
+	if err != nil {
+		slog.Error("connect to silo", "error", err)
+		return fmt.Errorf("connect to Silo: %w", err)
+	}
+
+	slog.Info("successfully connected to Silo")
+
+	_ = siloClient // will be used in a bit
 
 	listener, err := net.Listen("tcp", ":"+s.config.GRPCPort)
 	if err != nil {
@@ -110,7 +119,7 @@ func (s *Server) run() error {
 		return fmt.Errorf("initialize file indexes: %w", err)
 	}
 
-	s.logger.Info("file indexes initialized successfully")
+	slog.Info("file indexes initialized successfully")
 	quotaClient, err := userclient.NewClient(s.config)
 	if err != nil {
 		return fmt.Errorf("initialize user service client: %w", err)
@@ -118,11 +127,11 @@ func (s *Server) run() error {
 
 	defer func() {
 		if err := quotaClient.Close(); err != nil {
-			s.logger.Error("failed to close user service client", "err", err)
+			slog.Error("failed to close user service client", "err", err)
 		}
 	}()
 
-	s.logger.Info("user service gRPC client initialized")
+	slog.Info("user service gRPC client initialized")
 
 	folderRepository := infrarepo.NewFolderRepository(db)
 	fileRepository := infrarepo.NewFileRepository(db)
@@ -161,7 +170,7 @@ func (s *Server) run() error {
 	g, gctx := errgroup.WithContext(ctx)
 
 	g.Go(func() error {
-		s.logger.Info("gRPC server started", "port", s.config.GRPCPort)
+		slog.Info("gRPC server started", "port", s.config.GRPCPort)
 
 		if err := grpcServer.Serve(listener); err != nil {
 			return fmt.Errorf("grpc serve: %w", err)
@@ -182,7 +191,7 @@ func (s *Server) shutdown(
 	grpcServer *grpc.Server,
 	tp *sdktrace.TracerProvider,
 ) {
-	s.logger.Info("gracefully shutting down...")
+	slog.Info("gracefully shutting down...")
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), s.config.GracefulShutdownTimeout)
 	defer cancel()
@@ -195,15 +204,15 @@ func (s *Server) shutdown(
 
 	select {
 	case <-done:
-		s.logger.Info("gRPC server stopped gracefully")
+		slog.Info("gRPC server stopped gracefully")
 
 	case <-shutdownCtx.Done():
-		s.logger.Warn("graceful shutdown timeout exceeded; forcing stop")
+		slog.Warn("graceful shutdown timeout exceeded; forcing stop")
 		grpcServer.Stop()
 		<-done
 	}
 
 	if err := tp.Shutdown(shutdownCtx); err != nil {
-		s.logger.Error("shutdown tracer provider", "error", err)
+		slog.Error("shutdown tracer provider", "error", err)
 	}
 }
