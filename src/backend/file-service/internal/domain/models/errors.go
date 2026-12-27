@@ -4,7 +4,7 @@ import "errors"
 
 var (
 	// Files
-	ErrInvalidFileSize        = errors.New("file size must be greater than zero")
+	ErrInvalidFileSize        = errors.New("file is larger than allowed or zero")
 	ErrInvalidFileContentType = errors.New("file content type cannot be empty")
 	ErrInvalidFileStorageKey  = errors.New("file storage key cannot be empty")
 	ErrInvalidFileParent      = errors.New("parent folder not found or inaccessible")
