@@ -1524,6 +1524,450 @@ func (x *GatewayPresignDownloadReply) GetExpiresAt() string {
 	return ""
 }
 
+type GatewayCreateGroupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	MemberIds     []string               `protobuf:"bytes,2,rep,name=member_ids,json=memberIds,proto3" json:"member_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayCreateGroupRequest) Reset() {
+	*x = GatewayCreateGroupRequest{}
+	mi := &file_api_gateway_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayCreateGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayCreateGroupRequest) ProtoMessage() {}
+
+func (x *GatewayCreateGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayCreateGroupRequest.ProtoReflect.Descriptor instead.
+func (*GatewayCreateGroupRequest) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *GatewayCreateGroupRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GatewayCreateGroupRequest) GetMemberIds() []string {
+	if x != nil {
+		return x.MemberIds
+	}
+	return nil
+}
+
+type GatewayCreatedGroupReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayCreatedGroupReply) Reset() {
+	*x = GatewayCreatedGroupReply{}
+	mi := &file_api_gateway_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayCreatedGroupReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayCreatedGroupReply) ProtoMessage() {}
+
+func (x *GatewayCreatedGroupReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayCreatedGroupReply.ProtoReflect.Descriptor instead.
+func (*GatewayCreatedGroupReply) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *GatewayCreatedGroupReply) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GatewayUpdateGroupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	MemberIds     []string               `protobuf:"bytes,3,rep,name=member_ids,json=memberIds,proto3" json:"member_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayUpdateGroupRequest) Reset() {
+	*x = GatewayUpdateGroupRequest{}
+	mi := &file_api_gateway_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayUpdateGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayUpdateGroupRequest) ProtoMessage() {}
+
+func (x *GatewayUpdateGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayUpdateGroupRequest.ProtoReflect.Descriptor instead.
+func (*GatewayUpdateGroupRequest) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *GatewayUpdateGroupRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GatewayUpdateGroupRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GatewayUpdateGroupRequest) GetMemberIds() []string {
+	if x != nil {
+		return x.MemberIds
+	}
+	return nil
+}
+
+type GatewayDeleteGroupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayDeleteGroupRequest) Reset() {
+	*x = GatewayDeleteGroupRequest{}
+	mi := &file_api_gateway_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayDeleteGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayDeleteGroupRequest) ProtoMessage() {}
+
+func (x *GatewayDeleteGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayDeleteGroupRequest.ProtoReflect.Descriptor instead.
+func (*GatewayDeleteGroupRequest) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *GatewayDeleteGroupRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GatewayGetAllGroupsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayGetAllGroupsRequest) Reset() {
+	*x = GatewayGetAllGroupsRequest{}
+	mi := &file_api_gateway_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayGetAllGroupsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayGetAllGroupsRequest) ProtoMessage() {}
+
+func (x *GatewayGetAllGroupsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayGetAllGroupsRequest.ProtoReflect.Descriptor instead.
+func (*GatewayGetAllGroupsRequest) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{33}
+}
+
+type GatewayGetGroupRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayGetGroupRequest) Reset() {
+	*x = GatewayGetGroupRequest{}
+	mi := &file_api_gateway_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayGetGroupRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayGetGroupRequest) ProtoMessage() {}
+
+func (x *GatewayGetGroupRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayGetGroupRequest.ProtoReflect.Descriptor instead.
+func (*GatewayGetGroupRequest) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *GatewayGetGroupRequest) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+type GatewayGroupUser struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayGroupUser) Reset() {
+	*x = GatewayGroupUser{}
+	mi := &file_api_gateway_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayGroupUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayGroupUser) ProtoMessage() {}
+
+func (x *GatewayGroupUser) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayGroupUser.ProtoReflect.Descriptor instead.
+func (*GatewayGroupUser) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *GatewayGroupUser) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GatewayGroupUser) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type GatewayGroupReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Owner         *GatewayGroupUser      `protobuf:"bytes,3,opt,name=owner,proto3" json:"owner,omitempty"`
+	Members       []*GatewayGroupUser    `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayGroupReply) Reset() {
+	*x = GatewayGroupReply{}
+	mi := &file_api_gateway_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayGroupReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayGroupReply) ProtoMessage() {}
+
+func (x *GatewayGroupReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayGroupReply.ProtoReflect.Descriptor instead.
+func (*GatewayGroupReply) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *GatewayGroupReply) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *GatewayGroupReply) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GatewayGroupReply) GetOwner() *GatewayGroupUser {
+	if x != nil {
+		return x.Owner
+	}
+	return nil
+}
+
+func (x *GatewayGroupReply) GetMembers() []*GatewayGroupUser {
+	if x != nil {
+		return x.Members
+	}
+	return nil
+}
+
+type GatewayGroupsReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Groups        []*GatewayGroupReply   `protobuf:"bytes,1,rep,name=groups,proto3" json:"groups,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GatewayGroupsReply) Reset() {
+	*x = GatewayGroupsReply{}
+	mi := &file_api_gateway_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GatewayGroupsReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GatewayGroupsReply) ProtoMessage() {}
+
+func (x *GatewayGroupsReply) ProtoReflect() protoreflect.Message {
+	mi := &file_api_gateway_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GatewayGroupsReply.ProtoReflect.Descriptor instead.
+func (*GatewayGroupsReply) Descriptor() ([]byte, []int) {
+	return file_api_gateway_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *GatewayGroupsReply) GetGroups() []*GatewayGroupReply {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
 var File_api_gateway_proto protoreflect.FileDescriptor
 
 const file_api_gateway_proto_rawDesc = "" +
@@ -1626,7 +2070,33 @@ const file_api_gateway_proto_rawDesc = "" +
 	"\x1bGatewayPresignDownloadReply\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt2\x9a\x16\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"N\n" +
+	"\x19GatewayCreateGroupRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"member_ids\x18\x02 \x03(\tR\tmemberIds\"*\n" +
+	"\x18GatewayCreatedGroupReply\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"^\n" +
+	"\x19GatewayUpdateGroupRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
+	"\n" +
+	"member_ids\x18\x03 \x03(\tR\tmemberIds\"+\n" +
+	"\x19GatewayDeleteGroupRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"\x1c\n" +
+	"\x1aGatewayGetAllGroupsRequest\"(\n" +
+	"\x16GatewayGetGroupRequest\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\"6\n" +
+	"\x10GatewayGroupUser\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\"\xa5\x01\n" +
+	"\x11GatewayGroupReply\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x123\n" +
+	"\x05owner\x18\x03 \x01(\v2\x1d.api_gateway.GatewayGroupUserR\x05owner\x127\n" +
+	"\amembers\x18\x04 \x03(\v2\x1d.api_gateway.GatewayGroupUserR\amembers\"L\n" +
+	"\x12GatewayGroupsReply\x126\n" +
+	"\x06groups\x18\x01 \x03(\v2\x1e.api_gateway.GatewayGroupReplyR\x06groups2\xcf\x1a\n" +
 	"\n" +
 	"ApiGateway\x12C\n" +
 	"\x04Ping\x12\x18.api_gateway.PingRequest\x1a\x16.api_gateway.PingReply\"\t\x82\xd3\xe4\x93\x02\x03\x12\x01/\x12K\n" +
@@ -1655,7 +2125,12 @@ const file_api_gateway_proto_rawDesc = "" +
 	"\x19NotificationsGetAllByUser\x12-.api_gateway.NotificationsGetAllByUserRequest\x1a\".notification.GetAllByUserResponse\"\x1a\x82\xd3\xe4\x93\x02\x14\x12\x12/api/notifications\x12\x80\x01\n" +
 	"\rPresignUpload\x12(.api_gateway.GatewayPresignUploadRequest\x1a&.api_gateway.GatewayPresignUploadReply\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/files/presign\x12\x84\x01\n" +
 	"\rConfirmUpload\x12(.api_gateway.GatewayConfirmUploadRequest\x1a%.api_gateway.GatewayFileMetadataReply\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/files/{id}/confirm\x12\x89\x01\n" +
-	"\x0fPresignDownload\x12*.api_gateway.GatewayPresignDownloadRequest\x1a(.api_gateway.GatewayPresignDownloadReply\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/files/{id}/downloadB\x1fZ\x1dproto/api-gateway;api_gatewayb\x06proto3"
+	"\x0fPresignDownload\x12*.api_gateway.GatewayPresignDownloadRequest\x1a(.api_gateway.GatewayPresignDownloadReply\" \x82\xd3\xe4\x93\x02\x1a\x12\x18/api/files/{id}/download\x12t\n" +
+	"\vCreateGroup\x12&.api_gateway.GatewayCreateGroupRequest\x1a%.api_gateway.GatewayCreatedGroupReply\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/api/groups\x12m\n" +
+	"\fGetAllGroups\x12'.api_gateway.GatewayGetAllGroupsRequest\x1a\x1f.api_gateway.GatewayGroupsReply\"\x13\x82\xd3\xe4\x93\x02\r\x12\v/api/groups\x12i\n" +
+	"\bGetGroup\x12#.api_gateway.GatewayGetGroupRequest\x1a\x1e.api_gateway.GatewayGroupReply\"\x18\x82\xd3\xe4\x93\x02\x12\x12\x10/api/groups/{id}\x12r\n" +
+	"\vUpdateGroup\x12&.api_gateway.GatewayUpdateGroupRequest\x1a\x1e.api_gateway.GatewayEmptyReply\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\x1a\x10/api/groups/{id}\x12o\n" +
+	"\vDeleteGroup\x12&.api_gateway.GatewayDeleteGroupRequest\x1a\x1e.api_gateway.GatewayEmptyReply\"\x18\x82\xd3\xe4\x93\x02\x12*\x10/api/groups/{id}B\x1fZ\x1dproto/api-gateway;api_gatewayb\x06proto3"
 
 var (
 	file_api_gateway_proto_rawDescOnce sync.Once
@@ -1669,7 +2144,7 @@ func file_api_gateway_proto_rawDescGZIP() []byte {
 	return file_api_gateway_proto_rawDescData
 }
 
-var file_api_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_api_gateway_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_api_gateway_proto_goTypes = []any{
 	(*PingRequest)(nil),                       // 0: api_gateway.PingRequest
 	(*PingReply)(nil),                         // 1: api_gateway.PingReply
@@ -1700,79 +2175,101 @@ var file_api_gateway_proto_goTypes = []any{
 	(*GatewayConfirmUploadRequest)(nil),       // 26: api_gateway.GatewayConfirmUploadRequest
 	(*GatewayPresignDownloadRequest)(nil),     // 27: api_gateway.GatewayPresignDownloadRequest
 	(*GatewayPresignDownloadReply)(nil),       // 28: api_gateway.GatewayPresignDownloadReply
-	nil,                                       // 29: api_gateway.GatewayPresignUploadReply.HeadersEntry
-	(*auth.RegisterRequest)(nil),              // 30: auth.RegisterRequest
-	(*auth.SignInRequest)(nil),                // 31: auth.SignInRequest
-	(*auth.VerifyOtpRequest)(nil),             // 32: auth.VerifyOtpRequest
-	(*auth.ChangePasswordRequest)(nil),        // 33: auth.ChangePasswordRequest
-	(*auth.ForgotPasswordRequest)(nil),        // 34: auth.ForgotPasswordRequest
-	(*auth.ResetPasswordRequest)(nil),         // 35: auth.ResetPasswordRequest
-	(*auth.RequestMagicLinkRequest)(nil),      // 36: auth.RequestMagicLinkRequest
-	(*auth.MagicLinkSignInRequest)(nil),       // 37: auth.MagicLinkSignInRequest
-	(*auth.RegisterResponse)(nil),             // 38: auth.RegisterResponse
-	(*auth.ChangePasswordResponse)(nil),       // 39: auth.ChangePasswordResponse
-	(*auth.ForgotPasswordResponse)(nil),       // 40: auth.ForgotPasswordResponse
-	(*auth.ResetPasswordResponse)(nil),        // 41: auth.ResetPasswordResponse
-	(*auth.RequestMagicLinkResponse)(nil),     // 42: auth.RequestMagicLinkResponse
-	(*notification.GetAllByUserResponse)(nil), // 43: notification.GetAllByUserResponse
+	(*GatewayCreateGroupRequest)(nil),         // 29: api_gateway.GatewayCreateGroupRequest
+	(*GatewayCreatedGroupReply)(nil),          // 30: api_gateway.GatewayCreatedGroupReply
+	(*GatewayUpdateGroupRequest)(nil),         // 31: api_gateway.GatewayUpdateGroupRequest
+	(*GatewayDeleteGroupRequest)(nil),         // 32: api_gateway.GatewayDeleteGroupRequest
+	(*GatewayGetAllGroupsRequest)(nil),        // 33: api_gateway.GatewayGetAllGroupsRequest
+	(*GatewayGetGroupRequest)(nil),            // 34: api_gateway.GatewayGetGroupRequest
+	(*GatewayGroupUser)(nil),                  // 35: api_gateway.GatewayGroupUser
+	(*GatewayGroupReply)(nil),                 // 36: api_gateway.GatewayGroupReply
+	(*GatewayGroupsReply)(nil),                // 37: api_gateway.GatewayGroupsReply
+	nil,                                       // 38: api_gateway.GatewayPresignUploadReply.HeadersEntry
+	(*auth.RegisterRequest)(nil),              // 39: auth.RegisterRequest
+	(*auth.SignInRequest)(nil),                // 40: auth.SignInRequest
+	(*auth.VerifyOtpRequest)(nil),             // 41: auth.VerifyOtpRequest
+	(*auth.ChangePasswordRequest)(nil),        // 42: auth.ChangePasswordRequest
+	(*auth.ForgotPasswordRequest)(nil),        // 43: auth.ForgotPasswordRequest
+	(*auth.ResetPasswordRequest)(nil),         // 44: auth.ResetPasswordRequest
+	(*auth.RequestMagicLinkRequest)(nil),      // 45: auth.RequestMagicLinkRequest
+	(*auth.MagicLinkSignInRequest)(nil),       // 46: auth.MagicLinkSignInRequest
+	(*auth.RegisterResponse)(nil),             // 47: auth.RegisterResponse
+	(*auth.ChangePasswordResponse)(nil),       // 48: auth.ChangePasswordResponse
+	(*auth.ForgotPasswordResponse)(nil),       // 49: auth.ForgotPasswordResponse
+	(*auth.ResetPasswordResponse)(nil),        // 50: auth.ResetPasswordResponse
+	(*auth.RequestMagicLinkResponse)(nil),     // 51: auth.RequestMagicLinkResponse
+	(*notification.GetAllByUserResponse)(nil), // 52: notification.GetAllByUserResponse
 }
 var file_api_gateway_proto_depIdxs = []int32{
 	11, // 0: api_gateway.GatewayFolderContentsReply.files:type_name -> api_gateway.GatewayFileMetadataReply
 	12, // 1: api_gateway.GatewayFolderContentsReply.folders:type_name -> api_gateway.GatewayFolderMetadataReply
-	29, // 2: api_gateway.GatewayPresignUploadReply.headers:type_name -> api_gateway.GatewayPresignUploadReply.HeadersEntry
-	0,  // 3: api_gateway.ApiGateway.Ping:input_type -> api_gateway.PingRequest
-	0,  // 4: api_gateway.ApiGateway.PingUser:input_type -> api_gateway.PingRequest
-	30, // 5: api_gateway.ApiGateway.AuthRegister:input_type -> auth.RegisterRequest
-	19, // 6: api_gateway.ApiGateway.AuthVerifyRegistration:input_type -> api_gateway.AuthVerifyRegistrationRequest
-	31, // 7: api_gateway.ApiGateway.AuthSignIn:input_type -> auth.SignInRequest
-	3,  // 8: api_gateway.ApiGateway.AuthSignOut:input_type -> api_gateway.AuthSignOutRequest
-	32, // 9: api_gateway.ApiGateway.AuthVerifyOtp:input_type -> auth.VerifyOtpRequest
-	33, // 10: api_gateway.ApiGateway.AuthChangePassword:input_type -> auth.ChangePasswordRequest
-	7,  // 11: api_gateway.ApiGateway.AuthRefresh:input_type -> api_gateway.AuthRefreshRequest
-	9,  // 12: api_gateway.ApiGateway.GetFile:input_type -> api_gateway.GatewayGetFileRequest
-	10, // 13: api_gateway.ApiGateway.GetFolder:input_type -> api_gateway.GatewayGetFolderRequest
-	15, // 14: api_gateway.ApiGateway.RenameFile:input_type -> api_gateway.GatewayRenameRequest
-	13, // 15: api_gateway.ApiGateway.CreateFolder:input_type -> api_gateway.GatewayCreateFolderRequest
-	15, // 16: api_gateway.ApiGateway.RenameFolder:input_type -> api_gateway.GatewayRenameRequest
-	17, // 17: api_gateway.ApiGateway.ListFolderContents:input_type -> api_gateway.GatewayListFolderContentsRequest
-	21, // 18: api_gateway.ApiGateway.GetStorage:input_type -> api_gateway.GatewayGetStorageRequest
-	34, // 19: api_gateway.ApiGateway.AuthForgotPassword:input_type -> auth.ForgotPasswordRequest
-	35, // 20: api_gateway.ApiGateway.AuthResetPassword:input_type -> auth.ResetPasswordRequest
-	36, // 21: api_gateway.ApiGateway.AuthRequestMagicLink:input_type -> auth.RequestMagicLinkRequest
-	37, // 22: api_gateway.ApiGateway.AuthMagicLinkSignIn:input_type -> auth.MagicLinkSignInRequest
-	23, // 23: api_gateway.ApiGateway.NotificationsGetAllByUser:input_type -> api_gateway.NotificationsGetAllByUserRequest
-	24, // 24: api_gateway.ApiGateway.PresignUpload:input_type -> api_gateway.GatewayPresignUploadRequest
-	26, // 25: api_gateway.ApiGateway.ConfirmUpload:input_type -> api_gateway.GatewayConfirmUploadRequest
-	27, // 26: api_gateway.ApiGateway.PresignDownload:input_type -> api_gateway.GatewayPresignDownloadRequest
-	1,  // 27: api_gateway.ApiGateway.Ping:output_type -> api_gateway.PingReply
-	1,  // 28: api_gateway.ApiGateway.PingUser:output_type -> api_gateway.PingReply
-	38, // 29: api_gateway.ApiGateway.AuthRegister:output_type -> auth.RegisterResponse
-	20, // 30: api_gateway.ApiGateway.AuthVerifyRegistration:output_type -> api_gateway.AuthVerifyRegistrationResponse
-	2,  // 31: api_gateway.ApiGateway.AuthSignIn:output_type -> api_gateway.AuthSignInResponse
-	4,  // 32: api_gateway.ApiGateway.AuthSignOut:output_type -> api_gateway.AuthSignOutResponse
-	5,  // 33: api_gateway.ApiGateway.AuthVerifyOtp:output_type -> api_gateway.AuthVerifyOtpResponse
-	39, // 34: api_gateway.ApiGateway.AuthChangePassword:output_type -> auth.ChangePasswordResponse
-	8,  // 35: api_gateway.ApiGateway.AuthRefresh:output_type -> api_gateway.AuthRefreshResponse
-	11, // 36: api_gateway.ApiGateway.GetFile:output_type -> api_gateway.GatewayFileMetadataReply
-	12, // 37: api_gateway.ApiGateway.GetFolder:output_type -> api_gateway.GatewayFolderMetadataReply
-	16, // 38: api_gateway.ApiGateway.RenameFile:output_type -> api_gateway.GatewayEmptyReply
-	14, // 39: api_gateway.ApiGateway.CreateFolder:output_type -> api_gateway.GatewayCreatedFolderReply
-	16, // 40: api_gateway.ApiGateway.RenameFolder:output_type -> api_gateway.GatewayEmptyReply
-	18, // 41: api_gateway.ApiGateway.ListFolderContents:output_type -> api_gateway.GatewayFolderContentsReply
-	22, // 42: api_gateway.ApiGateway.GetStorage:output_type -> api_gateway.GatewayStorageReply
-	40, // 43: api_gateway.ApiGateway.AuthForgotPassword:output_type -> auth.ForgotPasswordResponse
-	41, // 44: api_gateway.ApiGateway.AuthResetPassword:output_type -> auth.ResetPasswordResponse
-	42, // 45: api_gateway.ApiGateway.AuthRequestMagicLink:output_type -> auth.RequestMagicLinkResponse
-	6,  // 46: api_gateway.ApiGateway.AuthMagicLinkSignIn:output_type -> api_gateway.AuthMagicLinkSignInResponse
-	43, // 47: api_gateway.ApiGateway.NotificationsGetAllByUser:output_type -> notification.GetAllByUserResponse
-	25, // 48: api_gateway.ApiGateway.PresignUpload:output_type -> api_gateway.GatewayPresignUploadReply
-	11, // 49: api_gateway.ApiGateway.ConfirmUpload:output_type -> api_gateway.GatewayFileMetadataReply
-	28, // 50: api_gateway.ApiGateway.PresignDownload:output_type -> api_gateway.GatewayPresignDownloadReply
-	27, // [27:51] is the sub-list for method output_type
-	3,  // [3:27] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	38, // 2: api_gateway.GatewayPresignUploadReply.headers:type_name -> api_gateway.GatewayPresignUploadReply.HeadersEntry
+	35, // 3: api_gateway.GatewayGroupReply.owner:type_name -> api_gateway.GatewayGroupUser
+	35, // 4: api_gateway.GatewayGroupReply.members:type_name -> api_gateway.GatewayGroupUser
+	36, // 5: api_gateway.GatewayGroupsReply.groups:type_name -> api_gateway.GatewayGroupReply
+	0,  // 6: api_gateway.ApiGateway.Ping:input_type -> api_gateway.PingRequest
+	0,  // 7: api_gateway.ApiGateway.PingUser:input_type -> api_gateway.PingRequest
+	39, // 8: api_gateway.ApiGateway.AuthRegister:input_type -> auth.RegisterRequest
+	19, // 9: api_gateway.ApiGateway.AuthVerifyRegistration:input_type -> api_gateway.AuthVerifyRegistrationRequest
+	40, // 10: api_gateway.ApiGateway.AuthSignIn:input_type -> auth.SignInRequest
+	3,  // 11: api_gateway.ApiGateway.AuthSignOut:input_type -> api_gateway.AuthSignOutRequest
+	41, // 12: api_gateway.ApiGateway.AuthVerifyOtp:input_type -> auth.VerifyOtpRequest
+	42, // 13: api_gateway.ApiGateway.AuthChangePassword:input_type -> auth.ChangePasswordRequest
+	7,  // 14: api_gateway.ApiGateway.AuthRefresh:input_type -> api_gateway.AuthRefreshRequest
+	9,  // 15: api_gateway.ApiGateway.GetFile:input_type -> api_gateway.GatewayGetFileRequest
+	10, // 16: api_gateway.ApiGateway.GetFolder:input_type -> api_gateway.GatewayGetFolderRequest
+	15, // 17: api_gateway.ApiGateway.RenameFile:input_type -> api_gateway.GatewayRenameRequest
+	13, // 18: api_gateway.ApiGateway.CreateFolder:input_type -> api_gateway.GatewayCreateFolderRequest
+	15, // 19: api_gateway.ApiGateway.RenameFolder:input_type -> api_gateway.GatewayRenameRequest
+	17, // 20: api_gateway.ApiGateway.ListFolderContents:input_type -> api_gateway.GatewayListFolderContentsRequest
+	21, // 21: api_gateway.ApiGateway.GetStorage:input_type -> api_gateway.GatewayGetStorageRequest
+	43, // 22: api_gateway.ApiGateway.AuthForgotPassword:input_type -> auth.ForgotPasswordRequest
+	44, // 23: api_gateway.ApiGateway.AuthResetPassword:input_type -> auth.ResetPasswordRequest
+	45, // 24: api_gateway.ApiGateway.AuthRequestMagicLink:input_type -> auth.RequestMagicLinkRequest
+	46, // 25: api_gateway.ApiGateway.AuthMagicLinkSignIn:input_type -> auth.MagicLinkSignInRequest
+	23, // 26: api_gateway.ApiGateway.NotificationsGetAllByUser:input_type -> api_gateway.NotificationsGetAllByUserRequest
+	24, // 27: api_gateway.ApiGateway.PresignUpload:input_type -> api_gateway.GatewayPresignUploadRequest
+	26, // 28: api_gateway.ApiGateway.ConfirmUpload:input_type -> api_gateway.GatewayConfirmUploadRequest
+	27, // 29: api_gateway.ApiGateway.PresignDownload:input_type -> api_gateway.GatewayPresignDownloadRequest
+	29, // 30: api_gateway.ApiGateway.CreateGroup:input_type -> api_gateway.GatewayCreateGroupRequest
+	33, // 31: api_gateway.ApiGateway.GetAllGroups:input_type -> api_gateway.GatewayGetAllGroupsRequest
+	34, // 32: api_gateway.ApiGateway.GetGroup:input_type -> api_gateway.GatewayGetGroupRequest
+	31, // 33: api_gateway.ApiGateway.UpdateGroup:input_type -> api_gateway.GatewayUpdateGroupRequest
+	32, // 34: api_gateway.ApiGateway.DeleteGroup:input_type -> api_gateway.GatewayDeleteGroupRequest
+	1,  // 35: api_gateway.ApiGateway.Ping:output_type -> api_gateway.PingReply
+	1,  // 36: api_gateway.ApiGateway.PingUser:output_type -> api_gateway.PingReply
+	47, // 37: api_gateway.ApiGateway.AuthRegister:output_type -> auth.RegisterResponse
+	20, // 38: api_gateway.ApiGateway.AuthVerifyRegistration:output_type -> api_gateway.AuthVerifyRegistrationResponse
+	2,  // 39: api_gateway.ApiGateway.AuthSignIn:output_type -> api_gateway.AuthSignInResponse
+	4,  // 40: api_gateway.ApiGateway.AuthSignOut:output_type -> api_gateway.AuthSignOutResponse
+	5,  // 41: api_gateway.ApiGateway.AuthVerifyOtp:output_type -> api_gateway.AuthVerifyOtpResponse
+	48, // 42: api_gateway.ApiGateway.AuthChangePassword:output_type -> auth.ChangePasswordResponse
+	8,  // 43: api_gateway.ApiGateway.AuthRefresh:output_type -> api_gateway.AuthRefreshResponse
+	11, // 44: api_gateway.ApiGateway.GetFile:output_type -> api_gateway.GatewayFileMetadataReply
+	12, // 45: api_gateway.ApiGateway.GetFolder:output_type -> api_gateway.GatewayFolderMetadataReply
+	16, // 46: api_gateway.ApiGateway.RenameFile:output_type -> api_gateway.GatewayEmptyReply
+	14, // 47: api_gateway.ApiGateway.CreateFolder:output_type -> api_gateway.GatewayCreatedFolderReply
+	16, // 48: api_gateway.ApiGateway.RenameFolder:output_type -> api_gateway.GatewayEmptyReply
+	18, // 49: api_gateway.ApiGateway.ListFolderContents:output_type -> api_gateway.GatewayFolderContentsReply
+	22, // 50: api_gateway.ApiGateway.GetStorage:output_type -> api_gateway.GatewayStorageReply
+	49, // 51: api_gateway.ApiGateway.AuthForgotPassword:output_type -> auth.ForgotPasswordResponse
+	50, // 52: api_gateway.ApiGateway.AuthResetPassword:output_type -> auth.ResetPasswordResponse
+	51, // 53: api_gateway.ApiGateway.AuthRequestMagicLink:output_type -> auth.RequestMagicLinkResponse
+	6,  // 54: api_gateway.ApiGateway.AuthMagicLinkSignIn:output_type -> api_gateway.AuthMagicLinkSignInResponse
+	52, // 55: api_gateway.ApiGateway.NotificationsGetAllByUser:output_type -> notification.GetAllByUserResponse
+	25, // 56: api_gateway.ApiGateway.PresignUpload:output_type -> api_gateway.GatewayPresignUploadReply
+	11, // 57: api_gateway.ApiGateway.ConfirmUpload:output_type -> api_gateway.GatewayFileMetadataReply
+	28, // 58: api_gateway.ApiGateway.PresignDownload:output_type -> api_gateway.GatewayPresignDownloadReply
+	30, // 59: api_gateway.ApiGateway.CreateGroup:output_type -> api_gateway.GatewayCreatedGroupReply
+	37, // 60: api_gateway.ApiGateway.GetAllGroups:output_type -> api_gateway.GatewayGroupsReply
+	36, // 61: api_gateway.ApiGateway.GetGroup:output_type -> api_gateway.GatewayGroupReply
+	16, // 62: api_gateway.ApiGateway.UpdateGroup:output_type -> api_gateway.GatewayEmptyReply
+	16, // 63: api_gateway.ApiGateway.DeleteGroup:output_type -> api_gateway.GatewayEmptyReply
+	35, // [35:64] is the sub-list for method output_type
+	6,  // [6:35] is the sub-list for method input_type
+	6,  // [6:6] is the sub-list for extension type_name
+	6,  // [6:6] is the sub-list for extension extendee
+	0,  // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_api_gateway_proto_init() }
@@ -1786,7 +2283,7 @@ func file_api_gateway_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_api_gateway_proto_rawDesc), len(file_api_gateway_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   30,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

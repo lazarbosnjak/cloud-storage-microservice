@@ -45,6 +45,11 @@ const (
 	ApiGateway_PresignUpload_FullMethodName             = "/api_gateway.ApiGateway/PresignUpload"
 	ApiGateway_ConfirmUpload_FullMethodName             = "/api_gateway.ApiGateway/ConfirmUpload"
 	ApiGateway_PresignDownload_FullMethodName           = "/api_gateway.ApiGateway/PresignDownload"
+	ApiGateway_CreateGroup_FullMethodName               = "/api_gateway.ApiGateway/CreateGroup"
+	ApiGateway_GetAllGroups_FullMethodName              = "/api_gateway.ApiGateway/GetAllGroups"
+	ApiGateway_GetGroup_FullMethodName                  = "/api_gateway.ApiGateway/GetGroup"
+	ApiGateway_UpdateGroup_FullMethodName               = "/api_gateway.ApiGateway/UpdateGroup"
+	ApiGateway_DeleteGroup_FullMethodName               = "/api_gateway.ApiGateway/DeleteGroup"
 )
 
 // ApiGatewayClient is the client API for ApiGateway service.
@@ -75,6 +80,11 @@ type ApiGatewayClient interface {
 	PresignUpload(ctx context.Context, in *GatewayPresignUploadRequest, opts ...grpc.CallOption) (*GatewayPresignUploadReply, error)
 	ConfirmUpload(ctx context.Context, in *GatewayConfirmUploadRequest, opts ...grpc.CallOption) (*GatewayFileMetadataReply, error)
 	PresignDownload(ctx context.Context, in *GatewayPresignDownloadRequest, opts ...grpc.CallOption) (*GatewayPresignDownloadReply, error)
+	CreateGroup(ctx context.Context, in *GatewayCreateGroupRequest, opts ...grpc.CallOption) (*GatewayCreatedGroupReply, error)
+	GetAllGroups(ctx context.Context, in *GatewayGetAllGroupsRequest, opts ...grpc.CallOption) (*GatewayGroupsReply, error)
+	GetGroup(ctx context.Context, in *GatewayGetGroupRequest, opts ...grpc.CallOption) (*GatewayGroupReply, error)
+	UpdateGroup(ctx context.Context, in *GatewayUpdateGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
+	DeleteGroup(ctx context.Context, in *GatewayDeleteGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error)
 }
 
 type apiGatewayClient struct {
@@ -325,6 +335,56 @@ func (c *apiGatewayClient) PresignDownload(ctx context.Context, in *GatewayPresi
 	return out, nil
 }
 
+func (c *apiGatewayClient) CreateGroup(ctx context.Context, in *GatewayCreateGroupRequest, opts ...grpc.CallOption) (*GatewayCreatedGroupReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayCreatedGroupReply)
+	err := c.cc.Invoke(ctx, ApiGateway_CreateGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) GetAllGroups(ctx context.Context, in *GatewayGetAllGroupsRequest, opts ...grpc.CallOption) (*GatewayGroupsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayGroupsReply)
+	err := c.cc.Invoke(ctx, ApiGateway_GetAllGroups_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) GetGroup(ctx context.Context, in *GatewayGetGroupRequest, opts ...grpc.CallOption) (*GatewayGroupReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayGroupReply)
+	err := c.cc.Invoke(ctx, ApiGateway_GetGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) UpdateGroup(ctx context.Context, in *GatewayUpdateGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayEmptyReply)
+	err := c.cc.Invoke(ctx, ApiGateway_UpdateGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) DeleteGroup(ctx context.Context, in *GatewayDeleteGroupRequest, opts ...grpc.CallOption) (*GatewayEmptyReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayEmptyReply)
+	err := c.cc.Invoke(ctx, ApiGateway_DeleteGroup_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // ApiGatewayServer is the server API for ApiGateway service.
 // All implementations must embed UnimplementedApiGatewayServer
 // for forward compatibility.
@@ -353,6 +413,11 @@ type ApiGatewayServer interface {
 	PresignUpload(context.Context, *GatewayPresignUploadRequest) (*GatewayPresignUploadReply, error)
 	ConfirmUpload(context.Context, *GatewayConfirmUploadRequest) (*GatewayFileMetadataReply, error)
 	PresignDownload(context.Context, *GatewayPresignDownloadRequest) (*GatewayPresignDownloadReply, error)
+	CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error)
+	GetAllGroups(context.Context, *GatewayGetAllGroupsRequest) (*GatewayGroupsReply, error)
+	GetGroup(context.Context, *GatewayGetGroupRequest) (*GatewayGroupReply, error)
+	UpdateGroup(context.Context, *GatewayUpdateGroupRequest) (*GatewayEmptyReply, error)
+	DeleteGroup(context.Context, *GatewayDeleteGroupRequest) (*GatewayEmptyReply, error)
 	mustEmbedUnimplementedApiGatewayServer()
 }
 
@@ -434,6 +499,21 @@ func (UnimplementedApiGatewayServer) ConfirmUpload(context.Context, *GatewayConf
 }
 func (UnimplementedApiGatewayServer) PresignDownload(context.Context, *GatewayPresignDownloadRequest) (*GatewayPresignDownloadReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method PresignDownload not implemented")
+}
+func (UnimplementedApiGatewayServer) CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateGroup not implemented")
+}
+func (UnimplementedApiGatewayServer) GetAllGroups(context.Context, *GatewayGetAllGroupsRequest) (*GatewayGroupsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetAllGroups not implemented")
+}
+func (UnimplementedApiGatewayServer) GetGroup(context.Context, *GatewayGetGroupRequest) (*GatewayGroupReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetGroup not implemented")
+}
+func (UnimplementedApiGatewayServer) UpdateGroup(context.Context, *GatewayUpdateGroupRequest) (*GatewayEmptyReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateGroup not implemented")
+}
+func (UnimplementedApiGatewayServer) DeleteGroup(context.Context, *GatewayDeleteGroupRequest) (*GatewayEmptyReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteGroup not implemented")
 }
 func (UnimplementedApiGatewayServer) mustEmbedUnimplementedApiGatewayServer() {}
 func (UnimplementedApiGatewayServer) testEmbeddedByValue()                    {}
@@ -888,6 +968,96 @@ func _ApiGateway_PresignDownload_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ApiGateway_CreateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayCreateGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).CreateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_CreateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).CreateGroup(ctx, req.(*GatewayCreateGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_GetAllGroups_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayGetAllGroupsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).GetAllGroups(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_GetAllGroups_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).GetAllGroups(ctx, req.(*GatewayGetAllGroupsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_GetGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayGetGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).GetGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_GetGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).GetGroup(ctx, req.(*GatewayGetGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_UpdateGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayUpdateGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).UpdateGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_UpdateGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).UpdateGroup(ctx, req.(*GatewayUpdateGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_DeleteGroup_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayDeleteGroupRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).DeleteGroup(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_DeleteGroup_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).DeleteGroup(ctx, req.(*GatewayDeleteGroupRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // ApiGateway_ServiceDesc is the grpc.ServiceDesc for ApiGateway service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -990,6 +1160,26 @@ var ApiGateway_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PresignDownload",
 			Handler:    _ApiGateway_PresignDownload_Handler,
+		},
+		{
+			MethodName: "CreateGroup",
+			Handler:    _ApiGateway_CreateGroup_Handler,
+		},
+		{
+			MethodName: "GetAllGroups",
+			Handler:    _ApiGateway_GetAllGroups_Handler,
+		},
+		{
+			MethodName: "GetGroup",
+			Handler:    _ApiGateway_GetGroup_Handler,
+		},
+		{
+			MethodName: "UpdateGroup",
+			Handler:    _ApiGateway_UpdateGroup_Handler,
+		},
+		{
+			MethodName: "DeleteGroup",
+			Handler:    _ApiGateway_DeleteGroup_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
