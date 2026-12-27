@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	User_Ping_FullMethodName            = "/user.User/Ping"
 	User_CreateUser_FullMethodName      = "/user.User/CreateUser"
+	User_GetUsersByIds_FullMethodName   = "/user.User/GetUsersByIds"
 	User_GetStorage_FullMethodName      = "/user.User/GetStorage"
 	User_SetStorageUsage_FullMethodName = "/user.User/SetStorageUsage"
 )
@@ -31,6 +32,7 @@ const (
 type UserClient interface {
 	Ping(ctx context.Context, in *PingRequest, opts ...grpc.CallOption) (*PingReply, error)
 	CreateUser(ctx context.Context, in *CreateUserRequest, opts ...grpc.CallOption) (*CreateUserReply, error)
+	GetUsersByIds(ctx context.Context, in *GetUsersByIdsRequest, opts ...grpc.CallOption) (*GetUsersByIdsReply, error)
 	GetStorage(ctx context.Context, in *GetStorageRequest, opts ...grpc.CallOption) (*StorageReply, error)
 	SetStorageUsage(ctx context.Context, in *SetStorageUsageRequest, opts ...grpc.CallOption) (*StorageReply, error)
 }
@@ -63,6 +65,16 @@ func (c *userClient) CreateUser(ctx context.Context, in *CreateUserRequest, opts
 	return out, nil
 }
 
+func (c *userClient) GetUsersByIds(ctx context.Context, in *GetUsersByIdsRequest, opts ...grpc.CallOption) (*GetUsersByIdsReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetUsersByIdsReply)
+	err := c.cc.Invoke(ctx, User_GetUsersByIds_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *userClient) GetStorage(ctx context.Context, in *GetStorageRequest, opts ...grpc.CallOption) (*StorageReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(StorageReply)
@@ -89,6 +101,7 @@ func (c *userClient) SetStorageUsage(ctx context.Context, in *SetStorageUsageReq
 type UserServer interface {
 	Ping(context.Context, *PingRequest) (*PingReply, error)
 	CreateUser(context.Context, *CreateUserRequest) (*CreateUserReply, error)
+	GetUsersByIds(context.Context, *GetUsersByIdsRequest) (*GetUsersByIdsReply, error)
 	GetStorage(context.Context, *GetStorageRequest) (*StorageReply, error)
 	SetStorageUsage(context.Context, *SetStorageUsageRequest) (*StorageReply, error)
 	mustEmbedUnimplementedUserServer()
@@ -106,6 +119,9 @@ func (UnimplementedUserServer) Ping(context.Context, *PingRequest) (*PingReply, 
 }
 func (UnimplementedUserServer) CreateUser(context.Context, *CreateUserRequest) (*CreateUserReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateUser not implemented")
+}
+func (UnimplementedUserServer) GetUsersByIds(context.Context, *GetUsersByIdsRequest) (*GetUsersByIdsReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetUsersByIds not implemented")
 }
 func (UnimplementedUserServer) GetStorage(context.Context, *GetStorageRequest) (*StorageReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetStorage not implemented")
@@ -170,6 +186,24 @@ func _User_CreateUser_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _User_GetUsersByIds_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetUsersByIdsRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(UserServer).GetUsersByIds(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: User_GetUsersByIds_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(UserServer).GetUsersByIds(ctx, req.(*GetUsersByIdsRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _User_GetStorage_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetStorageRequest)
 	if err := dec(in); err != nil {
@@ -220,6 +254,10 @@ var User_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateUser",
 			Handler:    _User_CreateUser_Handler,
+		},
+		{
+			MethodName: "GetUsersByIds",
+			Handler:    _User_GetUsersByIds_Handler,
 		},
 		{
 			MethodName: "GetStorage",
