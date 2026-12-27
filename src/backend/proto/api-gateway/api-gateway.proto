@@ -168,6 +168,38 @@ service ApiGateway {
       get: "/api/files/{id}/download"
     };
   }
+
+  rpc CreateGroup (GatewayCreateGroupRequest) returns (GatewayCreatedGroupReply) {
+    option (google.api.http) = {
+      post: "/api/groups"
+      body: "*"
+    };
+  }
+
+  rpc GetAllGroups (GatewayGetAllGroupsRequest) returns (GatewayGroupsReply) {
+    option (google.api.http) = {
+      get: "/api/groups"
+    };
+  }
+
+  rpc GetGroup (GatewayGetGroupRequest) returns (GatewayGroupReply) {
+    option (google.api.http) = {
+      get: "/api/groups/{id}"
+    };
+  }
+
+  rpc UpdateGroup (GatewayUpdateGroupRequest) returns (GatewayEmptyReply) {
+    option (google.api.http) = {
+      put: "/api/groups/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteGroup (GatewayDeleteGroupRequest) returns (GatewayEmptyReply) {
+    option (google.api.http) = {
+      delete: "/api/groups/{id}"
+    };
+  }
   
 }
 
@@ -308,4 +340,45 @@ message GatewayPresignDownloadRequest {
 message GatewayPresignDownloadReply {
   string url = 1;
   string expires_at = 2;
+}
+
+message GatewayCreateGroupRequest {
+  string name = 1;
+  repeated string member_ids = 2;
+}
+
+message GatewayCreatedGroupReply {
+  string id = 1;
+}
+
+message GatewayUpdateGroupRequest {
+  string id = 1;
+  string name = 2;
+  repeated string member_ids = 3;
+}
+
+message GatewayDeleteGroupRequest {
+  string id = 1;
+}
+
+message GatewayGetAllGroupsRequest {}
+
+message GatewayGetGroupRequest {
+  string id = 1;
+}
+
+message GatewayGroupUser {
+  string id = 1;
+  string name = 2;
+}
+
+message GatewayGroupReply {
+  string id = 1;
+  string name = 2;
+  GatewayGroupUser owner = 3;
+  repeated GatewayGroupUser members = 4;
+}
+
+message GatewayGroupsReply {
+  repeated GatewayGroupReply groups = 1;
 }
