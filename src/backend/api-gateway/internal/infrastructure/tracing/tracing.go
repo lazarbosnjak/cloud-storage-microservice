@@ -10,12 +10,13 @@ import (
 	"go.opentelemetry.io/otel/sdk/resource"
 	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 	semconv "go.opentelemetry.io/otel/semconv/v1.43.0"
+	"google.golang.org/grpc/credentials"
 )
 
-func NewTracerProvider(ctx context.Context, serviceName, otlpEndpoint string) (*sdktrace.TracerProvider, error) {
+func NewTracerProvider(ctx context.Context, serviceName, otlpEndpoint string, creds credentials.TransportCredentials) (*sdktrace.TracerProvider, error) {
 	exporter, err := otlptracegrpc.New(ctx,
 		otlptracegrpc.WithEndpoint(otlpEndpoint),
-		otlptracegrpc.WithInsecure(),
+		otlptracegrpc.WithTLSCredentials(creds),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("create otlp trace exporter: %w", err)

@@ -45,8 +45,14 @@ func (s *Server) run() error {
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
+	// Jaeger's OTLP receiver requires mTLS, so export spans with this service's own certificate.
+	tracingCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		return fmt.Errorf("load tracing tls credentials: %w", err)
+	}
+
 	// Tracing: must be set up before anything is instrumented.
-	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingServiceName, s.config.TracingOTLPEndpoint)
+	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingServiceName, s.config.TracingOTLPEndpoint, tracingCreds)
 	if err != nil {
 		return fmt.Errorf("init tracer: %w", err)
 	}

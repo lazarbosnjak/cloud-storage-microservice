@@ -5,12 +5,13 @@ import (
 	pb "proto/user"
 
 	createuser "user-service/internal/application/user/create"
+
 	"user-service/internal/domain"
 )
 
 type Server struct {
 	pb.UnimplementedUserServer
-	CreateUserHandler CreateUserHandler
+	CreateUserHandler *createuser.Handler
 	StorageHandler    StorageHandler
 }
 
@@ -26,7 +27,7 @@ type StorageHandler interface {
 type Handlers struct{}
 
 func NewServer(
-	createUserHandler CreateUserHandler,
+	createUserHandler *createuser.Handler,
 	storageHandler StorageHandler,
 ) *Server {
 	return &Server{

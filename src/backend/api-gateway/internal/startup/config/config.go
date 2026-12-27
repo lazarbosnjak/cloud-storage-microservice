@@ -14,6 +14,7 @@ type Config struct {
 	JwtPublicKeyPath            string
 	FileServiceGRPCAddr         string
 	NotificationServiceGRPCAddr string
+	SharingServiceGRPCAddr      string
 
 	SiloProxyPort        string
 	SiloInternalEndpoint string
@@ -34,7 +35,6 @@ type Config struct {
 }
 
 func NewConfig(logger *slog.Logger) *Config {
-
 	tlsConfigFiles := loadTLSConfigFiles()
 
 	return &Config{

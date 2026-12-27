@@ -34,6 +34,36 @@ func (r *UserRepository) Create(ctx context.Context, user domain.User) error {
 	return nil
 }
 
+func (r *UserRepository) GetUsersByIds(
+	ctx context.Context,
+	userIDs []string,
+) ([]domain.User, error) {
+	filter := bson.M{
+		"_id": bson.M{"$in": userIDs},
+	}
+
+	opts := options.Find().
+		SetProjection(bson.M{
+			"_id":       1,
+			"email":     1,
+			"firstName": 1,
+			"lastName":  1,
+		})
+
+	cursor, err := r.collection.Find(ctx, filter, opts)
+	if err != nil {
+		return nil, fmt.Errorf("get users by ids: %w", err)
+	}
+
+	users := make([]domain.User, 0, len(userIDs))
+
+	if err := cursor.All(ctx, &users); err != nil {
+		return nil, fmt.Errorf("decode users by ids: %w", err)
+	}
+
+	return users, nil
+}
+
 func (r *UserRepository) GetStorage(
 	ctx context.Context,
 	userID string,

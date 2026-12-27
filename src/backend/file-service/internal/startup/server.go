@@ -53,7 +53,13 @@ func (s *Server) run() error {
 	)
 	defer stop()
 
-	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingOTLPEndpoint, s.config.TracingServiceName)
+	// Jaeger's OTLP receiver requires mTLS, so export spans with this service's own certificate.
+	tracingCreds, err := tlsconfig.ClientCredentials(tlsconfig.Files(s.config.TLSConfigFiles))
+	if err != nil {
+		return fmt.Errorf("load tracing tls credentials: %w", err)
+	}
+
+	tp, err := tracing.NewTracerProvider(ctx, s.config.TracingOTLPEndpoint, s.config.TracingServiceName, tracingCreds)
 	if err != nil {
 		return fmt.Errorf("initiate tracer provider: %w", err)
 	}
