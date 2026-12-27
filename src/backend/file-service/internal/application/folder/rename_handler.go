@@ -8,10 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"file-service/internal/domain/models"
 	"file-service/internal/domain/repository"
 )
-
-var ErrInvalidFolderID = errors.New("folder ID cannot be empty")
 
 type RenameHandler struct {
 	repository repository.FolderRepository
@@ -34,17 +33,17 @@ func (h *RenameHandler) Handle(ctx context.Context, cmd RenameCommand) error {
 
 	if id == "" {
 		slog.Warn("folder rename rejected: empty folder ID")
-		return ErrInvalidFolderID
+		return models.ErrInvalidFolderID
 	}
 
 	if ownerID == "" {
 		slog.Warn("folder rename rejected: empty owner ID")
-		return ErrInvalidOwner
+		return models.ErrInvalidFolderOwner
 	}
 
 	if name == "" {
 		slog.Warn("folder rename rejected: empty name")
-		return ErrInvalidName
+		return models.ErrInvalidFolderName
 	}
 
 	if err := ctx.Err(); err != nil {
@@ -58,7 +57,7 @@ func (h *RenameHandler) Handle(ctx context.Context, cmd RenameCommand) error {
 		name,
 		time.Now().UTC(),
 	); err != nil {
-		if errors.Is(err, repository.ErrNotFound) {
+		if errors.Is(err, models.ErrResourceNotFound) {
 			return err
 		}
 

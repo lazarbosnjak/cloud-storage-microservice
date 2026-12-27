@@ -24,6 +24,7 @@ services:
         target: tls.key
     ports:
       - "${API_GATEWAY_REST_PORT}:${API_GATEWAY_REST_PORT}"
+      - "${SILO_PORT}:${SILO_PORT}"
     depends_on:
       - jaeger
 
@@ -96,6 +97,8 @@ services:
         condition: service_healthy
       silo-file-service:
         condition: service_healthy
+      silo-bootstrap:
+        condition: service_completed_successfully
 
   mongo-file-service:
     image: mongo:9.0
@@ -113,11 +116,21 @@ services:
       - file_mongo_data:/data/db
 
   silo-file-service:
-    image: pgsty/silo:latest
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
     container_name: silo-file-service
     restart: unless-stopped
-    command: server /data
     env_file: ./file-service/.env
+    environment: *tls-env
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        mkdir -p /tmp/.silo/certs/CAs
+        ln -sf /run/secrets/tls.crt /tmp/.silo/certs/public.crt
+        ln -sf /run/secrets/tls.key /tmp/.silo/certs/private.key
+        ln -sf /run/secrets/ca.crt /tmp/.silo/certs/CAs/ca.crt
+        exec silo server /data --console-address ":9001" --certs-dir /tmp/.silo/certs
+    ports:
+      - "9001:9001"
     healthcheck:
       test: ["CMD", "silo", "healthcheck"]
       interval: 10s
@@ -125,7 +138,28 @@ services:
       retries: 10
     volumes:
       - file_silo_data:/data
-  
+    secrets:
+      - source: tls_ca
+        target: ca.crt
+      - source: silo_crt
+        target: tls.crt
+      - source: silo_key
+        target: tls.key
+
+  silo-bootstrap:
+    image: pgsty/silo:RELEASE.2026-12-16T00-00-00Z
+    depends_on:
+      silo-file-service:
+        condition: service_healthy
+    env_file: ./file-service/.env
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    volumes:
+      - ./silo-bootstrap/bootstrap.sh:/bootstrap.sh:ro
+    secrets:
+      - source: tls_ca
+        target: /certs/CAs/ca.crt
+    restart: "no"
+
   sharing-service:
     image: sharing-service
     container_name: sharing-service
@@ -266,6 +300,10 @@ secrets:
     file: ./cert/generated/file-service.crt
   file_service_key:
     file: ./cert/generated/file-service.key
+  silo_crt:
+    file: ./cert/generated/silo.crt
+  silo_key:
+    file: ./cert/generated/silo.key
   sharing_service_crt:
     file: ./cert/generated/sharing-service.crt
   sharing_service_key:

@@ -8,8 +8,14 @@ type FileMetadata struct {
 	Size        uint64    `bson:"size"`
 	ContentType string    `bson:"contentType"`
 	StorageKey  string    `bson:"storageKey"`
+	Etag        string    `bson:"etag"`
 	ParentID    string    `bson:"parentFolderId"`
 	OwnerID     string    `bson:"ownerId"`
 	CreatedAt   time.Time `bson:"createdAt"`
 	UpdatedAt   time.Time `bson:"updatedAt"`
+}
+
+type UploadGrant struct {
+	URL     string
+	Headers map[string]string
 }

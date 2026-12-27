@@ -49,7 +49,7 @@
       </div>
 
       <p class="text-sm text-gray-500">
-        Upload currently stores file metadata only.
+        Files are uploaded to storage and available after confirmation.
       </p>
 
     </div>
@@ -187,7 +187,7 @@
                   type="button"
                   (click)="openFolder(folder)"
                   class="text-brand-primary font-semibold underline">
-                  📁 {{ folder.name }}
+                  {{ folder.name }}
                 </button>
 
               </td>
@@ -236,7 +236,7 @@
             <tr class="border-b hover:bg-gray-100">
 
               <td class="p-3">
-                📄 {{ file.name }}
+                {{ file.name }}
               </td>
 
               <td class="p-3">
@@ -269,12 +269,25 @@
 
               <td class="p-3">
 
-                <button
-                  type="button"
-                  (click)="renameFile(file)"
-                  class="border border-brand-primary text-brand-primary px-3 py-1 rounded">
-                  Rename
-                </button>
+                <div class="flex flex-wrap gap-2">
+
+                  <button
+                    type="button"
+                    (click)="downloadFile(file)"
+                    [disabled]="loading() || downloadingFileId() !== null"
+                    class="bg-brand-primary text-white px-3 py-1 rounded disabled:opacity-50">
+                    {{ downloadingFileId() === file.id ? 'Preparing...' : 'Download' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="renameFile(file)"
+                    [disabled]="loading() || downloadingFileId() !== null"
+                    class="border border-brand-primary text-brand-primary px-3 py-1 rounded disabled:opacity-50">
+                    Rename
+                  </button>
+
+                </div>
 
               </td>
 
