@@ -26,6 +26,7 @@ export class FileBrowser implements OnInit {
   readonly files = signal<FileMetadata[]>([]);
   readonly folders = signal<FolderMetadata[]>([]);
   readonly loading = signal(false);
+  readonly downloadingFileId = signal<string | null>(null);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
 
@@ -247,6 +248,12 @@ export class FileBrowser implements OnInit {
       return;
     }
 
+    if (file.size === 0) {
+      this.errorMessage.set('Empty files cannot be uploaded.');
+      this.successMessage.set('');
+      return;
+    }
+
     const existingFile = this.files().find(
       (item) => item.name === file.name,
     );
@@ -273,12 +280,45 @@ export class FileBrowser implements OnInit {
       this.successMessage.set(
         existingFile
           ? 'New file version uploaded successfully.'
-          : 'File metadata uploaded successfully.',
+          : 'File uploaded successfully.',
       );
     } catch (error) {
       this.showError(error);
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  async downloadFile(file: FileMetadata): Promise<void> {
+    if (!this.checkSession()) {
+      return;
+    }
+
+    this.downloadingFileId.set(file.id);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      const response = await firstValueFrom(
+        this.fileService.getDownloadUrl(file.id),
+      );
+      const link = document.createElement('a');
+
+      link.href = response.url;
+      link.download = file.name;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.style.display = 'none';
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      this.successMessage.set(`Download started for ${file.name}.`);
+    } catch (error) {
+      this.showError(error);
+    } finally {
+      this.downloadingFileId.set(null);
     }
   }
 
