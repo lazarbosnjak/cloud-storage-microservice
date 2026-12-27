@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	pb "proto/user"
-	storageapp "user-service/internal/application/user/storage"
 	"user-service/internal/domain"
 
 	"google.golang.org/grpc/codes"
@@ -28,14 +27,15 @@ func (s *Server) GetStorage(
 	return toStorageReply(storage), nil
 }
 
-func (s *Server) AdjustStorageUsage(
+func (s *Server) SetStorageUsage(
 	ctx context.Context,
-	in *pb.AdjustStorageUsageRequest,
+	in *pb.SetStorageUsageRequest,
 ) (*pb.StorageReply, error) {
-	storage, err := s.StorageHandler.AdjustStorageUsage(
+	storage, err := s.StorageHandler.SetStorageUsage(
 		ctx,
 		in.GetUserId(),
-		in.GetDelta(),
+		in.GetUsed(),
+		in.GetExpectedUsed(),
 	)
 
 	if err != nil {
@@ -67,7 +67,7 @@ func storageError(err error) error {
 	case errors.Is(err, context.DeadlineExceeded):
 		return status.Error(codes.DeadlineExceeded, "request deadline exceeded")
 
-	case errors.Is(err, storageapp.ErrInvalidUserID):
+	case errors.Is(err, domain.ErrInvalidUserID):
 		return status.Error(codes.InvalidArgument, "invalid user ID")
 
 	case errors.Is(err, domain.ErrUserNotFound):
@@ -81,6 +81,9 @@ func storageError(err error) error {
 
 	case errors.Is(err, domain.ErrStorageNotInitialized):
 		return status.Error(codes.FailedPrecondition, "storage not initialized")
+
+	case errors.Is(err, domain.ErrStorageConflict):
+		return status.Error(codes.Aborted, "storage conflict")
 
 	default:
 		return status.Error(codes.Internal, "storage operation failed")

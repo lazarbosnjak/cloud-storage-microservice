@@ -4,12 +4,12 @@ import (
 	"common/grpccommon"
 	"common/tlsconfig"
 	"context"
+	"file-service/internal/domain/models"
+	userdomain "file-service/internal/domain/user"
+	"file-service/internal/startup/config"
 	"fmt"
 	"log/slog"
 	"time"
-
-	"file-service/internal/domain/quota"
-	"file-service/internal/startup/config"
 
 	pb "proto/user"
 
@@ -20,18 +20,16 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-type Client struct {
+type UserClient struct {
 	connection *grpc.ClientConn
 	client     pb.UserClient
 	timeout    time.Duration
 }
 
-var _ quota.Client = (*Client)(nil)
-
 func NewClient(
 	cfg *config.Config,
 	opts ...grpc.DialOption,
-) (*Client, error) {
+) (*UserClient, error) {
 	address := cfg.UserServiceAddress
 	timeout := cfg.UserServiceTimeout
 	tlsConfigFiles := cfg.TLSConfigFiles
@@ -90,21 +88,21 @@ func NewClient(
 		)
 	}
 
-	return &Client{
+	return &UserClient{
 		connection: connection,
 		client:     pb.NewUserClient(connection),
 		timeout:    timeout,
 	}, nil
 }
 
-func (c *Client) Close() error {
+func (c *UserClient) Close() error {
 	return c.connection.Close()
 }
 
-func (c *Client) GetStorage(
+func (c *UserClient) GetStorage(
 	ctx context.Context,
 	userID string,
-) (quota.StorageInfo, error) {
+) (userdomain.StorageInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 
@@ -115,29 +113,26 @@ func (c *Client) GetStorage(
 		},
 	)
 	if err != nil {
-		return quota.StorageInfo{}, mapError(err)
+		return userdomain.StorageInfo{}, mapError(err)
 	}
 
 	return toStorageInfo(reply), nil
 }
 
-func (c *Client) AdjustStorageUsage(
-	ctx context.Context,
-	userID string,
-	delta int64,
-) (quota.StorageInfo, error) {
+func (c *UserClient) SetStorageUsage(ctx context.Context, userID string, used int64, expectedUsed int64) (userdomain.StorageInfo, error) {
 	ctx, cancel := context.WithTimeout(ctx, c.timeout)
 	defer cancel()
 
-	reply, err := c.client.AdjustStorageUsage(
+	reply, err := c.client.SetStorageUsage(
 		ctx,
-		&pb.AdjustStorageUsageRequest{
-			UserId: userID,
-			Delta:  delta,
+		&pb.SetStorageUsageRequest{
+			UserId:       userID,
+			Used:         used,
+			ExpectedUsed: expectedUsed,
 		},
 	)
 	if err != nil {
-		return quota.StorageInfo{}, mapError(err)
+		return userdomain.StorageInfo{}, mapError(err)
 	}
 
 	return toStorageInfo(reply), nil
@@ -145,8 +140,8 @@ func (c *Client) AdjustStorageUsage(
 
 func toStorageInfo(
 	reply *pb.StorageReply,
-) quota.StorageInfo {
-	return quota.StorageInfo{
+) userdomain.StorageInfo {
+	return userdomain.StorageInfo{
 		Quota:     reply.GetQuota(),
 		Used:      reply.GetUsed(),
 		Available: reply.GetAvailable(),
@@ -156,13 +151,13 @@ func toStorageInfo(
 func mapError(err error) error {
 	switch status.Code(err) {
 	case codes.ResourceExhausted:
-		return quota.ErrInsufficientStorage
+		return models.ErrInsufficientStorage
 
 	case codes.NotFound:
-		return quota.ErrUserNotFound
+		return models.ErrUserNotFound
 
 	case codes.FailedPrecondition:
-		return quota.ErrInvalidStorageUsage
+		return models.ErrInvalidStorageUsage
 
 	case codes.Canceled:
 		return context.Canceled
@@ -173,7 +168,7 @@ func mapError(err error) error {
 	default:
 		return fmt.Errorf(
 			"%w: %v",
-			quota.ErrStorageUnavailable,
+			models.ErrStorageUnavailable,
 			err,
 		)
 	}

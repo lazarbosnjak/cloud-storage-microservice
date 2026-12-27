@@ -10,6 +10,7 @@ import (
 
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
 
 	cfg, err := config.NewConfig()
 	if err != nil {
@@ -17,7 +18,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	app := startup.NewServer(cfg, logger)
+	app := startup.NewServer(cfg)
 
 	if err := app.Start(); err != nil {
 		logger.Error("service exited with error", "err", err)

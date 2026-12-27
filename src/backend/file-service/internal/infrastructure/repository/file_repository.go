@@ -20,7 +20,7 @@ type fileRepository struct {
 
 func NewFileRepository(
 	db *mongo.Database,
-) repository.UploadRepository {
+) repository.FileRepository {
 	return &fileRepository{
 		collection: db.Collection("files"),
 	}
@@ -37,7 +37,7 @@ func (r *fileRepository) Create(
 	_, err := r.collection.InsertOne(ctx, file)
 
 	if mongo.IsDuplicateKeyError(err) {
-		return repository.ErrFileAlreadyExists
+		return models.ErrFileAlreadyExists
 	}
 
 	if err != nil {
@@ -60,7 +60,7 @@ func (r *fileRepository) GetByID(
 
 	if err != nil {
 		if errors.Is(err, mongo.ErrNoDocuments) {
-			return nil, repository.ErrNotFound
+			return nil, models.ErrResourceNotFound
 		}
 		return nil, fmt.Errorf("failed to get file metadata: %w", err)
 	}
@@ -88,7 +88,7 @@ func (r *fileRepository) Rename(
 		},
 	)
 	if mongo.IsDuplicateKeyError(err) {
-		return repository.ErrFileAlreadyExists
+		return models.ErrFileAlreadyExists
 	}
 
 	if err != nil {
@@ -96,7 +96,7 @@ func (r *fileRepository) Rename(
 	}
 
 	if result.MatchedCount == 0 {
-		return repository.ErrNotFound
+		return models.ErrResourceNotFound
 	}
 
 	return nil
@@ -124,30 +124,32 @@ func (r *fileRepository) ListByParentID(
 	return files, nil
 }
 
-func (r *fileRepository) GetByNameAndParent(
+func (r *fileRepository) GetByIdentity(
 	ctx context.Context,
-	name string,
-	parentID string,
 	ownerID string,
+	parentID string,
+	name string,
+	contentType string,
 ) (*models.FileMetadata, error) {
 	var file models.FileMetadata
 
 	err := r.collection.FindOne(
 		ctx,
 		bson.M{
-			"name":           name,
-			"parentFolderId": parentID,
 			"ownerId":        ownerID,
+			"parentFolderId": parentID,
+			"name":           name,
+			"contentType":    contentType,
 		},
 	).Decode(&file)
 
 	if errors.Is(err, mongo.ErrNoDocuments) {
-		return nil, repository.ErrNotFound
+		return nil, models.ErrResourceNotFound
 	}
 
 	if err != nil {
 		return nil, fmt.Errorf(
-			"failed to find file by name: %w",
+			"failed to find file by identity: %w",
 			err,
 		)
 	}
@@ -171,11 +173,13 @@ func (r *fileRepository) UpdateVersion(
 			"ownerId":        file.OwnerID,
 			"parentFolderId": file.ParentID,
 			"name":           file.Name,
+			"contentType":    file.ContentType,
 			"updatedAt":      expectedUpdatedAt,
 		},
 		bson.M{
 			"$set": bson.M{
 				"size":        file.Size,
+				"etag":        file.Etag,
 				"contentType": file.ContentType,
 				"storageKey":  file.StorageKey,
 				"updatedAt":   file.UpdatedAt,
@@ -191,7 +195,7 @@ func (r *fileRepository) UpdateVersion(
 	}
 
 	if result.MatchedCount == 0 {
-		return repository.ErrVersionConflict
+		return models.ErrFileVersionConflict
 	}
 
 	return nil
@@ -201,17 +205,50 @@ func EnsureFileIndexes(
 	ctx context.Context,
 	db *mongo.Database,
 ) error {
-	_, err := db.Collection("files").Indexes().CreateOne(
+	indexes := db.Collection("files").Indexes()
+
+	cursor, err := indexes.List(ctx)
+	if err != nil {
+		return fmt.Errorf("list file indexes: %w", err)
+	}
+
+	oldIndexName := ""
+	for cursor.Next(ctx) {
+		var index bson.M
+		if err := cursor.Decode(&index); err != nil {
+			_ = cursor.Close(ctx)
+			return fmt.Errorf("decode file index: %w", err)
+		}
+		if name, _ := index["name"].(string); name == "unique_file_owner_parent_name" {
+			oldIndexName = name
+		}
+	}
+	if err := cursor.Err(); err != nil {
+		_ = cursor.Close(ctx)
+		return fmt.Errorf("list file indexes: %w", err)
+	}
+	if err := cursor.Close(ctx); err != nil {
+		return fmt.Errorf("close file index cursor: %w", err)
+	}
+
+	if oldIndexName != "" {
+		if err := indexes.DropOne(ctx, oldIndexName); err != nil {
+			return fmt.Errorf("drop old file index: %w", err)
+		}
+	}
+
+	_, err = indexes.CreateOne(
 		ctx,
 		mongo.IndexModel{
 			Keys: bson.D{
 				{Key: "ownerId", Value: 1},
 				{Key: "parentFolderId", Value: 1},
 				{Key: "name", Value: 1},
+				{Key: "contentType", Value: 1},
 			},
 			Options: options.Index().
 				SetUnique(true).
-				SetName("unique_file_owner_parent_name"),
+				SetName("unique_file_owner_parent_name_content_type"),
 		},
 	)
 
@@ -220,4 +257,33 @@ func EnsureFileIndexes(
 	}
 
 	return nil
+}
+
+func (r *fileRepository) ListAllStorageKeys(ctx context.Context) ([]string, error) {
+	cursor, err := r.collection.Find(
+		ctx,
+		bson.M{},
+		options.Find().SetProjection(bson.M{"storageKey": 1}),
+	)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list storage keys: %w", err)
+	}
+	defer cursor.Close(ctx)
+
+	var keys []string
+	for cursor.Next(ctx) {
+		var doc bson.M
+		if err := cursor.Decode(&doc); err != nil {
+			return nil, fmt.Errorf("failed to decode storage key: %w", err)
+		}
+		if key, ok := doc["storageKey"].(string); ok && key != "" {
+			keys = append(keys, key)
+		}
+	}
+
+	if err := cursor.Err(); err != nil {
+		return nil, fmt.Errorf("cursor error: %w", err)
+	}
+
+	return keys, nil
 }
