@@ -19,10 +19,10 @@ type Payload interface {
 }
 
 type NotificationByUserID struct {
-	UserID         gocql.UUID
-	NotificationID gocql.UUID
-	EventType      NotificationEventType
-	Payload        Payload
+	UserID         gocql.UUID            `json:"userId"`
+	NotificationID gocql.UUID            `json:"notificationId"`
+	EventType      NotificationEventType `json:"eventType"`
+	Payload        Payload               `json:"payload"`
 }
 
 // PAYLOAD IMPLEMENTATIONS
