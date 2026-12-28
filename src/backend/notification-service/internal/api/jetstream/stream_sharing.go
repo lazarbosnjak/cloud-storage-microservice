@@ -20,12 +20,13 @@ type SharingServiceStream struct {
 	// Has FilterSubject set as "sharing.>"
 	sharingConsumer natsjetstream.Consumer
 
-	CreateNotificationHandler create.Handler
+	CreateNotificationHandler *create.Handler
 }
 
 func NewSharingServiceStream(
 	ctx context.Context,
 	js natsjetstream.JetStream,
+	createNotificationHandler *create.Handler,
 ) (*SharingServiceStream, error) {
 	stream, err := waitForStream(ctx, js, "SHARING_SERVICE")
 	if err != nil {
@@ -43,8 +44,9 @@ func NewSharingServiceStream(
 	}
 
 	return &SharingServiceStream{
-		stream:          stream,
-		sharingConsumer: c,
+		stream:                    stream,
+		sharingConsumer:           c,
+		CreateNotificationHandler: createNotificationHandler,
 	}, nil
 }
 

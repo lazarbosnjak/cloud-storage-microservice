@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"notification-service/internal/application/notification"
 	"notification-service/internal/domain/model"
@@ -14,12 +15,17 @@ import (
 var ErrInvalidNotification = errors.New("invalid notification")
 
 type Handler struct {
-	repo notification.Repository
+	repo      notification.Repository
+	publisher notification.NotificationPublisher
 }
 
-func NewHandler(repo notification.Repository) *Handler {
+func NewHandler(
+	repo notification.Repository,
+	publisher notification.NotificationPublisher,
+) *Handler {
 	return &Handler{
-		repo: repo,
+		repo:      repo,
+		publisher: publisher,
 	}
 }
 
@@ -30,7 +36,10 @@ type Command struct {
 	Payload model.Payload
 }
 
-// Handle stores the notification and returns it with its generated ID.
+// Handle stores the notification, publishes it and returns it with its generated ID.
+//
+// A failed publish is only logged: the notification is already stored, and
+// returning an error would make the caller retry and store a duplicate.
 func (h *Handler) Handle(ctx context.Context, cmd Command) (*model.NotificationByUserID, error) {
 	if cmd.UserID == (gocql.UUID{}) {
 		return nil, fmt.Errorf("%w: user id is empty", ErrInvalidNotification)
@@ -44,10 +53,17 @@ func (h *Handler) Handle(ctx context.Context, cmd Command) (*model.NotificationB
 		return nil, fmt.Errorf("insert notification: %w", err)
 	}
 
-	return &model.NotificationByUserID{
+	created := model.NotificationByUserID{
 		UserID:         cmd.UserID,
 		NotificationID: notificationID,
 		EventType:      cmd.Payload.EventType(),
 		Payload:        cmd.Payload,
-	}, nil
+	}
+
+	if err := h.publisher.Publish(ctx, created); err != nil {
+		slog.Error("error publishing created notification",
+			"notification_id", notificationID, "err", err)
+	}
+
+	return &created, nil
 }

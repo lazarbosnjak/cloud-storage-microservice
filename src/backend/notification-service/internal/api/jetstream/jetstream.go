@@ -8,6 +8,8 @@ import (
 	"log/slog"
 	"time"
 
+	"notification-service/internal/application/notification"
+	"notification-service/internal/application/notification/create"
 	"notification-service/internal/startup/config"
 
 	"github.com/nats-io/nats.go"
@@ -17,6 +19,7 @@ import (
 func InitializeJetStream(
 	ctx context.Context,
 	cfg *config.Config,
+	notifRepo notification.Repository,
 ) (closeAndStop func(), err error) {
 	closeAndStop = func() {}
 
@@ -38,7 +41,14 @@ func InitializeJetStream(
 		return closeAndStop, fmt.Errorf("new jetstream: %w", err)
 	}
 
-	stream, err := NewSharingServiceStream(ctx, js)
+	notificationStream, err := NewNotificationServiceStream(ctx, js)
+	if err != nil {
+		return closeAndStop, err
+	}
+
+	createHandler := create.NewHandler(notifRepo, notificationStream)
+
+	stream, err := NewSharingServiceStream(ctx, js, createHandler)
 	if err != nil {
 		return closeAndStop, err
 	}

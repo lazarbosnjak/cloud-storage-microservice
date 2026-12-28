@@ -35,7 +35,7 @@ func NewNotificationServiceStream(
 	}, nil
 }
 
-func (s *NotificationServiceStream) PublishNotifications(
+func (s *NotificationServiceStream) Publish(
 	ctx context.Context,
 	notification model.NotificationByUserID,
 ) error {

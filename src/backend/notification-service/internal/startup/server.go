@@ -11,9 +11,6 @@ import (
 	"syscall"
 	"time"
 
-	notificationgrpc "notification-service/internal/api/grpc"
-	"notification-service/internal/api/jetstream"
-	getbyuser "notification-service/internal/application/notification/get_by_user"
 	"notification-service/internal/infrastructure/db/cassandra"
 	"notification-service/internal/infrastructure/tracing"
 	"notification-service/internal/startup/config"
@@ -78,12 +75,12 @@ func (s *Server) run() error {
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 	)
 
-	notifGRPCServer, err := s.newGRPCServer()
+	notifRepo, err := cassandra.NewNotificationsRepository(s.cfg)
 	if err != nil {
 		return err
 	}
 
-	pb.RegisterNotificationServer(grpcServer, notifGRPCServer)
+	pb.RegisterNotificationServer(grpcServer, s.newAPIServer(notifRepo))
 	reflection.Register(grpcServer)
 
 	grpcAddr := ":" + s.cfg.GrpcPort
@@ -92,23 +89,11 @@ func (s *Server) run() error {
 		return fmt.Errorf("listen on %s: %w", grpcAddr, err)
 	}
 
-	// TEST: NATS
-	///////////////////////////////////
-
-	go func() {
-		if err := jetstream.PublishMockData(s.cfg, ctx); err != nil {
-			slog.Info("ermm errro", "error", err)
-		}
-	}()
-
-	closeAndStopJS, err := jetstream.InitializeJetStream(ctx, s.cfg)
+	closeAndStopJS, err := s.startJetStream(ctx, notifRepo)
 	if err != nil {
-		return fmt.Errorf("initialize jetstream: %w", err)
+		return err
 	}
 	defer closeAndStopJS()
-
-	///////////////////////////////////
-	///////////////////////////////////
 
 	g, gctx := errgroup.WithContext(ctx)
 
@@ -151,17 +136,4 @@ func (s *Server) shutdown(grpcServer *grpc.Server, tp *sdktrace.TracerProvider) 
 	if err := tp.Shutdown(shutdownCtx); err != nil {
 		slog.Error("trace provider shutdown", "error", err)
 	}
-}
-
-func (s *Server) newGRPCServer() (pb.NotificationServer, error) {
-	notifRepo, err := cassandra.NewNotificationsRepository(s.cfg)
-	if err != nil {
-		return nil, err
-	}
-
-	notifGetByUserHandler := getbyuser.NewHandler(notifRepo)
-
-	return notificationgrpc.NewServer(
-		notifGetByUserHandler,
-	), nil
 }
