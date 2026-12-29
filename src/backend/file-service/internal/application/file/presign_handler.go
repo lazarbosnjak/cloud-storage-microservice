@@ -134,7 +134,7 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	}
 	grantID := hex.EncodeToString(idBytes)
 
-	storageKey := fmt.Sprintf("users/%s/files/%s", ownerID, grantID)
+	storageKey := fmt.Sprintf("%s/%s", ownerID, grantID)
 
 	uploadGrant, err := h.signer.PresignUpload(ctx, storageKey, cmd.Size, contentType, h.uploadURLTTL)
 	if err != nil {
