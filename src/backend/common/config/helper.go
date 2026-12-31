@@ -9,61 +9,17 @@ import (
 )
 
 type CommonConfigHelper struct {
-	slog    slog.Logger
-	envPath string
-	envMap  map[string]string
+	slog slog.Logger
 }
 
-func NewConfigHandler(slog slog.Logger, envPath string) *CommonConfigHelper {
-	ch := &CommonConfigHelper{
-		slog:    slog,
-		envPath: envPath,
-		envMap:  make(map[string]string),
+func NewConfigHandler(slog slog.Logger) *CommonConfigHelper {
+	return &CommonConfigHelper{
+		slog: slog,
 	}
-
-	if err := ch.loadEnvFile(); err != nil {
-		ch.slog.Error("failed to load env file", "path", envPath, "error", err)
-	}
-
-	return ch
-}
-
-// loadEnvFile reads and parses the .env file into ch.envMap
-func (ch *CommonConfigHelper) loadEnvFile() error {
-	data, err := os.ReadFile(ch.envPath)
-	if err != nil {
-		return err
-	}
-
-	lines := strings.Split(string(data), "\n")
-	for _, line := range lines {
-		line = strings.TrimSpace(line)
-
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-
-		parts := strings.SplitN(line, "=", 2)
-		if len(parts) != 2 {
-			continue
-		}
-
-		key := strings.TrimSpace(parts[0])
-		value := strings.TrimSpace(parts[1])
-		value = strings.Trim(value, `"'`)
-
-		ch.envMap[key] = value
-	}
-
-	return nil
 }
 
 // reads key
 func (ch *CommonConfigHelper) ReadString(key string) string {
-	if value, ok := ch.envMap[key]; ok && value != "" {
-		return value
-	}
-
 	value, ok := os.LookupEnv(key)
 	if !ok || value == "" {
 		//return "", fmt.Errorf("env variable %s not found", key)
