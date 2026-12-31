@@ -1,6 +1,6 @@
 package config
 
-import "os"
+import configReader "common/config"
 
 type TLSConfigFiles struct {
 	CertFile string
@@ -8,10 +8,10 @@ type TLSConfigFiles struct {
 	CAFile   string
 }
 
-func loadTLSConfigFiles() TLSConfigFiles {
+func loadTLSConfigFiles(conf *configReader.CommonConfigHelper) TLSConfigFiles {
 	return TLSConfigFiles{
-		CertFile: os.Getenv("TLS_CERT_FILE"),
-		KeyFile:  os.Getenv("TLS_KEY_FILE"),
-		CAFile:   os.Getenv("TLS_CA_FILE"),
+		CertFile: conf.ReadString("TLS_CERT_FILE"),
+		KeyFile:  conf.ReadString("TLS_KEY_FILE"),
+		CAFile:   conf.ReadString("TLS_CA_FILE"),
 	}
 }
