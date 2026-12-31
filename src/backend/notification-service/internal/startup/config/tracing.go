@@ -7,7 +7,7 @@ type tracing struct {
 	Servicename  string
 }
 
-func newTracingConfig(conf configReader.CommonConfigHelper) *tracing {
+func newTracingConfig(conf *configReader.CommonConfigHelper) *tracing {
 	return &tracing{
 		OTLPEndpoint: conf.ReadString("TRACING_OTLP_ENDPOINT"),
 		Servicename:  conf.ReadString("TRACING_SERVICE_NAME"),

@@ -18,13 +18,13 @@ type Config struct {
 }
 
 func NewConfig() *Config {
-	conf := configReader.NewConfigHandler(*slog.Default(), ".env")
+	conf := configReader.NewConfigHandler(*slog.Default())
 	return &Config{
 		GrpcPort:                conf.ReadString("GRPC_PORT"),
 		GracefulShutdownTimeout: conf.ReadDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
-		Cassandra:               newCassandraConfig(*conf),
-		Tracing:                 newTracingConfig(*conf),
+		Cassandra:               newCassandraConfig(conf),
+		Tracing:                 newTracingConfig(conf),
 
-		TLSConfigFiles: loadTLSConfigFiles(*conf),
+		TLSConfigFiles: loadTLSConfigFiles(conf),
 	}
 }

@@ -8,7 +8,7 @@ type TLSConfigFiles struct {
 	CAFile   string
 }
 
-func loadTLSConfigFiles(conf configReader.CommonConfigHelper) TLSConfigFiles {
+func loadTLSConfigFiles(conf *configReader.CommonConfigHelper) TLSConfigFiles {
 	return TLSConfigFiles{
 		CertFile: conf.ReadString("TLS_CERT_FILE"),
 		KeyFile:  conf.ReadString("TLS_KEY_FILE"),
