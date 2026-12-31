@@ -243,7 +243,7 @@ func (s *Service) run() error {
 
 	g.Go(func() error {
 		<-gctx.Done()
-		shutdown(grpcServer, tp, time.Duration(s.config.Service.GracefulShutdownTimeout)*time.Second)
+		shutdown(grpcServer, tp, s.config.Service.GracefulShutdownTimeout)
 		return nil
 	})
 

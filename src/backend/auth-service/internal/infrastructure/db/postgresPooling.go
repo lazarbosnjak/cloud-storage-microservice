@@ -18,9 +18,9 @@ func CreateNewPooling(ctx context.Context, pg config.Postgres) (*pgxpool.Pool, e
 
 	cfg.MaxConns = pg.MaxConns
 	cfg.MinConns = pg.MinConns
-	cfg.MaxConnLifetime = pg.MaxConnLifetimeInMinutes
-	cfg.MaxConnIdleTime = pg.MaxConnIdleTimeInMinutes
-	cfg.HealthCheckPeriod = pg.HealthCheckPeriodInSeconds
+	cfg.MaxConnLifetime = pg.MaxConnLifetime
+	cfg.MaxConnIdleTime = pg.MaxConnIdleTime
+	cfg.HealthCheckPeriod = pg.HealthCheckPeriod
 
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
@@ -28,7 +28,7 @@ func CreateNewPooling(ctx context.Context, pg config.Postgres) (*pgxpool.Pool, e
 		return nil, fmt.Errorf("failed to create pool: %w", err)
 	}
 
-	pingCtx, cancel := context.WithTimeout(ctx, pg.PingTimeoutInSeconds)
+	pingCtx, cancel := context.WithTimeout(ctx, pg.PingTimeout)
 	defer cancel()
 	if err := pool.Ping(pingCtx); err != nil {
 		pool.Close()

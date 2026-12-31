@@ -4,11 +4,10 @@ import (
 	"fmt"
 	"log/slog"
 	"net/url"
-	"os"
-	"strconv"
 	"time"
 
 	"auth-service/internal/domain"
+	configReader "common/config"
 )
 
 type Postgres struct {
@@ -18,12 +17,12 @@ type Postgres struct {
 	Host     string
 	Port     string
 
-	MaxConns                   int32
-	MinConns                   int32
-	MaxConnLifetimeInMinutes   time.Duration
-	MaxConnIdleTimeInMinutes   time.Duration
-	HealthCheckPeriodInSeconds time.Duration
-	PingTimeoutInSeconds       time.Duration
+	MaxConns          int32
+	MinConns          int32
+	MaxConnLifetime   time.Duration
+	MaxConnIdleTime   time.Duration
+	HealthCheckPeriod time.Duration
+	PingTimeout       time.Duration
 }
 
 type Argon2id struct {
@@ -60,7 +59,7 @@ func (v VerificationToken) ExpiresInFor(reason domain.VerificationTokenReason) t
 
 type Service struct {
 	GRPCPort                string
-	GracefulShutdownTimeout uint32
+	GracefulShutdownTimeout time.Duration
 
 	AdminEmail    string
 	AdminPassword string
@@ -100,103 +99,84 @@ type Config struct {
 }
 
 func Load() (*Config, error) {
-	l := &loader{}
-
-	// TODO: little cleanup wouldn't hurt...
+	conf := configReader.NewConfigHandler(*slog.Default())
 
 	cfg := Config{
 		Postgres: Postgres{
-			User:     get("POSTGRES_USER"),
-			Password: get("POSTGRES_PASSWORD"),
-			DB:       get("POSTGRES_DB"),
-			Host:     get("POSTGRES_HOST"),
-			Port:     get("POSTGRES_PORT"),
+			User:     conf.ReadString("POSTGRES_USER"),
+			Password: conf.ReadString("POSTGRES_PASSWORD"),
+			DB:       conf.ReadString("POSTGRES_DB"),
+			Host:     conf.ReadString("POSTGRES_HOST"),
+			Port:     conf.ReadString("POSTGRES_PORT"),
 
-			MaxConns:                   getInt("MAX_CONNECTIONS"),
-			MinConns:                   getInt("MIN_CONNECTIONS"),
-			MaxConnLifetimeInMinutes:   time.Minute * time.Duration(getInt("MAX_CONNECTION_LIFETIME_IN_MINUTES")),
-			MaxConnIdleTimeInMinutes:   time.Minute * time.Duration(getInt("MAX_CONNECTION_IDLE_TIME_IN_MINUTES")),
-			HealthCheckPeriodInSeconds: time.Second * time.Duration(getInt("HEALTH_CHECK_PERIOD_IN_SECONDS")),
-			PingTimeoutInSeconds:       time.Second * time.Duration(getInt("PING_TIMEOUT_SECONDS")),
+			MaxConns:          int32(conf.ReadInteger("MAX_CONNECTIONS")),
+			MinConns:          int32(conf.ReadInteger("MIN_CONNECTIONS")),
+			MaxConnLifetime:   conf.ReadDuration("MAX_CONNECTION_LIFETIME"),
+			MaxConnIdleTime:   conf.ReadDuration("MAX_CONNECTION_IDLE_TIME"),
+			HealthCheckPeriod: conf.ReadDuration("HEALTH_CHECK_PERIOD"),
+			PingTimeout:       conf.ReadDuration("PING_TIMEOUT"),
 		},
 		Argon2id: Argon2id{
-			Memory:      getUInt("ARGON2ID_MEMORY_KIBIBYTES"),
-			Iterations:  getUInt("ARGON2ID_ITERATIONS"),
-			Parallelism: getUInt("ARGON2ID_PARALLELISM"),
-			SaltLength:  getUInt("ARGON2ID_SALT_LENGTH"),
-			KeyLength:   getUInt("ARGON2ID_KEY_LENGTH"),
+			Memory:      conf.ReadUint32("ARGON2ID_MEMORY_KIBIBYTES"),
+			Iterations:  conf.ReadUint32("ARGON2ID_ITERATIONS"),
+			Parallelism: conf.ReadUint32("ARGON2ID_PARALLELISM"),
+			SaltLength:  conf.ReadUint32("ARGON2ID_SALT_LENGTH"),
+			KeyLength:   conf.ReadUint32("ARGON2ID_KEY_LENGTH"),
 		},
 		CredentialPolicy: CredentialPolicy{
-			MaxEmailLength:    uint8(getUInt("CREDENTIAL_MAX_EMAIL_LENGTH")),
-			MinPasswordLength: uint8(getUInt("CREDENTIAL_MIN_PASSWORD_LENGTH")),
-			MaxPasswordLength: uint8(getUInt("CREDENTIAL_MAX_PASSWORD_LENGTH")),
-			MaxPasswordAge:    l.duration("CREDENTIAL_MAX_PASSWORD_AGE", 60*24*time.Hour),
+			MaxEmailLength:    uint8(conf.ReadUint32("CREDENTIAL_MAX_EMAIL_LENGTH")),
+			MinPasswordLength: uint8(conf.ReadUint32("CREDENTIAL_MIN_PASSWORD_LENGTH")),
+			MaxPasswordLength: uint8(conf.ReadUint32("CREDENTIAL_MAX_PASSWORD_LENGTH")),
+			MaxPasswordAge:    conf.ReadDuration("CREDENTIAL_MAX_PASSWORD_AGE"),
 		},
 		Service: Service{
-			GRPCPort:                    get("GRPC_PORT"),
-			GracefulShutdownTimeout:     getUInt("GRACEFUL_SHUTDOWN_TIMEOUT_SECONDS"),
-			AdminEmail:                  get("ADMIN_EMAIL"),
-			AdminPassword:               get("ADMIN_PASSWORD"),
-			UserServiceGRPCAddr:         get("USER_SERVICE_GRPC_ADDR"),
-			FrontendAddr:                get("FRONTEND_ADDR"),
-			DefaultGlobalRequestTimeout: l.duration("DEFAULT_GLOBAL_REQUEST_TIMEOUT", 15*time.Second),
-			BreakerFailureThreshold:     uint(l.integer("BREAKER_FAILURE_THRESHOLD", 4)),
-			BreakerCooldown:             l.duration("BREAKER_COOLDOWN", 10*time.Second),
-			BreakerIntervalCounter:      l.duration("BREAKER_INTERVAL_COUNTER", 30*time.Second),
+			GRPCPort:                    conf.ReadString("GRPC_PORT"),
+			GracefulShutdownTimeout:     conf.ReadDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
+			AdminEmail:                  conf.ReadString("ADMIN_EMAIL"),
+			AdminPassword:               conf.ReadString("ADMIN_PASSWORD"),
+			UserServiceGRPCAddr:         conf.ReadString("USER_SERVICE_GRPC_ADDR"),
+			FrontendAddr:                conf.ReadString("FRONTEND_ADDR"),
+			DefaultGlobalRequestTimeout: conf.ReadDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+			BreakerFailureThreshold:     uint(conf.ReadUint32("BREAKER_FAILURE_THRESHOLD")),
+			BreakerCooldown:             conf.ReadDuration("BREAKER_COOLDOWN"),
+			BreakerIntervalCounter:      conf.ReadDuration("BREAKER_INTERVAL_COUNTER"),
 		},
 		SMTP: SMTP{
-			Username: get("SMPT_USERNAME"),
-			Password: get("SMPT_PASSWORD"),
-			Host:     get("SMPT_HOST"),
-			Port:     get("SMPT_PORT"),
+			Username: conf.ReadString("SMPT_USERNAME"),
+			Password: conf.ReadString("SMPT_PASSWORD"),
+			Host:     conf.ReadString("SMPT_HOST"),
+			Port:     conf.ReadString("SMPT_PORT"),
 		},
 		Tracing: Tracing{
-			ServiceName:  l.str("TRACING_SERVICE_NAME", "auth-service"),
-			OTLPEndpoint: l.str("TRACING_OTLP_ENDPOINT", "jaeger:4317"),
+			ServiceName:  conf.ReadString("TRACING_SERVICE_NAME"),
+			OTLPEndpoint: conf.ReadString("TRACING_OTLP_ENDPOINT"),
 		},
-		Token:   loadToken(l),
-		Lockout: loadLockout(l),
+		Token:   loadToken(conf),
+		Lockout: loadLockout(conf),
 		VerificationToken: VerificationToken{
-			ExpiresIn:              l.duration("VERIFICATION_TOKEN_EXPIRATION", time.Minute*15),
-			PasswordResetExpiresIn: l.duration("PASSWORD_RESET_TOKEN_EXPIRATION", time.Minute*10),
-			MagicLinkExpiresIn:     l.duration("MAGIC_LINK_TOKEN_EXPIRATION", time.Minute*10),
+			ExpiresIn:              conf.ReadDuration("VERIFICATION_TOKEN_EXPIRATION"),
+			PasswordResetExpiresIn: conf.ReadDuration("PASSWORD_RESET_TOKEN_EXPIRATION"),
+			MagicLinkExpiresIn:     conf.ReadDuration("MAGIC_LINK_TOKEN_EXPIRATION"),
 		},
 		OTPPolicy: OTPPolicy{
-			OtpTTL:             l.duration("OTP_TTL", 5*time.Minute),
-			OtpMaxAttempts:     uint8(l.integer("OTP_MAX_ATTEMPTS", 5)),
-			OtpChallengeLength: uint8(l.integer("OTP_CHALLENGE_LENGTH", 43)),
+			OtpTTL:             conf.ReadDuration("OTP_TTL"),
+			OtpMaxAttempts:     uint8(conf.ReadUint32("OTP_MAX_ATTEMPTS")),
+			OtpChallengeLength: uint8(conf.ReadUint32("OTP_CHALLENGE_LENGTH")),
 		},
-		TLSConfigFiles: loadTLSConfigFiles(),
+		TLSConfigFiles: loadTLSConfigFiles(conf),
 	}
 
-	if err := l.err(); err != nil {
-		return &Config{}, err
+	if cfg.Token.RefreshIdleTTL > cfg.Token.RefreshAbsoluteTTL {
+		return &Config{}, fmt.Errorf("REFRESH_TOKEN_IDLE_TTL must not exceed REFRESH_TOKEN_ABSOLUTE_TTL")
+	}
+	if cfg.Lockout.Treshold < 1 {
+		return &Config{}, fmt.Errorf("LOCKOUT_TRESHOLD must be at least 1")
+	}
+	if cfg.Lockout.BaseDuration > cfg.Lockout.MaxDuration {
+		return &Config{}, fmt.Errorf("LOCKOUT_BASE_DURATION must not exceed LOCKOUT_MAX_DURATION")
 	}
 
 	return &cfg, nil
-}
-
-func get(key string) string {
-	val, ok := os.LookupEnv(key)
-	if !ok || val == "" {
-		slog.Warn("reading env", key, "not found")
-		return ""
-	}
-
-	return val
-}
-
-func getUInt(key string) uint32 {
-	return uint32(getInt(key))
-}
-
-func getInt(key string) int32 {
-	val := get(key)
-	i32, err := strconv.ParseInt(val, 10, 32)
-	if err != nil {
-		slog.Error("parsing to int", "value", val)
-	}
-	return int32(i32)
 }
 
 func (p Postgres) GetDataSourceName() string {
