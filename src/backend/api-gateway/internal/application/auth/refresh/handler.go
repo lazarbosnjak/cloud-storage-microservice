@@ -45,7 +45,7 @@ func (h *Handler) Handle(ctx context.Context, request Request) (*Response, error
 		Name:     "refresh_token",
 		Value:    res.RefreshToken,
 		Path:     "/api/auth",
-		MaxAge:   int(time.Hour * 24 * 7),
+		MaxAge:   int((time.Hour * 24 * 7).Seconds()),
 		Secure:   true,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode, // TODO: research this
