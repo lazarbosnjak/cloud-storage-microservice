@@ -1,6 +1,10 @@
 package config
 
-import "time"
+import (
+	"time"
+
+	configReader "common/config"
+)
 
 type circutBreaker struct {
 	DefaultGlobalRequestTimeout time.Duration
@@ -9,11 +13,11 @@ type circutBreaker struct {
 	BreakerIntervalCounter      time.Duration
 }
 
-func loadCircutBreaker() circutBreaker {
+func loadCircutBreaker(conf *configReader.CommonConfigHelper) circutBreaker {
 	return circutBreaker{
-		DefaultGlobalRequestTimeout: getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
-		BreakerFailureThreshold:     uint(getUInt("BREAKER_FAILURE_THRESHOLD")),
-		BreakerCooldown:             getDuration("BREAKER_COOLDOWN"),
-		BreakerIntervalCounter:      getDuration("BREAKER_INTERVAL_COUNTER"),
+		DefaultGlobalRequestTimeout: conf.ReadDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+		BreakerFailureThreshold:     uint(conf.ReadUint32("BREAKER_FAILURE_THRESHOLD")),
+		BreakerCooldown:             conf.ReadDuration("BREAKER_COOLDOWN"),
+		BreakerIntervalCounter:      conf.ReadDuration("BREAKER_INTERVAL_COUNTER"),
 	}
 }
