@@ -41,7 +41,7 @@ func (s *Server) newAPIServer(conns *serviceConns) pb.ApiGatewayServer {
 	authClient := auth.NewGRPCClient(authPb.NewAuthClient(conns.auth), s.logger)
 	authRegisterHandler := register.NewHandler(authClient)
 	authLoginHandler := login.NewHandler(authClient)
-	authRefreshHandler := refresh.NewHandler(authClient)
+	authRefreshHandler := refresh.NewHandler(authClient, s.config.CookieSecure)
 	authVerifyRegistrationHandler := verifyregistration.NewHandler(authClient)
 	authVerifyOtpHandler := verifyotp.NewHandler(authClient)
 	authChangePasswordHandler := changePassword.NewHandler(authClient)
