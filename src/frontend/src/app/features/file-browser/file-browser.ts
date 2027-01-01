@@ -398,12 +398,25 @@ export class FileBrowser implements OnInit {
     this.successMessage.set('');
 
     try {
-      const response = await firstValueFrom(
-        this.fileService.batchDownload(fileIds),
+      const startResponse = await firstValueFrom(
+        this.fileService.startBatchDownload(fileIds),
       );
+      const jobId = startResponse.job_id;
+
+      let downloadUrl = '';
+      while (!downloadUrl) {
+        const statusResponse = await firstValueFrom(
+          this.fileService.getBatchDownloadStatus(jobId),
+        );
+        if (statusResponse.status === 'completed') {
+          downloadUrl = statusResponse.url;
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
 
       const blob = await firstValueFrom(
-        this.fileService.getDownloadBlobFromUrl(response.url),
+        this.fileService.getDownloadBlobFromUrl(downloadUrl),
       );
 
       const objectUrl = URL.createObjectURL(blob);

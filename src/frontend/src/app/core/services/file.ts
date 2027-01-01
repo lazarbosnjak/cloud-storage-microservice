@@ -173,10 +173,19 @@ export class FileService {
     );
   }
 
-  batchDownload(fileIds: string[]): Observable<PresignDownloadResponse> {
-    return this.http.post<PresignDownloadResponse>(
+  startBatchDownload(fileIds: string[]): Observable<{ job_id: string }> {
+    return this.http.post<{ job_id: string }>(
       '/api/files/batch-download',
       { file_ids: fileIds },
+      {
+        headers: this.getHeaders(),
+      },
+    );
+  }
+
+  getBatchDownloadStatus(jobId: string): Observable<{ status: string; url: string }> {
+    return this.http.get<{ status: string; url: string }>(
+      `/api/files/batch-download/${encodeURIComponent(jobId)}`,
       {
         headers: this.getHeaders(),
       },
