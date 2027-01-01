@@ -7,6 +7,7 @@ import (
 	"file-service/internal/domain/models"
 	"file-service/internal/startup/config"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -162,6 +163,31 @@ func (s *SiloClient) ListObjects(ctx context.Context) ([]string, error) {
 func (s *SiloClient) DeleteObject(ctx context.Context, key string) error {
 	if err := s.client.RemoveObject(ctx, s.bucket, key, minio.RemoveObjectOptions{}); err != nil {
 		return fmt.Errorf("delete object %q: %w", key, err)
+	}
+	return nil
+}
+
+func (s *SiloClient) GetObject(ctx context.Context, key string) (io.ReadCloser, error) {
+	object, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
+	if err != nil {
+		return nil, fmt.Errorf("get object %q: %w", key, err)
+	}
+	return object, nil
+}
+
+func (s *SiloClient) PutObject(
+	ctx context.Context,
+	key string,
+	reader io.Reader,
+	size int64,
+	contentType string,
+) error {
+	opts := minio.PutObjectOptions{
+		ContentType: contentType,
+	}
+	_, err := s.client.PutObject(ctx, s.bucket, key, reader, size, opts)
+	if err != nil {
+		return fmt.Errorf("put object %q: %w", key, err)
 	}
 	return nil
 }
