@@ -11,7 +11,6 @@ import {
   FolderMetadata,
   StorageMetadata,
 } from '../../core/models/file-metadata';
-import { isTokenExpired } from '../../core/utils/jwt';
 
 @Component({
   selector: 'app-file-browser',
@@ -52,7 +51,7 @@ export class FileBrowser implements OnInit {
   private checkSession(): boolean {
     const token = sessionStorage.getItem('access_token');
 
-    if (!token || isTokenExpired(token)) {
+    if (!token) {
       void this.router.navigate(['/sign-in']);
       return false;
     }
