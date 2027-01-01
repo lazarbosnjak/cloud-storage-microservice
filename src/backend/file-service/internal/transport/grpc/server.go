@@ -32,6 +32,7 @@ type Server struct {
 	presignUploadHandler   *file.PresignHandler
 	confirmUploadHandler   *file.ConfirmHandler
 	presignDownloadHandler *file.DownloadHandler
+	batchDownloadHandler   *file.BatchDownloadHandler
 }
 
 func NewServer(
@@ -45,6 +46,7 @@ func NewServer(
 	presignUploadHandler *file.PresignHandler,
 	confirmUploadHandler *file.ConfirmHandler,
 	presignDownloadHandler *file.DownloadHandler,
+	batchDownloadHandler   *file.BatchDownloadHandler,
 ) *Server {
 	return &Server{
 		pingHandler:            pingHandler,
@@ -57,6 +59,7 @@ func NewServer(
 		presignUploadHandler:   presignUploadHandler,
 		confirmUploadHandler:   confirmUploadHandler,
 		presignDownloadHandler: presignDownloadHandler,
+		batchDownloadHandler:   batchDownloadHandler,
 	}
 }
 
@@ -423,6 +426,31 @@ func (s *Server) PresignDownload(
 	}
 
 	return &pb.PresignDownloadReply{
+		Url:       result.URL,
+		ExpiresAt: formatTime(result.ExpiresAt),
+	}, nil
+}
+
+func (s *Server) BatchDownload(
+	ctx context.Context,
+	req *pb.BatchDownloadRequest,
+) (*pb.BatchDownloadReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.batchDownloadHandler.Handle(
+		ctx,
+		file.BatchDownloadCommand{
+			FileIDs: req.GetFileIds(),
+			OwnerID: req.GetOwnerId(),
+		},
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.BatchDownloadReply{
 		Url:       result.URL,
 		ExpiresAt: formatTime(result.ExpiresAt),
 	}, nil
