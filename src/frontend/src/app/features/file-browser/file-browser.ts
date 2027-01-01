@@ -12,6 +12,12 @@ import {
   StorageMetadata,
 } from '../../core/models/file-metadata';
 
+interface SaveFilePickerWindow extends Window {
+  showSaveFilePicker?: (options?: {
+    suggestedName?: string;
+  }) => Promise<FileSystemFileHandle>;
+}
+
 @Component({
   selector: 'app-file-browser',
   imports: [DatePipe],
@@ -298,23 +304,51 @@ export class FileBrowser implements OnInit {
     this.successMessage.set('');
 
     try {
+      const pickerWindow = window as SaveFilePickerWindow;
+      if (!pickerWindow.showSaveFilePicker) {
+        this.errorMessage.set(
+          'Your browser does not support the Save As picker. ' +
+            'The file will use your browser download behavior. ' +
+            'Enable "Ask where to save files before downloading" or use Chrome, Edge, or Brave to choose a location.',
+        );
+      }
+
+      const fileHandle = pickerWindow.showSaveFilePicker
+        ? await pickerWindow.showSaveFilePicker({
+            suggestedName: file.name,
+          })
+        : null;
+
       const blob = await firstValueFrom(
         this.fileService.getDownloadBlob(file.id),
       );
-      const objectUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
 
-      link.href = objectUrl;
-      link.download = file.name;
-      link.style.display = 'none';
+      if (fileHandle) {
+        const writable = await fileHandle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+      } else {
+        const objectUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
 
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(objectUrl);
+        link.href = objectUrl;
+        link.download = file.name;
+        link.style.display = 'none';
 
-      this.successMessage.set(`Download started for ${file.name}.`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(objectUrl);
+      }
+
+      if (fileHandle) {
+        this.successMessage.set(`Download started for ${file.name}.`);
+      }
     } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+
       this.showError(error);
     } finally {
       this.downloadingFileId.set(null);
