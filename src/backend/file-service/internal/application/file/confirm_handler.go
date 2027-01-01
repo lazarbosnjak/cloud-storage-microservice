@@ -7,9 +7,18 @@ import (
 	"file-service/internal/domain/repository"
 	userdomain "file-service/internal/domain/user"
 	"fmt"
+	"mime"
 	"strings"
 	"time"
 )
+
+func normalizeContentType(value string) string {
+	mediaType, _, err := mime.ParseMediaType(value)
+	if err != nil {
+		return strings.ToLower(strings.TrimSpace(value))
+	}
+	return mediaType
+}
 
 type ObjectInspector interface {
 	Stat(ctx context.Context, key string) (*models.ObjectInfo, error)
@@ -72,7 +81,8 @@ func (h *ConfirmHandler) Handle(ctx context.Context, cmd ConfirmCommand) (*model
 	if err != nil {
 		return nil, fmt.Errorf("stat object: %w", err)
 	}
-	if obj.Size != claims.Size || obj.ContentType != claims.ContentType {
+	if obj.Size != claims.Size ||
+		normalizeContentType(obj.ContentType) != normalizeContentType(claims.ContentType) {
 		return nil, fmt.Errorf("object does not match upload grant: %w", models.ErrUploadIncomplete)
 	}
 
