@@ -308,3 +308,31 @@ func (s *Server) PresignDownload(
 		ExpiresAt: result.ExpiresAt,
 	}, nil
 }
+
+func (s *Server) BatchDownload(
+	ctx context.Context,
+	req *pb.GatewayBatchDownloadRequest,
+) (*pb.GatewayBatchDownloadReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req == nil || len(req.GetFileIds()) == 0 {
+		return nil, status.Error(codes.InvalidArgument, "file ids are required")
+	}
+
+	result, err := s.Handlers.FileHandler.BatchDownload(
+		ctx,
+		req.GetFileIds(),
+		ownerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayBatchDownloadReply{
+		Url:       result.URL,
+		ExpiresAt: result.ExpiresAt,
+	}, nil
+}

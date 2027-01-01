@@ -242,3 +242,23 @@ func (c *GRPCClient) PresignDownload(
 		ExpiresAt: reply.GetExpiresAt(),
 	}, nil
 }
+
+func (c *GRPCClient) BatchDownload(
+	ctx context.Context,
+	fileIDs []string,
+	ownerID string,
+) (*appfile.BatchDownloadResult, error) {
+	reply, err := c.client.BatchDownload(ctx, &filePb.BatchDownloadRequest{
+		FileIds: fileIDs,
+		OwnerId: ownerID,
+	})
+	if err != nil {
+		c.logger.Error("batch download failed", "error", err)
+		return nil, err
+	}
+
+	return &appfile.BatchDownloadResult{
+		URL:       reply.GetUrl(),
+		ExpiresAt: reply.GetExpiresAt(),
+	}, nil
+}
