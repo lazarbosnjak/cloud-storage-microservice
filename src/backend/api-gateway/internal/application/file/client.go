@@ -65,9 +65,13 @@ type DownloadResult struct {
 	ExpiresAt string
 }
 
-type BatchDownloadResult struct {
-	URL       string
-	ExpiresAt string
+type BatchDownloadStartResult struct {
+	JobID string
+}
+
+type BatchDownloadStatusResult struct {
+	Status string
+	URL    string
 }
 
 type Client interface {
@@ -84,5 +88,6 @@ type Client interface {
 	PresignUpload(ctx context.Context, input PresignUploadInput, ownerID string) (*PresignUploadResult, error)
 	ConfirmUpload(ctx context.Context, input ConfirmUploadInput, ownerID string) (*FileMetadata, error)
 	PresignDownload(ctx context.Context, id string, ownerID string) (*DownloadResult, error)
-	BatchDownload(ctx context.Context, fileIDs []string, ownerID string) (*BatchDownloadResult, error)
+	StartBatchDownload(ctx context.Context, fileIDs []string, ownerID string) (*BatchDownloadStartResult, error)
+	GetBatchDownloadStatus(ctx context.Context, jobID, ownerID string) (*BatchDownloadStatusResult, error)
 }

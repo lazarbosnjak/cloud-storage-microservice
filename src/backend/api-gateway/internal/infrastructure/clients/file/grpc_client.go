@@ -243,22 +243,36 @@ func (c *GRPCClient) PresignDownload(
 	}, nil
 }
 
-func (c *GRPCClient) BatchDownload(
+func (c *GRPCClient) StartBatchDownload(
 	ctx context.Context,
 	fileIDs []string,
 	ownerID string,
-) (*appfile.BatchDownloadResult, error) {
-	reply, err := c.client.BatchDownload(ctx, &filePb.BatchDownloadRequest{
+) (*appfile.BatchDownloadStartResult, error) {
+	reply, err := c.client.StartBatchDownload(ctx, &filePb.StartBatchDownloadRequest{
 		FileIds: fileIDs,
 		OwnerId: ownerID,
 	})
 	if err != nil {
-		c.logger.Error("batch download failed", "error", err)
+		c.logger.Error("start batch download failed", "error", err)
 		return nil, err
 	}
+	return &appfile.BatchDownloadStartResult{JobID: reply.GetJobId()}, nil
+}
 
-	return &appfile.BatchDownloadResult{
-		URL:       reply.GetUrl(),
-		ExpiresAt: reply.GetExpiresAt(),
+func (c *GRPCClient) GetBatchDownloadStatus(
+	ctx context.Context,
+	jobID, ownerID string,
+) (*appfile.BatchDownloadStatusResult, error) {
+	reply, err := c.client.GetBatchDownloadStatus(ctx, &filePb.GetBatchDownloadStatusRequest{
+		JobId:   jobID,
+		OwnerId: ownerID,
+	})
+	if err != nil {
+		c.logger.Error("get batch download status failed", "error", err)
+		return nil, err
+	}
+	return &appfile.BatchDownloadStatusResult{
+		Status: reply.GetStatus(),
+		URL:    reply.GetUrl(),
 	}, nil
 }
