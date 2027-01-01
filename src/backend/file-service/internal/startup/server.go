@@ -168,7 +168,6 @@ func (s *Server) run() error {
 		grantSigner,
 		s.config.SiloUploadURLTTL,
 		s.config.SiloGrantTTL,
-		s.config.SiloMaxUploadSize,
 	)
 	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)

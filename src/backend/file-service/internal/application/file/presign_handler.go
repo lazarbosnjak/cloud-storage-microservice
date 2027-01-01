@@ -31,7 +31,6 @@ type PresignHandler struct {
 	grants           *GrantSigner
 	uploadURLTTL     time.Duration
 	grantTTL         time.Duration
-	maxUploadSize    int64
 }
 
 func NewPresignHandler(
@@ -42,7 +41,6 @@ func NewPresignHandler(
 	grants *GrantSigner,
 	uploadURLTTL time.Duration,
 	grantTTL time.Duration,
-	maxUploadSize int64,
 ) *PresignHandler {
 	return &PresignHandler{
 		fileRepository:   fileRepo,
@@ -52,7 +50,6 @@ func NewPresignHandler(
 		grants:           grants,
 		uploadURLTTL:     uploadURLTTL,
 		grantTTL:         grantTTL,
-		maxUploadSize:    maxUploadSize,
 	}
 }
 
@@ -82,7 +79,7 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 	if ownerID == "" {
 		return nil, models.ErrInvalidFileOwner
 	}
-	if cmd.Size == 0 || cmd.Size > uint64(h.maxUploadSize) {
+	if cmd.Size == 0 {
 		return nil, models.ErrInvalidFileSize
 	}
 	if contentType == "" {
@@ -117,14 +114,10 @@ func (h *PresignHandler) Handle(ctx context.Context, cmd PresignCommand) (*Presi
 		available += int64(existing.Size)
 	}
 
-	maxBytes := h.maxUploadSize
-	if available < maxBytes {
-		if available <= 0 {
-			return nil, models.ErrInsufficientStorage
-		}
-		maxBytes = available
+	if available <= 0 {
+		return nil, models.ErrInsufficientStorage
 	}
-	if cmd.Size > uint64(maxBytes) {
+	if cmd.Size > uint64(available) {
 		return nil, models.ErrInsufficientStorage
 	}
 

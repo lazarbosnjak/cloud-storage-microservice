@@ -46,7 +46,6 @@ type Config struct {
 	MinioAccessKey     string
 	MinioSecretKey     string
 	SiloUploadURLTTL   time.Duration
-	SiloMaxUploadSize  int64
 	SiloDownloadURLTTL time.Duration
 
 	SweeperEnabled  bool
@@ -92,7 +91,6 @@ func NewConfig() (*Config, error) {
 		SiloBucket:         conf.ReadString("SILO_BUCKET"),
 		SiloPingTimeout:    conf.ReadDuration("SILO_PING_TIMEOUT"),
 		SiloUploadURLTTL:   conf.ReadDuration("SILO_UPLOAD_URL_TTL"),
-		SiloMaxUploadSize:  conf.ReadInt64("SILO_MAX_UPLOAD_SIZE"),
 		SiloDownloadURLTTL: conf.ReadDuration("SILO_DOWNLOAD_URL_TTL"),
 
 		SweeperEnabled:  conf.ReadBool("SWEEPER_ENABLED"),
