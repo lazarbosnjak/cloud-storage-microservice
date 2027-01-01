@@ -298,20 +298,20 @@ export class FileBrowser implements OnInit {
     this.successMessage.set('');
 
     try {
-      const response = await firstValueFrom(
-        this.fileService.getDownloadUrl(file.id),
+      const blob = await firstValueFrom(
+        this.fileService.getDownloadBlob(file.id),
       );
+      const objectUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
 
-      link.href = response.url;
+      link.href = objectUrl;
       link.download = file.name;
-      link.target = '_blank';
-      link.rel = 'noopener';
       link.style.display = 'none';
 
       document.body.appendChild(link);
       link.click();
       link.remove();
+      URL.revokeObjectURL(objectUrl);
 
       this.successMessage.set(`Download started for ${file.name}.`);
     } catch (error) {

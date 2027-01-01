@@ -162,6 +162,17 @@ export class FileService {
     );
   }
 
+  getDownloadBlob(fileId: string): Observable<Blob> {
+    return this.getDownloadUrl(fileId).pipe(
+      switchMap((response) =>
+        this.http.get(response.url, {
+          responseType: 'blob',
+          withCredentials: false,
+        }),
+      ),
+    );
+  }
+
   getStorage(): Observable<StorageMetadata> {
   return this.http.get<StorageMetadata>(
     '/api/users/storage',

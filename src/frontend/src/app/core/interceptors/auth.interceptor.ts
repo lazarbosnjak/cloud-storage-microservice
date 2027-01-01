@@ -24,8 +24,9 @@ const refreshTokenSubject = new BehaviorSubject<string | null>(null);
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
 
-  // Skip auth endpoints to avoid infinite refresh loops
-  if (req.url.includes('/api/auth/')) {
+  // Only API requests use the user token. Presigned storage URLs authenticate
+  // with their query string and must not receive an Authorization header.
+  if (!req.url.startsWith('/api/') || req.url.includes('/api/auth/')) {
     return next(req);
   }
 
