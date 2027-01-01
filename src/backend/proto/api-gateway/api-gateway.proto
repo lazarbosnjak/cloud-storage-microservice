@@ -169,6 +169,13 @@ service ApiGateway {
     };
   }
 
+  rpc BatchDownload (GatewayBatchDownloadRequest) returns (GatewayBatchDownloadReply) {
+    option (google.api.http) = {
+      post: "/api/files/batch-download"
+      body: "*"
+    };
+  }
+
   rpc CreateGroup (GatewayCreateGroupRequest) returns (GatewayCreatedGroupReply) {
     option (google.api.http) = {
       post: "/api/groups"
@@ -338,6 +345,15 @@ message GatewayPresignDownloadRequest {
 }
 
 message GatewayPresignDownloadReply {
+  string url = 1;
+  string expires_at = 2;
+}
+
+message GatewayBatchDownloadRequest {
+  repeated string file_ids = 1;
+}
+
+message GatewayBatchDownloadReply {
   string url = 1;
   string expires_at = 2;
 }
