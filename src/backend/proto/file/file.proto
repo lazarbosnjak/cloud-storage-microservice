@@ -128,7 +128,8 @@ message PresignDownloadReply {
 
 message StartBatchDownloadRequest {
   repeated string file_ids = 1;
-  string owner_id = 2;
+  repeated string folder_ids = 2;
+  string owner_id = 3;
 }
 
 message StartBatchDownloadReply {

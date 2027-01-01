@@ -1132,7 +1132,8 @@ func (x *PresignDownloadReply) GetExpiresAt() string {
 type StartBatchDownloadRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FileIds       []string               `protobuf:"bytes,1,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
-	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	FolderIds     []string               `protobuf:"bytes,2,rep,name=folder_ids,json=folderIds,proto3" json:"folder_ids,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,3,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1170,6 +1171,13 @@ func (*StartBatchDownloadRequest) Descriptor() ([]byte, []int) {
 func (x *StartBatchDownloadRequest) GetFileIds() []string {
 	if x != nil {
 		return x.FileIds
+	}
+	return nil
+}
+
+func (x *StartBatchDownloadRequest) GetFolderIds() []string {
+	if x != nil {
+		return x.FolderIds
 	}
 	return nil
 }
@@ -1418,10 +1426,12 @@ const file_file_proto_rawDesc = "" +
 	"\x14PresignDownloadReply\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt\"Q\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"p\n" +
 	"\x19StartBatchDownloadRequest\x12\x19\n" +
-	"\bfile_ids\x18\x01 \x03(\tR\afileIds\x12\x19\n" +
-	"\bowner_id\x18\x02 \x01(\tR\aownerId\"0\n" +
+	"\bfile_ids\x18\x01 \x03(\tR\afileIds\x12\x1d\n" +
+	"\n" +
+	"folder_ids\x18\x02 \x03(\tR\tfolderIds\x12\x19\n" +
+	"\bowner_id\x18\x03 \x01(\tR\aownerId\"0\n" +
 	"\x17StartBatchDownloadReply\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"Q\n" +
 	"\x1dGetBatchDownloadStatusRequest\x12\x15\n" +
