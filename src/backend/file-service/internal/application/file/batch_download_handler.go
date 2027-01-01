@@ -100,40 +100,54 @@ func (h *BatchDownloadHandler) Start(ctx context.Context, cmd BatchDownloadComma
 }
 
 func (h *BatchDownloadHandler) generateZip(ctx context.Context, entries []batchZipEntry, zipKey string) {
+	slog.Info("generateZip started", "key", zipKey, "entries", len(entries))
+
+	ctx, cancel := context.WithTimeout(ctx, 30*time.Minute)
+	defer cancel()
+
 	pr, pw := io.Pipe()
 	zipErrCh := make(chan error, 1)
 
 	go func() {
 		defer pw.Close()
 		zw := zip.NewWriter(pw)
-		for _, entry := range entries {
+		for i, entry := range entries {
+			slog.Info("generateZip: fetching file", "key", zipKey, "index", i, "name", entry.name)
 			rc, err := h.storage.GetObject(ctx, entry.storageKey)
 			if err != nil {
+				slog.Error("generateZip: GetObject failed", "key", zipKey, "storageKey", entry.storageKey, "error", err)
 				zipErrCh <- fmt.Errorf("get object %q: %w", entry.storageKey, err)
 				return
 			}
 			w, err := zw.Create(entry.name)
 			if err != nil {
 				rc.Close()
+				slog.Error("generateZip: zw.Create failed", "key", zipKey, "name", entry.name, "error", err)
 				zipErrCh <- fmt.Errorf("create zip entry %q: %w", entry.name, err)
 				return
 			}
-			if _, err := io.Copy(w, rc); err != nil {
-				rc.Close()
+			n, err := io.Copy(w, rc)
+			rc.Close()
+			if err != nil {
+				slog.Error("generateZip: io.Copy failed", "key", zipKey, "name", entry.name, "error", err)
 				zipErrCh <- fmt.Errorf("copy %q: %w", entry.name, err)
 				return
 			}
-			rc.Close()
+			slog.Info("generateZip: file added", "key", zipKey, "name", entry.name, "bytes", n)
 		}
 		if err := zw.Close(); err != nil {
+			slog.Error("generateZip: zw.Close failed", "key", zipKey, "error", err)
 			zipErrCh <- fmt.Errorf("close zip: %w", err)
 			return
 		}
+		slog.Info("generateZip: ZIP writer finished", "key", zipKey)
 		zipErrCh <- nil
 	}()
 
+	slog.Info("generateZip: calling PutObject", "key", zipKey)
 	putErr := h.storage.PutObject(ctx, zipKey, pr, -1, "application/zip")
 	pr.Close()
+	slog.Info("generateZip: PutObject returned", "key", zipKey, "error", putErr)
 
 	zipErr := <-zipErrCh
 	if putErr != nil {
@@ -142,7 +156,9 @@ func (h *BatchDownloadHandler) generateZip(ctx context.Context, entries []batchZ
 	}
 	if zipErr != nil {
 		slog.Error("batch zip generation failed", "key", zipKey, "error", zipErr)
+		return
 	}
+	slog.Info("generateZip: completed successfully", "key", zipKey)
 }
 
 func (h *BatchDownloadHandler) GetStatus(ctx context.Context, jobID, ownerID string) (*BatchDownloadStatusResult, error) {
@@ -153,14 +169,18 @@ func (h *BatchDownloadHandler) GetStatus(ctx context.Context, jobID, ownerID str
 	}
 
 	zipKey := fmt.Sprintf("%s/zip/%s.zip", ownerID, jobID)
+	slog.Info("GetStatus: checking zip", "zipKey", zipKey)
 
 	_, err := h.storage.Stat(ctx, zipKey)
 	if errors.Is(err, models.ErrObjectNotFound) {
+		slog.Info("GetStatus: zip not found yet", "zipKey", zipKey)
 		return &BatchDownloadStatusResult{Status: "processing"}, nil
 	}
 	if err != nil {
+		slog.Error("GetStatus: stat failed", "zipKey", zipKey, "error", err)
 		return nil, fmt.Errorf("stat zip: %w", err)
 	}
+	slog.Info("GetStatus: zip found", "zipKey", zipKey)
 
 	url, err := h.storage.PresignDownload(ctx, zipKey, h.downloadURLTTL)
 	if err != nil {
