@@ -10,6 +10,7 @@ import (
 	"file-service/internal/domain/repository"
 	"fmt"
 	"io"
+	"log/slog"
 	"strings"
 	"time"
 )
@@ -18,6 +19,7 @@ type BatchStorage interface {
 	GetObject(ctx context.Context, key string) (io.ReadCloser, error)
 	PutObject(ctx context.Context, key string, reader io.Reader, size int64, contentType string) error
 	PresignDownload(ctx context.Context, key string, ttl time.Duration) (string, error)
+	Stat(ctx context.Context, key string) (*models.ObjectInfo, error)
 }
 
 type BatchDownloadHandler struct {
@@ -43,12 +45,21 @@ type BatchDownloadCommand struct {
 	OwnerID string
 }
 
-type BatchDownloadResult struct {
-	URL       string
-	ExpiresAt time.Time
+type BatchDownloadStartResult struct {
+	JobID string
 }
 
-func (h *BatchDownloadHandler) Handle(ctx context.Context, cmd BatchDownloadCommand) (*BatchDownloadResult, error) {
+type BatchDownloadStatusResult struct {
+	Status string
+	URL    string
+}
+
+type batchZipEntry struct {
+	name       string
+	storageKey string
+}
+
+func (h *BatchDownloadHandler) Start(ctx context.Context, cmd BatchDownloadCommand) (*BatchDownloadStartResult, error) {
 	ownerID := strings.TrimSpace(cmd.OwnerID)
 	if ownerID == "" {
 		return nil, models.ErrInvalidFileOwner
@@ -57,11 +68,7 @@ func (h *BatchDownloadHandler) Handle(ctx context.Context, cmd BatchDownloadComm
 		return nil, models.ErrInvalidFileID
 	}
 
-	type zipEntry struct {
-		name       string
-		storageKey string
-	}
-	entries := make([]zipEntry, 0, len(cmd.FileIDs))
+	entries := make([]batchZipEntry, 0, len(cmd.FileIDs))
 	for _, rawID := range cmd.FileIDs {
 		fileID := strings.TrimSpace(rawID)
 		if fileID == "" {
@@ -77,15 +84,22 @@ func (h *BatchDownloadHandler) Handle(ctx context.Context, cmd BatchDownloadComm
 		if meta == nil || meta.OwnerID != ownerID {
 			return nil, models.ErrResourceNotFound
 		}
-		entries = append(entries, zipEntry{name: meta.Name, storageKey: meta.StorageKey})
+		entries = append(entries, batchZipEntry{name: meta.Name, storageKey: meta.StorageKey})
 	}
 
 	idBytes := make([]byte, 16)
 	if _, err := rand.Read(idBytes); err != nil {
-		return nil, fmt.Errorf("generate zip ID: %w", err)
+		return nil, fmt.Errorf("generate job ID: %w", err)
 	}
-	zipKey := fmt.Sprintf("%s/zip/%s.zip", ownerID, hex.EncodeToString(idBytes))
+	jobID := hex.EncodeToString(idBytes)
+	zipKey := fmt.Sprintf("%s/zip/%s.zip", ownerID, jobID)
 
+	go h.generateZip(context.Background(), entries, zipKey)
+
+	return &BatchDownloadStartResult{JobID: jobID}, nil
+}
+
+func (h *BatchDownloadHandler) generateZip(ctx context.Context, entries []batchZipEntry, zipKey string) {
 	pr, pw := io.Pipe()
 	zipErrCh := make(chan error, 1)
 
@@ -123,10 +137,29 @@ func (h *BatchDownloadHandler) Handle(ctx context.Context, cmd BatchDownloadComm
 
 	zipErr := <-zipErrCh
 	if putErr != nil {
-		return nil, fmt.Errorf("upload zip: %w", putErr)
+		slog.Error("batch zip upload failed", "key", zipKey, "error", putErr)
+		return
 	}
 	if zipErr != nil {
-		return nil, fmt.Errorf("generate zip: %w", zipErr)
+		slog.Error("batch zip generation failed", "key", zipKey, "error", zipErr)
+	}
+}
+
+func (h *BatchDownloadHandler) GetStatus(ctx context.Context, jobID, ownerID string) (*BatchDownloadStatusResult, error) {
+	jobID = strings.TrimSpace(jobID)
+	ownerID = strings.TrimSpace(ownerID)
+	if jobID == "" || ownerID == "" {
+		return nil, models.ErrInvalidFileID
+	}
+
+	zipKey := fmt.Sprintf("%s/zip/%s.zip", ownerID, jobID)
+
+	_, err := h.storage.Stat(ctx, zipKey)
+	if errors.Is(err, models.ErrObjectNotFound) {
+		return &BatchDownloadStatusResult{Status: "processing"}, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("stat zip: %w", err)
 	}
 
 	url, err := h.storage.PresignDownload(ctx, zipKey, h.downloadURLTTL)
@@ -134,8 +167,8 @@ func (h *BatchDownloadHandler) Handle(ctx context.Context, cmd BatchDownloadComm
 		return nil, err
 	}
 
-	return &BatchDownloadResult{
-		URL:       url,
-		ExpiresAt: time.Now().UTC().Add(h.downloadURLTTL),
+	return &BatchDownloadStatusResult{
+		Status: "completed",
+		URL:    url,
 	}, nil
 }

@@ -431,15 +431,15 @@ func (s *Server) PresignDownload(
 	}, nil
 }
 
-func (s *Server) BatchDownload(
+func (s *Server) StartBatchDownload(
 	ctx context.Context,
-	req *pb.BatchDownloadRequest,
-) (*pb.BatchDownloadReply, error) {
+	req *pb.StartBatchDownloadRequest,
+) (*pb.StartBatchDownloadReply, error) {
 	if req == nil {
 		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
 	}
 
-	result, err := s.batchDownloadHandler.Handle(
+	result, err := s.batchDownloadHandler.Start(
 		ctx,
 		file.BatchDownloadCommand{
 			FileIDs: req.GetFileIds(),
@@ -450,8 +450,30 @@ func (s *Server) BatchDownload(
 		return nil, mapError(err)
 	}
 
-	return &pb.BatchDownloadReply{
-		Url:       result.URL,
-		ExpiresAt: formatTime(result.ExpiresAt),
+	return &pb.StartBatchDownloadReply{
+		JobId: result.JobID,
+	}, nil
+}
+
+func (s *Server) GetBatchDownloadStatus(
+	ctx context.Context,
+	req *pb.GetBatchDownloadStatusRequest,
+) (*pb.GetBatchDownloadStatusReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.batchDownloadHandler.GetStatus(
+		ctx,
+		req.GetJobId(),
+		req.GetOwnerId(),
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.GetBatchDownloadStatusReply{
+		Status: result.Status,
+		Url:    result.URL,
 	}, nil
 }
