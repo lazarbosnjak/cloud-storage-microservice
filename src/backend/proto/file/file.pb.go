@@ -1129,6 +1129,110 @@ func (x *PresignDownloadReply) GetExpiresAt() string {
 	return ""
 }
 
+type BatchDownloadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileIds       []string               `protobuf:"bytes,1,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDownloadRequest) Reset() {
+	*x = BatchDownloadRequest{}
+	mi := &file_file_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDownloadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDownloadRequest) ProtoMessage() {}
+
+func (x *BatchDownloadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDownloadRequest.ProtoReflect.Descriptor instead.
+func (*BatchDownloadRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *BatchDownloadRequest) GetFileIds() []string {
+	if x != nil {
+		return x.FileIds
+	}
+	return nil
+}
+
+func (x *BatchDownloadRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type BatchDownloadReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	ExpiresAt     string                 `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchDownloadReply) Reset() {
+	*x = BatchDownloadReply{}
+	mi := &file_file_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchDownloadReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchDownloadReply) ProtoMessage() {}
+
+func (x *BatchDownloadReply) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchDownloadReply.ProtoReflect.Descriptor instead.
+func (*BatchDownloadReply) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *BatchDownloadReply) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *BatchDownloadReply) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
 var File_file_proto protoreflect.FileDescriptor
 
 const file_file_proto_rawDesc = "" +
@@ -1218,7 +1322,14 @@ const file_file_proto_rawDesc = "" +
 	"\x14PresignDownloadReply\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt2\xd2\x04\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"L\n" +
+	"\x14BatchDownloadRequest\x12\x19\n" +
+	"\bfile_ids\x18\x01 \x03(\tR\afileIds\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\"E\n" +
+	"\x12BatchDownloadReply\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt2\x91\x05\n" +
 	"\x04File\x12\"\n" +
 	"\x04Ping\x12\f.PingRequest\x1a\n" +
 	".PingReply\"\x00\x12:\n" +
@@ -1231,7 +1342,8 @@ const file_file_proto_rawDesc = "" +
 	"\tGetFolder\x12\x11.GetFolderRequest\x1a\x14.FolderMetadataReply\"\x00\x12=\n" +
 	"\rPresignUpload\x12\x15.PresignUploadRequest\x1a\x13.PresignUploadReply\"\x00\x12<\n" +
 	"\rConfirmUpload\x12\x15.ConfirmUploadRequest\x1a\x12.FileMetadataReply\"\x00\x12C\n" +
-	"\x0fPresignDownload\x12\x17.PresignDownloadRequest\x1a\x15.PresignDownloadReply\"\x00B\fZ\n" +
+	"\x0fPresignDownload\x12\x17.PresignDownloadRequest\x1a\x15.PresignDownloadReply\"\x00\x12=\n" +
+	"\rBatchDownload\x12\x15.BatchDownloadRequest\x1a\x13.BatchDownloadReply\"\x00B\fZ\n" +
 	"proto/fileb\x06proto3"
 
 var (
@@ -1246,7 +1358,7 @@ func file_file_proto_rawDescGZIP() []byte {
 	return file_file_proto_rawDescData
 }
 
-var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_file_proto_goTypes = []any{
 	(*PingRequest)(nil),               // 0: PingRequest
 	(*PingReply)(nil),                 // 1: PingReply
@@ -1267,12 +1379,14 @@ var file_file_proto_goTypes = []any{
 	(*ConfirmUploadRequest)(nil),      // 16: ConfirmUploadRequest
 	(*PresignDownloadRequest)(nil),    // 17: PresignDownloadRequest
 	(*PresignDownloadReply)(nil),      // 18: PresignDownloadReply
-	nil,                               // 19: PresignUploadReply.HeadersEntry
+	(*BatchDownloadRequest)(nil),      // 19: BatchDownloadRequest
+	(*BatchDownloadReply)(nil),        // 20: BatchDownloadReply
+	nil,                               // 21: PresignUploadReply.HeadersEntry
 }
 var file_file_proto_depIdxs = []int32{
 	13, // 0: ListFolderContentsReply.folders:type_name -> FolderMetadataReply
 	12, // 1: ListFolderContentsReply.files:type_name -> FileMetadataReply
-	19, // 2: PresignUploadReply.headers:type_name -> PresignUploadReply.HeadersEntry
+	21, // 2: PresignUploadReply.headers:type_name -> PresignUploadReply.HeadersEntry
 	0,  // 3: File.Ping:input_type -> PingRequest
 	2,  // 4: File.CreateFolder:input_type -> CreateFolderRequest
 	4,  // 5: File.RenameFile:input_type -> RenameFileRequest
@@ -1283,18 +1397,20 @@ var file_file_proto_depIdxs = []int32{
 	14, // 10: File.PresignUpload:input_type -> PresignUploadRequest
 	16, // 11: File.ConfirmUpload:input_type -> ConfirmUploadRequest
 	17, // 12: File.PresignDownload:input_type -> PresignDownloadRequest
-	1,  // 13: File.Ping:output_type -> PingReply
-	3,  // 14: File.CreateFolder:output_type -> CreateFolderReply
-	5,  // 15: File.RenameFile:output_type -> RenameFileReply
-	7,  // 16: File.RenameFolder:output_type -> RenameFolderReply
-	9,  // 17: File.ListFolderContents:output_type -> ListFolderContentsReply
-	12, // 18: File.GetFile:output_type -> FileMetadataReply
-	13, // 19: File.GetFolder:output_type -> FolderMetadataReply
-	15, // 20: File.PresignUpload:output_type -> PresignUploadReply
-	12, // 21: File.ConfirmUpload:output_type -> FileMetadataReply
-	18, // 22: File.PresignDownload:output_type -> PresignDownloadReply
-	13, // [13:23] is the sub-list for method output_type
-	3,  // [3:13] is the sub-list for method input_type
+	19, // 13: File.BatchDownload:input_type -> BatchDownloadRequest
+	1,  // 14: File.Ping:output_type -> PingReply
+	3,  // 15: File.CreateFolder:output_type -> CreateFolderReply
+	5,  // 16: File.RenameFile:output_type -> RenameFileReply
+	7,  // 17: File.RenameFolder:output_type -> RenameFolderReply
+	9,  // 18: File.ListFolderContents:output_type -> ListFolderContentsReply
+	12, // 19: File.GetFile:output_type -> FileMetadataReply
+	13, // 20: File.GetFolder:output_type -> FolderMetadataReply
+	15, // 21: File.PresignUpload:output_type -> PresignUploadReply
+	12, // 22: File.ConfirmUpload:output_type -> FileMetadataReply
+	18, // 23: File.PresignDownload:output_type -> PresignDownloadReply
+	20, // 24: File.BatchDownload:output_type -> BatchDownloadReply
+	14, // [14:25] is the sub-list for method output_type
+	3,  // [3:14] is the sub-list for method input_type
 	3,  // [3:3] is the sub-list for extension type_name
 	3,  // [3:3] is the sub-list for extension extendee
 	0,  // [0:3] is the sub-list for field type_name
@@ -1311,7 +1427,7 @@ func file_file_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_file_proto_rawDesc), len(file_file_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

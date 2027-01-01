@@ -29,6 +29,7 @@ const (
 	File_PresignUpload_FullMethodName      = "/File/PresignUpload"
 	File_ConfirmUpload_FullMethodName      = "/File/ConfirmUpload"
 	File_PresignDownload_FullMethodName    = "/File/PresignDownload"
+	File_BatchDownload_FullMethodName      = "/File/BatchDownload"
 )
 
 // FileClient is the client API for File service.
@@ -45,6 +46,7 @@ type FileClient interface {
 	PresignUpload(ctx context.Context, in *PresignUploadRequest, opts ...grpc.CallOption) (*PresignUploadReply, error)
 	ConfirmUpload(ctx context.Context, in *ConfirmUploadRequest, opts ...grpc.CallOption) (*FileMetadataReply, error)
 	PresignDownload(ctx context.Context, in *PresignDownloadRequest, opts ...grpc.CallOption) (*PresignDownloadReply, error)
+	BatchDownload(ctx context.Context, in *BatchDownloadRequest, opts ...grpc.CallOption) (*BatchDownloadReply, error)
 }
 
 type fileClient struct {
@@ -155,6 +157,16 @@ func (c *fileClient) PresignDownload(ctx context.Context, in *PresignDownloadReq
 	return out, nil
 }
 
+func (c *fileClient) BatchDownload(ctx context.Context, in *BatchDownloadRequest, opts ...grpc.CallOption) (*BatchDownloadReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(BatchDownloadReply)
+	err := c.cc.Invoke(ctx, File_BatchDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // FileServer is the server API for File service.
 // All implementations must embed UnimplementedFileServer
 // for forward compatibility.
@@ -169,6 +181,7 @@ type FileServer interface {
 	PresignUpload(context.Context, *PresignUploadRequest) (*PresignUploadReply, error)
 	ConfirmUpload(context.Context, *ConfirmUploadRequest) (*FileMetadataReply, error)
 	PresignDownload(context.Context, *PresignDownloadRequest) (*PresignDownloadReply, error)
+	BatchDownload(context.Context, *BatchDownloadRequest) (*BatchDownloadReply, error)
 	mustEmbedUnimplementedFileServer()
 }
 
@@ -208,6 +221,9 @@ func (UnimplementedFileServer) ConfirmUpload(context.Context, *ConfirmUploadRequ
 }
 func (UnimplementedFileServer) PresignDownload(context.Context, *PresignDownloadRequest) (*PresignDownloadReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method PresignDownload not implemented")
+}
+func (UnimplementedFileServer) BatchDownload(context.Context, *BatchDownloadRequest) (*BatchDownloadReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method BatchDownload not implemented")
 }
 func (UnimplementedFileServer) mustEmbedUnimplementedFileServer() {}
 func (UnimplementedFileServer) testEmbeddedByValue()              {}
@@ -410,6 +426,24 @@ func _File_PresignDownload_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _File_BatchDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BatchDownloadRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(FileServer).BatchDownload(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: File_BatchDownload_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(FileServer).BatchDownload(ctx, req.(*BatchDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // File_ServiceDesc is the grpc.ServiceDesc for File service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -456,6 +490,10 @@ var File_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PresignDownload",
 			Handler:    _File_PresignDownload_Handler,
+		},
+		{
+			MethodName: "BatchDownload",
+			Handler:    _File_BatchDownload_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
