@@ -173,6 +173,23 @@ export class FileService {
     );
   }
 
+  batchDownload(fileIds: string[]): Observable<PresignDownloadResponse> {
+    return this.http.post<PresignDownloadResponse>(
+      '/api/files/batch-download',
+      { file_ids: fileIds },
+      {
+        headers: this.getHeaders(),
+      },
+    );
+  }
+
+  getDownloadBlobFromUrl(url: string): Observable<Blob> {
+    return this.http.get(url, {
+      responseType: 'blob',
+      withCredentials: false,
+    });
+  }
+
   getStorage(): Observable<StorageMetadata> {
   return this.http.get<StorageMetadata>(
     '/api/users/storage',

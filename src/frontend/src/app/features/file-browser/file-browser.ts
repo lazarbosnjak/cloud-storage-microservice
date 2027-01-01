@@ -34,6 +34,7 @@ export class FileBrowser implements OnInit {
   readonly downloadingFileId = signal<string | null>(null);
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
+  readonly selectedFileIds = signal<Set<string>>(new Set());
 
   readonly storage = signal<StorageMetadata | null>(null);
   readonly storageError = signal('');
@@ -106,6 +107,7 @@ export class FileBrowser implements OnInit {
       this.files.set(response.files ?? []);
       this.folders.set(response.folders ?? []);
       this.path.set(path);
+      this.selectedFileIds.set(new Set());
     } catch (error) {
       this.showError(error);
     } finally {
@@ -352,6 +354,74 @@ export class FileBrowser implements OnInit {
       this.showError(error);
     } finally {
       this.downloadingFileId.set(null);
+    }
+  }
+
+  readonly allFilesSelected = computed(() => {
+    const files = this.files();
+    const selected = this.selectedFileIds();
+    return files.length > 0 && files.every((f) => selected.has(f.id));
+  });
+
+  toggleFileSelection(fileId: string): void {
+    this.selectedFileIds.update((set) => {
+      const next = new Set(set);
+      if (next.has(fileId)) {
+        next.delete(fileId);
+      } else {
+        next.add(fileId);
+      }
+      return next;
+    });
+  }
+
+  toggleSelectAll(): void {
+    if (this.allFilesSelected()) {
+      this.selectedFileIds.set(new Set());
+    } else {
+      this.selectedFileIds.set(new Set(this.files().map((f) => f.id)));
+    }
+  }
+
+  async downloadSelected(): Promise<void> {
+    if (!this.checkSession()) {
+      return;
+    }
+
+    const fileIds = Array.from(this.selectedFileIds());
+    if (fileIds.length === 0) {
+      return;
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      const response = await firstValueFrom(
+        this.fileService.batchDownload(fileIds),
+      );
+
+      const blob = await firstValueFrom(
+        this.fileService.getDownloadBlobFromUrl(response.url),
+      );
+
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = 'files.zip';
+      link.style.display = 'none';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(objectUrl);
+
+      this.selectedFileIds.set(new Set());
+      this.successMessage.set(`Downloaded ${fileIds.length} file(s) as ZIP.`);
+    } catch (error) {
+      this.showError(error);
+    } finally {
+      this.loading.set(false);
     }
   }
 
