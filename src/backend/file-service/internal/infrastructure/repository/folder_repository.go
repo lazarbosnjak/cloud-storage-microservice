@@ -103,7 +103,7 @@ func (r *folderRepository) ListByParentID(
 	ownerID string,
 ) ([]*models.FolderMetadata, error) {
 	cursor, err := r.collection.Find(ctx, bson.M{
-		"ParentId": parentID,
+		"parentId": parentID,
 		"ownerId":  ownerID,
 	})
 	if err != nil {
