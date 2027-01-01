@@ -401,7 +401,10 @@ export class FileBrowser implements OnInit {
       const startResponse = await firstValueFrom(
         this.fileService.startBatchDownload(fileIds),
       );
-      const jobId = startResponse.job_id;
+      const jobId = startResponse.job_id ?? startResponse.jobId;
+      if (!jobId) {
+        throw new Error('No job ID in response');
+      }
 
       let downloadUrl = '';
       while (!downloadUrl) {
