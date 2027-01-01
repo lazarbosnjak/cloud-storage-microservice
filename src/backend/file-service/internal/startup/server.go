@@ -171,6 +171,7 @@ func (s *Server) run() error {
 	)
 	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
+	batchDownloadHandler := file.NewBatchDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
 
 	objectSweeper := sweeper.NewSweeper(
 		fileRepository,
@@ -192,6 +193,7 @@ func (s *Server) run() error {
 			presignUploadHandler,
 			confirmUploadHandler,
 			presignDownloadHandler,
+			batchDownloadHandler,
 		),
 	)
 
