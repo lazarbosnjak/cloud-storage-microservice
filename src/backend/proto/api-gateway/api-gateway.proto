@@ -169,10 +169,16 @@ service ApiGateway {
     };
   }
 
-  rpc BatchDownload (GatewayBatchDownloadRequest) returns (GatewayBatchDownloadReply) {
+  rpc StartBatchDownload (GatewayStartBatchDownloadRequest) returns (GatewayStartBatchDownloadReply) {
     option (google.api.http) = {
       post: "/api/files/batch-download"
       body: "*"
+    };
+  }
+
+  rpc GetBatchDownloadStatus (GatewayGetBatchDownloadStatusRequest) returns (GatewayGetBatchDownloadStatusReply) {
+    option (google.api.http) = {
+      get: "/api/files/batch-download/{job_id}"
     };
   }
 
@@ -349,13 +355,21 @@ message GatewayPresignDownloadReply {
   string expires_at = 2;
 }
 
-message GatewayBatchDownloadRequest {
+message GatewayStartBatchDownloadRequest {
   repeated string file_ids = 1;
 }
 
-message GatewayBatchDownloadReply {
-  string url = 1;
-  string expires_at = 2;
+message GatewayStartBatchDownloadReply {
+  string job_id = 1;
+}
+
+message GatewayGetBatchDownloadStatusRequest {
+  string job_id = 1;
+}
+
+message GatewayGetBatchDownloadStatusReply {
+  string status = 1;
+  string url = 2;
 }
 
 message GatewayCreateGroupRequest {

@@ -45,7 +45,8 @@ const (
 	ApiGateway_PresignUpload_FullMethodName             = "/api_gateway.ApiGateway/PresignUpload"
 	ApiGateway_ConfirmUpload_FullMethodName             = "/api_gateway.ApiGateway/ConfirmUpload"
 	ApiGateway_PresignDownload_FullMethodName           = "/api_gateway.ApiGateway/PresignDownload"
-	ApiGateway_BatchDownload_FullMethodName             = "/api_gateway.ApiGateway/BatchDownload"
+	ApiGateway_StartBatchDownload_FullMethodName        = "/api_gateway.ApiGateway/StartBatchDownload"
+	ApiGateway_GetBatchDownloadStatus_FullMethodName    = "/api_gateway.ApiGateway/GetBatchDownloadStatus"
 	ApiGateway_CreateGroup_FullMethodName               = "/api_gateway.ApiGateway/CreateGroup"
 	ApiGateway_GetAllGroups_FullMethodName              = "/api_gateway.ApiGateway/GetAllGroups"
 	ApiGateway_GetGroup_FullMethodName                  = "/api_gateway.ApiGateway/GetGroup"
@@ -81,7 +82,8 @@ type ApiGatewayClient interface {
 	PresignUpload(ctx context.Context, in *GatewayPresignUploadRequest, opts ...grpc.CallOption) (*GatewayPresignUploadReply, error)
 	ConfirmUpload(ctx context.Context, in *GatewayConfirmUploadRequest, opts ...grpc.CallOption) (*GatewayFileMetadataReply, error)
 	PresignDownload(ctx context.Context, in *GatewayPresignDownloadRequest, opts ...grpc.CallOption) (*GatewayPresignDownloadReply, error)
-	BatchDownload(ctx context.Context, in *GatewayBatchDownloadRequest, opts ...grpc.CallOption) (*GatewayBatchDownloadReply, error)
+	StartBatchDownload(ctx context.Context, in *GatewayStartBatchDownloadRequest, opts ...grpc.CallOption) (*GatewayStartBatchDownloadReply, error)
+	GetBatchDownloadStatus(ctx context.Context, in *GatewayGetBatchDownloadStatusRequest, opts ...grpc.CallOption) (*GatewayGetBatchDownloadStatusReply, error)
 	CreateGroup(ctx context.Context, in *GatewayCreateGroupRequest, opts ...grpc.CallOption) (*GatewayCreatedGroupReply, error)
 	GetAllGroups(ctx context.Context, in *GatewayGetAllGroupsRequest, opts ...grpc.CallOption) (*GatewayGroupsReply, error)
 	GetGroup(ctx context.Context, in *GatewayGetGroupRequest, opts ...grpc.CallOption) (*GatewayGroupReply, error)
@@ -337,10 +339,20 @@ func (c *apiGatewayClient) PresignDownload(ctx context.Context, in *GatewayPresi
 	return out, nil
 }
 
-func (c *apiGatewayClient) BatchDownload(ctx context.Context, in *GatewayBatchDownloadRequest, opts ...grpc.CallOption) (*GatewayBatchDownloadReply, error) {
+func (c *apiGatewayClient) StartBatchDownload(ctx context.Context, in *GatewayStartBatchDownloadRequest, opts ...grpc.CallOption) (*GatewayStartBatchDownloadReply, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(GatewayBatchDownloadReply)
-	err := c.cc.Invoke(ctx, ApiGateway_BatchDownload_FullMethodName, in, out, cOpts...)
+	out := new(GatewayStartBatchDownloadReply)
+	err := c.cc.Invoke(ctx, ApiGateway_StartBatchDownload_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *apiGatewayClient) GetBatchDownloadStatus(ctx context.Context, in *GatewayGetBatchDownloadStatusRequest, opts ...grpc.CallOption) (*GatewayGetBatchDownloadStatusReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GatewayGetBatchDownloadStatusReply)
+	err := c.cc.Invoke(ctx, ApiGateway_GetBatchDownloadStatus_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -425,7 +437,8 @@ type ApiGatewayServer interface {
 	PresignUpload(context.Context, *GatewayPresignUploadRequest) (*GatewayPresignUploadReply, error)
 	ConfirmUpload(context.Context, *GatewayConfirmUploadRequest) (*GatewayFileMetadataReply, error)
 	PresignDownload(context.Context, *GatewayPresignDownloadRequest) (*GatewayPresignDownloadReply, error)
-	BatchDownload(context.Context, *GatewayBatchDownloadRequest) (*GatewayBatchDownloadReply, error)
+	StartBatchDownload(context.Context, *GatewayStartBatchDownloadRequest) (*GatewayStartBatchDownloadReply, error)
+	GetBatchDownloadStatus(context.Context, *GatewayGetBatchDownloadStatusRequest) (*GatewayGetBatchDownloadStatusReply, error)
 	CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error)
 	GetAllGroups(context.Context, *GatewayGetAllGroupsRequest) (*GatewayGroupsReply, error)
 	GetGroup(context.Context, *GatewayGetGroupRequest) (*GatewayGroupReply, error)
@@ -513,8 +526,11 @@ func (UnimplementedApiGatewayServer) ConfirmUpload(context.Context, *GatewayConf
 func (UnimplementedApiGatewayServer) PresignDownload(context.Context, *GatewayPresignDownloadRequest) (*GatewayPresignDownloadReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method PresignDownload not implemented")
 }
-func (UnimplementedApiGatewayServer) BatchDownload(context.Context, *GatewayBatchDownloadRequest) (*GatewayBatchDownloadReply, error) {
-	return nil, status.Error(codes.Unimplemented, "method BatchDownload not implemented")
+func (UnimplementedApiGatewayServer) StartBatchDownload(context.Context, *GatewayStartBatchDownloadRequest) (*GatewayStartBatchDownloadReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartBatchDownload not implemented")
+}
+func (UnimplementedApiGatewayServer) GetBatchDownloadStatus(context.Context, *GatewayGetBatchDownloadStatusRequest) (*GatewayGetBatchDownloadStatusReply, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetBatchDownloadStatus not implemented")
 }
 func (UnimplementedApiGatewayServer) CreateGroup(context.Context, *GatewayCreateGroupRequest) (*GatewayCreatedGroupReply, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateGroup not implemented")
@@ -984,20 +1000,38 @@ func _ApiGateway_PresignDownload_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
-func _ApiGateway_BatchDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(GatewayBatchDownloadRequest)
+func _ApiGateway_StartBatchDownload_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayStartBatchDownloadRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(ApiGatewayServer).BatchDownload(ctx, in)
+		return srv.(ApiGatewayServer).StartBatchDownload(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: ApiGateway_BatchDownload_FullMethodName,
+		FullMethod: ApiGateway_StartBatchDownload_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(ApiGatewayServer).BatchDownload(ctx, req.(*GatewayBatchDownloadRequest))
+		return srv.(ApiGatewayServer).StartBatchDownload(ctx, req.(*GatewayStartBatchDownloadRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ApiGateway_GetBatchDownloadStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GatewayGetBatchDownloadStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ApiGatewayServer).GetBatchDownloadStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ApiGateway_GetBatchDownloadStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ApiGatewayServer).GetBatchDownloadStatus(ctx, req.(*GatewayGetBatchDownloadStatusRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -1196,8 +1230,12 @@ var ApiGateway_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _ApiGateway_PresignDownload_Handler,
 		},
 		{
-			MethodName: "BatchDownload",
-			Handler:    _ApiGateway_BatchDownload_Handler,
+			MethodName: "StartBatchDownload",
+			Handler:    _ApiGateway_StartBatchDownload_Handler,
+		},
+		{
+			MethodName: "GetBatchDownloadStatus",
+			Handler:    _ApiGateway_GetBatchDownloadStatus_Handler,
 		},
 		{
 			MethodName: "CreateGroup",
