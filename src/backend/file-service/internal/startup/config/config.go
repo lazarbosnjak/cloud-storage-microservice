@@ -48,8 +48,9 @@ type Config struct {
 	SiloUploadURLTTL   time.Duration
 	SiloDownloadURLTTL time.Duration
 
-	SweeperEnabled  bool
-	SweeperInterval time.Duration
+	SweeperEnabled      bool
+	SweeperInterval     time.Duration
+	SweeperOrphanMinAge time.Duration
 }
 
 func NewConfig() (*Config, error) {
@@ -93,7 +94,8 @@ func NewConfig() (*Config, error) {
 		SiloUploadURLTTL:   conf.ReadDuration("SILO_UPLOAD_URL_TTL"),
 		SiloDownloadURLTTL: conf.ReadDuration("SILO_DOWNLOAD_URL_TTL"),
 
-		SweeperEnabled:  conf.ReadBool("SWEEPER_ENABLED"),
-		SweeperInterval: conf.ReadDuration("SWEEPER_INTERVAL"),
+		SweeperEnabled:      conf.ReadBool("SWEEPER_ENABLED"),
+		SweeperInterval:     conf.ReadDuration("SWEEPER_INTERVAL"),
+		SweeperOrphanMinAge: conf.ReadDuration("SWEEPER_ORPHAN_MIN_AGE"),
 	}, nil
 }

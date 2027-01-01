@@ -132,7 +132,12 @@ func (s *SiloClient) Stat(ctx context.Context, key string) (*models.ObjectInfo, 
 		}
 		return nil, fmt.Errorf("stat object: %w", err)
 	}
-	return &models.ObjectInfo{Size: uint64(info.Size), ContentType: info.ContentType, Etag: info.ETag}, nil
+	return &models.ObjectInfo{
+		Size:         uint64(info.Size),
+		ContentType:  info.ContentType,
+		Etag:         info.ETag,
+		LastModified: info.LastModified,
+	}, nil
 }
 
 func (s *SiloClient) PresignDownload(

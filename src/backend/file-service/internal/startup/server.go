@@ -178,6 +178,7 @@ func (s *Server) run() error {
 		siloClient,
 		s.config.SweeperInterval,
 		s.config.SweeperEnabled,
+		s.config.SweeperOrphanMinAge,
 	)
 
 	pb.RegisterFileServer(
