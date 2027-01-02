@@ -442,8 +442,9 @@ func (s *Server) StartBatchDownload(
 	result, err := s.batchDownloadHandler.Start(
 		ctx,
 		file.BatchDownloadCommand{
-			FileIDs: req.GetFileIds(),
-			OwnerID: req.GetOwnerId(),
+			FileIDs:   req.GetFileIds(),
+			FolderIDs: req.GetFolderIds(),
+			OwnerID:   req.GetOwnerId(),
 		},
 	)
 	if err != nil {

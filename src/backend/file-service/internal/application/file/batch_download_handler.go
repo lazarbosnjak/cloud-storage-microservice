@@ -23,26 +23,30 @@ type BatchStorage interface {
 }
 
 type BatchDownloadHandler struct {
-	fileRepository repository.FileRepository
-	storage        BatchStorage
-	downloadURLTTL time.Duration
+	fileRepository   repository.FileRepository
+	folderRepository repository.FolderRepository
+	storage          BatchStorage
+	downloadURLTTL   time.Duration
 }
 
 func NewBatchDownloadHandler(
 	fileRepository repository.FileRepository,
+	folderRepository repository.FolderRepository,
 	storage BatchStorage,
 	downloadURLTTL time.Duration,
 ) *BatchDownloadHandler {
 	return &BatchDownloadHandler{
-		fileRepository: fileRepository,
-		storage:        storage,
-		downloadURLTTL: downloadURLTTL,
+		fileRepository:   fileRepository,
+		folderRepository: folderRepository,
+		storage:          storage,
+		downloadURLTTL:   downloadURLTTL,
 	}
 }
 
 type BatchDownloadCommand struct {
-	FileIDs []string
-	OwnerID string
+	FileIDs   []string
+	FolderIDs []string
+	OwnerID   string
 }
 
 type BatchDownloadStartResult struct {
@@ -59,20 +63,63 @@ type batchZipEntry struct {
 	storageKey string
 }
 
+func (h *BatchDownloadHandler) collectFolderEntries(
+	ctx context.Context,
+	folderID, ownerID, prefix string,
+	entries *[]batchZipEntry,
+) error {
+	folder, err := h.folderRepository.GetByID(ctx, folderID)
+	if errors.Is(err, models.ErrResourceNotFound) {
+		return models.ErrResourceNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("get folder: %w", err)
+	}
+	if folder == nil || folder.OwnerID != ownerID {
+		return models.ErrResourceNotFound
+	}
+
+	folderPath := folder.Name
+	if prefix != "" {
+		folderPath = prefix + "/" + folder.Name
+	}
+
+	files, err := h.fileRepository.ListByParentID(ctx, folderID, ownerID)
+	if err != nil {
+		return fmt.Errorf("list files: %w", err)
+	}
+	for _, f := range files {
+		*entries = append(*entries, batchZipEntry{
+			name:       folderPath + "/" + f.Name,
+			storageKey: f.StorageKey,
+		})
+	}
+
+	subfolders, err := h.folderRepository.ListByParentID(ctx, folderID, ownerID)
+	if err != nil {
+		return fmt.Errorf("list subfolders: %w", err)
+	}
+	for _, sf := range subfolders {
+		if err := h.collectFolderEntries(ctx, sf.ID, ownerID, folderPath, entries); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (h *BatchDownloadHandler) Start(ctx context.Context, cmd BatchDownloadCommand) (*BatchDownloadStartResult, error) {
 	ownerID := strings.TrimSpace(cmd.OwnerID)
 	if ownerID == "" {
 		return nil, models.ErrInvalidFileOwner
 	}
-	if len(cmd.FileIDs) == 0 {
-		return nil, models.ErrInvalidFileID
-	}
 
-	entries := make([]batchZipEntry, 0, len(cmd.FileIDs))
+	entries := make([]batchZipEntry, 0, len(cmd.FileIDs)+len(cmd.FolderIDs))
+
 	for _, rawID := range cmd.FileIDs {
 		fileID := strings.TrimSpace(rawID)
 		if fileID == "" {
-			return nil, models.ErrInvalidFileID
+			continue
 		}
 		meta, err := h.fileRepository.GetByID(ctx, fileID)
 		if errors.Is(err, models.ErrResourceNotFound) {
@@ -85,6 +132,20 @@ func (h *BatchDownloadHandler) Start(ctx context.Context, cmd BatchDownloadComma
 			return nil, models.ErrResourceNotFound
 		}
 		entries = append(entries, batchZipEntry{name: meta.Name, storageKey: meta.StorageKey})
+	}
+
+	for _, rawID := range cmd.FolderIDs {
+		folderID := strings.TrimSpace(rawID)
+		if folderID == "" {
+			continue
+		}
+		if err := h.collectFolderEntries(ctx, folderID, ownerID, "", &entries); err != nil {
+			return nil, err
+		}
+	}
+
+	if len(entries) == 0 {
+		return nil, models.ErrInvalidFileID
 	}
 
 	idBytes := make([]byte, 16)
