@@ -318,13 +318,14 @@ func (s *Server) StartBatchDownload(
 		return nil, err
 	}
 
-	if req == nil || len(req.GetFileIds()) == 0 {
-		return nil, status.Error(codes.InvalidArgument, "file ids are required")
+	if req == nil || (len(req.GetFileIds()) == 0 && len(req.GetFolderIds()) == 0) {
+		return nil, status.Error(codes.InvalidArgument, "file ids or folder ids are required")
 	}
 
 	result, err := s.Handlers.FileHandler.StartBatchDownload(
 		ctx,
 		req.GetFileIds(),
+		req.GetFolderIds(),
 		ownerID,
 	)
 	if err != nil {

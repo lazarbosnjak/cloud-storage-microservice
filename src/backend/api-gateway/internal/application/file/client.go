@@ -88,6 +88,6 @@ type Client interface {
 	PresignUpload(ctx context.Context, input PresignUploadInput, ownerID string) (*PresignUploadResult, error)
 	ConfirmUpload(ctx context.Context, input ConfirmUploadInput, ownerID string) (*FileMetadata, error)
 	PresignDownload(ctx context.Context, id string, ownerID string) (*DownloadResult, error)
-	StartBatchDownload(ctx context.Context, fileIDs []string, ownerID string) (*BatchDownloadStartResult, error)
+	StartBatchDownload(ctx context.Context, fileIDs []string, folderIDs []string, ownerID string) (*BatchDownloadStartResult, error)
 	GetBatchDownloadStatus(ctx context.Context, jobID, ownerID string) (*BatchDownloadStatusResult, error)
 }

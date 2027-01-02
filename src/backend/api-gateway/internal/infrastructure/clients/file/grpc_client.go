@@ -246,11 +246,13 @@ func (c *GRPCClient) PresignDownload(
 func (c *GRPCClient) StartBatchDownload(
 	ctx context.Context,
 	fileIDs []string,
+	folderIDs []string,
 	ownerID string,
 ) (*appfile.BatchDownloadStartResult, error) {
 	reply, err := c.client.StartBatchDownload(ctx, &filePb.StartBatchDownloadRequest{
-		FileIds: fileIDs,
-		OwnerId: ownerID,
+		FileIds:   fileIDs,
+		FolderIds: folderIDs,
+		OwnerId:   ownerID,
 	})
 	if err != nil {
 		c.logger.Error("start batch download failed", "error", err)

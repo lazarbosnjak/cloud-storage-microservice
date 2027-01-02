@@ -357,6 +357,7 @@ message GatewayPresignDownloadReply {
 
 message GatewayStartBatchDownloadRequest {
   repeated string file_ids = 1;
+  repeated string folder_ids = 2;
 }
 
 message GatewayStartBatchDownloadReply {

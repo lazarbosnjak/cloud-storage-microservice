@@ -36,8 +36,8 @@ func (h *Handler) PresignDownload(ctx context.Context, id string, ownerID string
 	return h.client.PresignDownload(ctx, id, ownerID)
 }
 
-func (h *Handler) StartBatchDownload(ctx context.Context, fileIDs []string, ownerID string) (*appfile.BatchDownloadStartResult, error) {
-	return h.client.StartBatchDownload(ctx, fileIDs, ownerID)
+func (h *Handler) StartBatchDownload(ctx context.Context, fileIDs []string, folderIDs []string, ownerID string) (*appfile.BatchDownloadStartResult, error) {
+	return h.client.StartBatchDownload(ctx, fileIDs, folderIDs, ownerID)
 }
 
 func (h *Handler) GetBatchDownloadStatus(ctx context.Context, jobID, ownerID string) (*appfile.BatchDownloadStatusResult, error) {

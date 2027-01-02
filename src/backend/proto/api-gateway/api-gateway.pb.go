@@ -1527,6 +1527,7 @@ func (x *GatewayPresignDownloadReply) GetExpiresAt() string {
 type GatewayStartBatchDownloadRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FileIds       []string               `protobuf:"bytes,1,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
+	FolderIds     []string               `protobuf:"bytes,2,rep,name=folder_ids,json=folderIds,proto3" json:"folder_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1564,6 +1565,13 @@ func (*GatewayStartBatchDownloadRequest) Descriptor() ([]byte, []int) {
 func (x *GatewayStartBatchDownloadRequest) GetFileIds() []string {
 	if x != nil {
 		return x.FileIds
+	}
+	return nil
+}
+
+func (x *GatewayStartBatchDownloadRequest) GetFolderIds() []string {
+	if x != nil {
+		return x.FolderIds
 	}
 	return nil
 }
@@ -2254,9 +2262,11 @@ const file_api_gateway_proto_rawDesc = "" +
 	"\x1bGatewayPresignDownloadReply\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt\"=\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"\\\n" +
 	" GatewayStartBatchDownloadRequest\x12\x19\n" +
-	"\bfile_ids\x18\x01 \x03(\tR\afileIds\"7\n" +
+	"\bfile_ids\x18\x01 \x03(\tR\afileIds\x12\x1d\n" +
+	"\n" +
+	"folder_ids\x18\x02 \x03(\tR\tfolderIds\"7\n" +
 	"\x1eGatewayStartBatchDownloadReply\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"=\n" +
 	"$GatewayGetBatchDownloadStatusRequest\x12\x15\n" +
