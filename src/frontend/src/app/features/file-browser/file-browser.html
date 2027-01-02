@@ -305,7 +305,7 @@
 
                 <div class="flex flex-wrap gap-2">
 
-                  @if (isTextFile(file) || isImageFile(file)) {
+                  @if (isTextFile(file) || isImageFile(file) || isPdfFile(file)) {
                     <button
                       type="button"
                       (click)="previewFile(file)"
@@ -376,6 +376,8 @@
       <div class="p-4 overflow-auto flex-1">
         @if (previewType() === 'image') {
           <img [src]="previewImageUrl()" [alt]="previewFileName()" class="max-w-full max-h-[60vh] mx-auto" />
+        } @else if (previewType() === 'pdf') {
+          <iframe [src]="previewImageUrl()" class="w-full h-[60vh] border-0"></iframe>
         } @else {
           <pre class="text-sm font-mono whitespace-pre-wrap break-words">{{ previewContent() }}</pre>
         }

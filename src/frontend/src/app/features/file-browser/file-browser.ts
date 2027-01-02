@@ -39,7 +39,7 @@ export class FileBrowser implements OnInit {
   readonly previewContent = signal('');
   readonly previewFileName = signal('');
   readonly showPreview = signal(false);
-  readonly previewType = signal<'text' | 'image'>('text');
+  readonly previewType = signal<'text' | 'image' | 'pdf'>('text');
   readonly previewImageUrl = signal('');
 
   readonly storage = signal<StorageMetadata | null>(null);
@@ -473,6 +473,13 @@ export class FileBrowser implements OnInit {
     }
   }
 
+  isPdfFile(file: FileMetadata): boolean {
+    const contentType = (file.contentType || '').toLowerCase();
+    if (contentType === 'application/pdf') return true;
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    return ext === 'pdf';
+  }
+
   isImageFile(file: FileMetadata): boolean {
     const contentType = (file.contentType || '').toLowerCase();
     if (contentType.startsWith('image/')) return true;
@@ -521,6 +528,10 @@ export class FileBrowser implements OnInit {
         const objectUrl = URL.createObjectURL(blob);
         this.previewImageUrl.set(objectUrl);
         this.previewType.set('image');
+      } else if (this.isPdfFile(file)) {
+        const objectUrl = URL.createObjectURL(blob);
+        this.previewImageUrl.set(objectUrl);
+        this.previewType.set('pdf');
       } else {
         const text = await blob.text();
         this.previewContent.set(text);
