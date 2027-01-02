@@ -1,8 +1,10 @@
 package config
 
 import (
-	"auth-service/internal/domain"
 	"time"
+
+	"auth-service/internal/domain"
+	configReader "common/config"
 )
 
 type Lockout struct {
@@ -12,39 +14,25 @@ type Lockout struct {
 	ResetWindow  time.Duration
 }
 
-func loadToken(l *loader) domain.Token {
-	t := domain.Token{
-		PrivateKeyPath:     l.required("JWT_PRIVATE_KEY_PATH"),
-		KeyID:              l.str("JWT_KEY_ID", "dev-1"),
-		Issuer:             l.str("JWT_ISSUER", "auth-service"),
-		Audience:           l.str("JWT_AUDIENCE", "pouch"),
-		AccessTTL:          l.duration("ACCESS_TOKEN_TTL", 10*time.Minute),
-		RefreshIdleTTL:     l.duration("REFRESH_TOKEN_IDLE_TTL", 168*time.Hour),
-		RefreshAbsoluteTTL: l.duration("REFRESH_TOKEN_ABSOLUTE_TTL", 720*time.Hour),
-		RefreshReuseGrace:  l.duration("REFRESH_REUSE_GRACE", 10*time.Second),
-		CleanupInterval:    l.duration("REFRESH_CLEANUP_INTERVAL", time.Hour),
+func loadToken(conf *configReader.CommonConfigHelper) domain.Token {
+	return domain.Token{
+		PrivateKeyPath:     conf.ReadString("JWT_PRIVATE_KEY_PATH"),
+		KeyID:              conf.ReadString("JWT_KEY_ID"),
+		Issuer:             conf.ReadString("JWT_ISSUER"),
+		Audience:           conf.ReadString("JWT_AUDIENCE"),
+		AccessTTL:          conf.ReadDuration("ACCESS_TOKEN_TTL"),
+		RefreshIdleTTL:     conf.ReadDuration("REFRESH_TOKEN_IDLE_TTL"),
+		RefreshAbsoluteTTL: conf.ReadDuration("REFRESH_TOKEN_ABSOLUTE_TTL"),
+		RefreshReuseGrace:  conf.ReadDuration("REFRESH_REUSE_GRACE"),
+		CleanupInterval:    conf.ReadDuration("REFRESH_CLEANUP_INTERVAL"),
 	}
-
-	if t.RefreshIdleTTL > t.RefreshAbsoluteTTL {
-		l.fail("REFRESH_TOKEN_IDLE_TTL must not exceed REFRESH_TOKEN_ABSOLUTE_TTL")
-	}
-
-	return t
 }
 
-func loadLockout(l *loader) Lockout {
-	lo := Lockout{
-		Treshold:     l.integer("LOCKOUT_TRESHOLD", 5),
-		BaseDuration: l.duration("LOCKOUT_BASE_DURATION", time.Minute),
-		MaxDuration:  l.duration("LOCKOUT_MAX_DURATION", 15*time.Minute),
-		ResetWindow:  l.duration("LOCKOUT_RESET_WINDOW", 15*time.Minute),
+func loadLockout(conf *configReader.CommonConfigHelper) Lockout {
+	return Lockout{
+		Treshold:     conf.ReadInteger("LOCKOUT_TRESHOLD"),
+		BaseDuration: conf.ReadDuration("LOCKOUT_BASE_DURATION"),
+		MaxDuration:  conf.ReadDuration("LOCKOUT_MAX_DURATION"),
+		ResetWindow:  conf.ReadDuration("LOCKOUT_RESET_WINDOW"),
 	}
-	if lo.Treshold < 1 {
-		l.fail("LOCKOUT_TRESHOLD must be at least 1")
-	}
-	if lo.BaseDuration > lo.MaxDuration {
-		l.fail("LOCKOUT_BASE_DURATION must not exceed LOCKOUT_MAX_DURATION")
-	}
-
-	return lo
 }

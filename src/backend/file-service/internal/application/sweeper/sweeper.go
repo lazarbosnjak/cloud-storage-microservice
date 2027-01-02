@@ -4,6 +4,8 @@ import (
 	"context"
 	"log/slog"
 	"time"
+
+	"file-service/internal/domain/models"
 )
 
 type StorageKeysProvider interface {
@@ -13,13 +15,15 @@ type StorageKeysProvider interface {
 type ObjectStore interface {
 	ListObjects(ctx context.Context) ([]string, error)
 	DeleteObject(ctx context.Context, key string) error
+	Stat(ctx context.Context, key string) (*models.ObjectInfo, error)
 }
 
 type Sweeper struct {
-	storageKeys StorageKeysProvider
-	objectStore ObjectStore
-	interval    time.Duration
-	enabled     bool
+	storageKeys  StorageKeysProvider
+	objectStore  ObjectStore
+	interval     time.Duration
+	enabled      bool
+	orphanMinAge time.Duration
 }
 
 func NewSweeper(
@@ -27,12 +31,14 @@ func NewSweeper(
 	objectStore ObjectStore,
 	interval time.Duration,
 	enabled bool,
+	orphanMinAge time.Duration,
 ) *Sweeper {
 	return &Sweeper{
-		storageKeys: storageKeys,
-		objectStore: objectStore,
-		interval:    interval,
-		enabled:     enabled,
+		storageKeys:  storageKeys,
+		objectStore:  objectStore,
+		interval:     interval,
+		enabled:      enabled,
+		orphanMinAge: orphanMinAge,
 	}
 }
 
@@ -42,7 +48,7 @@ func (s *Sweeper) Run(ctx context.Context) {
 		return
 	}
 
-	slog.Info("sweeper started", "interval", s.interval)
+	slog.Info("sweeper started", "interval", s.interval, "orphanMinAge", s.orphanMinAge)
 
 	ticker := time.NewTicker(s.interval)
 	defer ticker.Stop()
@@ -84,6 +90,14 @@ func (s *Sweeper) runOnce(ctx context.Context) {
 	var orphans []string
 	for _, key := range siloKeys {
 		if _, exists := mongoKeySet[key]; !exists {
+			info, err := s.objectStore.Stat(ctx, key)
+			if err != nil {
+				slog.Warn("sweeper: failed to stat orphan candidate", "key", key, "error", err)
+				continue
+			}
+			if time.Since(info.LastModified) < s.orphanMinAge {
+				continue
+			}
 			orphans = append(orphans, key)
 		}
 	}
@@ -104,8 +118,6 @@ func (s *Sweeper) runOnce(ctx context.Context) {
 			"count", len(missing),
 			"keys", missing,
 		)
-		// TODO: emit notification event notifying user that their file is corrupted or gone.
-		// Hopefully this never happens :)
 	}
 
 	for _, key := range orphans {

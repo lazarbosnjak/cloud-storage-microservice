@@ -1,11 +1,13 @@
 package config
 
+import configReader "common/config"
+
 type cassandra struct {
 	Addr string
 }
 
-func newCassandraConfig() *cassandra {
+func newCassandraConfig(conf *configReader.CommonConfigHelper) *cassandra {
 	return &cassandra{
-		Addr: getString("CASSANDRA_ADDR"),
+		Addr: conf.ReadString("CASSANDRA_ADDR"),
 	}
 }

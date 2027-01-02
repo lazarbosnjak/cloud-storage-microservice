@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 
 import { FileMetadata } from '../models/file-metadata';
+import { authInterceptor } from '../interceptors/auth.interceptor';
 import { FileService, PresignDownloadResponse } from './file';
 
 describe('FileService', () => {
@@ -11,7 +13,11 @@ describe('FileService', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(withInterceptors([authInterceptor])),
+        provideHttpClientTesting(),
+      ],
     });
 
     service = TestBed.inject(FileService);
@@ -98,5 +104,30 @@ describe('FileService', () => {
     request.flush(response);
 
     expect(result).toEqual(response);
+  });
+
+  it('downloads the presigned file as a blob without credentials', () => {
+    let result: Blob | undefined;
+
+    service.getDownloadBlob('file-1').subscribe((value) => {
+      result = value;
+    });
+
+    const presign = httpMock.expectOne('/api/files/file-1/download');
+    presign.flush({
+      url: 'https://storage.example/download',
+      expiresAt: '2026-01-01T00:02:00Z',
+    });
+
+    const download = httpMock.expectOne('https://storage.example/download');
+    expect(download.request.method).toBe('GET');
+    expect(download.request.responseType).toBe('blob');
+    expect(download.request.withCredentials).toBe(false);
+    expect(download.request.headers.get('Authorization')).toBeNull();
+
+    const blob = new Blob(['hello'], { type: 'text/plain' });
+    download.flush(blob);
+
+    expect(result).toEqual(blob);
   });
 });

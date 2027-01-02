@@ -39,6 +39,8 @@ services:
     depends_on:
       postgres-auth-service:
         condition: service_healthy
+      auth-service-mailhog:
+        condition: service_healthy
     secrets:
       - jwt_private_key
       - source: tls_ca
@@ -55,6 +57,11 @@ services:
     container_name: auth-service-mailhog
     ports:
       - "${AUTH_SERVICE_MAILHOG_UI_PORT}:${AUTH_SERVICE_MAILHOG_UI_PORT}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8025"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
 
   user-service:
     image: user-service

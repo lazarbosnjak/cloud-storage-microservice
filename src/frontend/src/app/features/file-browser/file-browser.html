@@ -41,6 +41,14 @@
 
         <button
           type="button"
+          (click)="downloadSelected()"
+          [disabled]="loading() || (selectedFileIds().size === 0 && selectedFolderIds().size === 0)"
+          class="bg-green-600 text-white px-4 py-2 rounded disabled:opacity-50">
+          Download Selected ({{ selectedFileIds().size + selectedFolderIds().size }})
+        </button>
+
+        <button
+          type="button"
           (click)="signOut()"
           class="border border-red-500 text-red-600 px-4 py-2 rounded">
           Sign Out
@@ -162,6 +170,14 @@
         <thead class="bg-brand-primary text-white">
 
           <tr>
+            <th class="p-3 w-10">
+              <input
+                type="checkbox"
+                [checked]="allSelected()"
+                (change)="toggleSelectAll()"
+                class="cursor-pointer"
+              />
+            </th>
             <th class="p-3">Name</th>
             <th class="p-3">Type</th>
             <th class="p-3">Size (bytes)</th>
@@ -180,6 +196,15 @@
           @for (folder of folders(); track folder.id) {
 
             <tr class="border-b hover:bg-gray-100">
+
+              <td class="p-3">
+                <input
+                  type="checkbox"
+                  [checked]="selectedFolderIds().has(folder.id)"
+                  (change)="toggleFolderSelection(folder.id)"
+                  class="cursor-pointer"
+                />
+              </td>
 
               <td class="p-3">
 
@@ -236,6 +261,15 @@
             <tr class="border-b hover:bg-gray-100">
 
               <td class="p-3">
+                <input
+                  type="checkbox"
+                  [checked]="selectedFileIds().has(file.id)"
+                  (change)="toggleFileSelection(file.id)"
+                  class="cursor-pointer"
+                />
+              </td>
+
+              <td class="p-3">
                 {{ file.name }}
               </td>
 
@@ -271,6 +305,16 @@
 
                 <div class="flex flex-wrap gap-2">
 
+                  @if (isTextFile(file) || isImageFile(file) || isPdfFile(file)) {
+                    <button
+                      type="button"
+                      (click)="previewFile(file)"
+                      [disabled]="loading() || downloadingFileId() !== null"
+                      class="border border-blue-500 text-blue-600 px-3 py-1 rounded disabled:opacity-50">
+                      Preview
+                    </button>
+                  }
+
                   <button
                     type="button"
                     (click)="downloadFile(file)"
@@ -299,7 +343,7 @@
 
             <tr>
 
-              <td colspan="9" class="p-6 text-center">
+              <td colspan="10" class="p-6 text-center">
                 This folder is empty.
               </td>
 
@@ -316,3 +360,28 @@
   }
 
 </div>
+
+@if (showPreview()) {
+  <div class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" (click)="closePreview()">
+    <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-[80vh] flex flex-col" (click)="$event.stopPropagation()">
+      <div class="flex justify-between items-center p-4 border-b">
+        <h2 class="text-lg font-semibold">{{ previewFileName() }}</h2>
+        <button
+          type="button"
+          (click)="closePreview()"
+          class="text-gray-500 hover:text-gray-700 text-2xl leading-none">
+          &times;
+        </button>
+      </div>
+      <div class="p-4 overflow-auto flex-1">
+        @if (previewType() === 'image') {
+          <img [src]="previewImageUrl()" [alt]="previewFileName()" class="max-w-full max-h-[60vh] mx-auto" />
+        } @else if (previewType() === 'pdf') {
+          <iframe [src]="previewImageUrl()" class="w-full h-[60vh] border-0"></iframe>
+        } @else {
+          <pre class="text-sm font-mono whitespace-pre-wrap break-words">{{ previewContent() }}</pre>
+        }
+      </div>
+    </div>
+  </div>
+}

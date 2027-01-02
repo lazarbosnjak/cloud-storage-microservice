@@ -35,3 +35,11 @@ func (h *Handler) ConfirmUpload(ctx context.Context, input appfile.ConfirmUpload
 func (h *Handler) PresignDownload(ctx context.Context, id string, ownerID string) (*appfile.DownloadResult, error) {
 	return h.client.PresignDownload(ctx, id, ownerID)
 }
+
+func (h *Handler) StartBatchDownload(ctx context.Context, fileIDs []string, folderIDs []string, ownerID string) (*appfile.BatchDownloadStartResult, error) {
+	return h.client.StartBatchDownload(ctx, fileIDs, folderIDs, ownerID)
+}
+
+func (h *Handler) GetBatchDownloadStatus(ctx context.Context, jobID, ownerID string) (*appfile.BatchDownloadStatusResult, error) {
+	return h.client.GetBatchDownloadStatus(ctx, jobID, ownerID)
+}

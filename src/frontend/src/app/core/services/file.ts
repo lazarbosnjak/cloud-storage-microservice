@@ -162,6 +162,43 @@ export class FileService {
     );
   }
 
+  getDownloadBlob(fileId: string): Observable<Blob> {
+    return this.getDownloadUrl(fileId).pipe(
+      switchMap((response) =>
+        this.http.get(response.url, {
+          responseType: 'blob',
+          withCredentials: false,
+        }),
+      ),
+    );
+  }
+
+  startBatchDownload(fileIds: string[], folderIds: string[]): Observable<{ job_id?: string; jobId?: string }> {
+    return this.http.post<{ job_id?: string; jobId?: string }>(
+      '/api/files/batch-download',
+      { file_ids: fileIds, folder_ids: folderIds },
+      {
+        headers: this.getHeaders(),
+      },
+    );
+  }
+
+  getBatchDownloadStatus(jobId: string): Observable<{ status: string; url: string }> {
+    return this.http.get<{ status: string; url: string }>(
+      `/api/files/batch-download/${encodeURIComponent(jobId)}`,
+      {
+        headers: this.getHeaders(),
+      },
+    );
+  }
+
+  getDownloadBlobFromUrl(url: string): Observable<Blob> {
+    return this.http.get(url, {
+      responseType: 'blob',
+      withCredentials: false,
+    });
+  }
+
   getStorage(): Observable<StorageMetadata> {
   return this.http.get<StorageMetadata>(
     '/api/users/storage',

@@ -1129,6 +1129,214 @@ func (x *PresignDownloadReply) GetExpiresAt() string {
 	return ""
 }
 
+type StartBatchDownloadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FileIds       []string               `protobuf:"bytes,1,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
+	FolderIds     []string               `protobuf:"bytes,2,rep,name=folder_ids,json=folderIds,proto3" json:"folder_ids,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,3,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartBatchDownloadRequest) Reset() {
+	*x = StartBatchDownloadRequest{}
+	mi := &file_file_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartBatchDownloadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartBatchDownloadRequest) ProtoMessage() {}
+
+func (x *StartBatchDownloadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartBatchDownloadRequest.ProtoReflect.Descriptor instead.
+func (*StartBatchDownloadRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *StartBatchDownloadRequest) GetFileIds() []string {
+	if x != nil {
+		return x.FileIds
+	}
+	return nil
+}
+
+func (x *StartBatchDownloadRequest) GetFolderIds() []string {
+	if x != nil {
+		return x.FolderIds
+	}
+	return nil
+}
+
+func (x *StartBatchDownloadRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type StartBatchDownloadReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *StartBatchDownloadReply) Reset() {
+	*x = StartBatchDownloadReply{}
+	mi := &file_file_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *StartBatchDownloadReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*StartBatchDownloadReply) ProtoMessage() {}
+
+func (x *StartBatchDownloadReply) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use StartBatchDownloadReply.ProtoReflect.Descriptor instead.
+func (*StartBatchDownloadReply) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *StartBatchDownloadReply) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+type GetBatchDownloadStatusRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	JobId         string                 `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	OwnerId       string                 `protobuf:"bytes,2,opt,name=owner_id,json=ownerId,proto3" json:"owner_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBatchDownloadStatusRequest) Reset() {
+	*x = GetBatchDownloadStatusRequest{}
+	mi := &file_file_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBatchDownloadStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBatchDownloadStatusRequest) ProtoMessage() {}
+
+func (x *GetBatchDownloadStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBatchDownloadStatusRequest.ProtoReflect.Descriptor instead.
+func (*GetBatchDownloadStatusRequest) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *GetBatchDownloadStatusRequest) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *GetBatchDownloadStatusRequest) GetOwnerId() string {
+	if x != nil {
+		return x.OwnerId
+	}
+	return ""
+}
+
+type GetBatchDownloadStatusReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	Url           string                 `protobuf:"bytes,2,opt,name=url,proto3" json:"url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetBatchDownloadStatusReply) Reset() {
+	*x = GetBatchDownloadStatusReply{}
+	mi := &file_file_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetBatchDownloadStatusReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetBatchDownloadStatusReply) ProtoMessage() {}
+
+func (x *GetBatchDownloadStatusReply) ProtoReflect() protoreflect.Message {
+	mi := &file_file_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetBatchDownloadStatusReply.ProtoReflect.Descriptor instead.
+func (*GetBatchDownloadStatusReply) Descriptor() ([]byte, []int) {
+	return file_file_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *GetBatchDownloadStatusReply) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *GetBatchDownloadStatusReply) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
 var File_file_proto protoreflect.FileDescriptor
 
 const file_file_proto_rawDesc = "" +
@@ -1218,7 +1426,20 @@ const file_file_proto_rawDesc = "" +
 	"\x14PresignDownloadReply\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x02 \x01(\tR\texpiresAt2\xd2\x04\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\"p\n" +
+	"\x19StartBatchDownloadRequest\x12\x19\n" +
+	"\bfile_ids\x18\x01 \x03(\tR\afileIds\x12\x1d\n" +
+	"\n" +
+	"folder_ids\x18\x02 \x03(\tR\tfolderIds\x12\x19\n" +
+	"\bowner_id\x18\x03 \x01(\tR\aownerId\"0\n" +
+	"\x17StartBatchDownloadReply\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"Q\n" +
+	"\x1dGetBatchDownloadStatusRequest\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x19\n" +
+	"\bowner_id\x18\x02 \x01(\tR\aownerId\"G\n" +
+	"\x1bGetBatchDownloadStatusReply\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\x12\x10\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url2\xfa\x05\n" +
 	"\x04File\x12\"\n" +
 	"\x04Ping\x12\f.PingRequest\x1a\n" +
 	".PingReply\"\x00\x12:\n" +
@@ -1231,7 +1452,9 @@ const file_file_proto_rawDesc = "" +
 	"\tGetFolder\x12\x11.GetFolderRequest\x1a\x14.FolderMetadataReply\"\x00\x12=\n" +
 	"\rPresignUpload\x12\x15.PresignUploadRequest\x1a\x13.PresignUploadReply\"\x00\x12<\n" +
 	"\rConfirmUpload\x12\x15.ConfirmUploadRequest\x1a\x12.FileMetadataReply\"\x00\x12C\n" +
-	"\x0fPresignDownload\x12\x17.PresignDownloadRequest\x1a\x15.PresignDownloadReply\"\x00B\fZ\n" +
+	"\x0fPresignDownload\x12\x17.PresignDownloadRequest\x1a\x15.PresignDownloadReply\"\x00\x12L\n" +
+	"\x12StartBatchDownload\x12\x1a.StartBatchDownloadRequest\x1a\x18.StartBatchDownloadReply\"\x00\x12X\n" +
+	"\x16GetBatchDownloadStatus\x12\x1e.GetBatchDownloadStatusRequest\x1a\x1c.GetBatchDownloadStatusReply\"\x00B\fZ\n" +
 	"proto/fileb\x06proto3"
 
 var (
@@ -1246,33 +1469,37 @@ func file_file_proto_rawDescGZIP() []byte {
 	return file_file_proto_rawDescData
 }
 
-var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
+var file_file_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_file_proto_goTypes = []any{
-	(*PingRequest)(nil),               // 0: PingRequest
-	(*PingReply)(nil),                 // 1: PingReply
-	(*CreateFolderRequest)(nil),       // 2: CreateFolderRequest
-	(*CreateFolderReply)(nil),         // 3: CreateFolderReply
-	(*RenameFileRequest)(nil),         // 4: RenameFileRequest
-	(*RenameFileReply)(nil),           // 5: RenameFileReply
-	(*RenameFolderRequest)(nil),       // 6: RenameFolderRequest
-	(*RenameFolderReply)(nil),         // 7: RenameFolderReply
-	(*ListFolderContentsRequest)(nil), // 8: ListFolderContentsRequest
-	(*ListFolderContentsReply)(nil),   // 9: ListFolderContentsReply
-	(*GetFileRequest)(nil),            // 10: GetFileRequest
-	(*GetFolderRequest)(nil),          // 11: GetFolderRequest
-	(*FileMetadataReply)(nil),         // 12: FileMetadataReply
-	(*FolderMetadataReply)(nil),       // 13: FolderMetadataReply
-	(*PresignUploadRequest)(nil),      // 14: PresignUploadRequest
-	(*PresignUploadReply)(nil),        // 15: PresignUploadReply
-	(*ConfirmUploadRequest)(nil),      // 16: ConfirmUploadRequest
-	(*PresignDownloadRequest)(nil),    // 17: PresignDownloadRequest
-	(*PresignDownloadReply)(nil),      // 18: PresignDownloadReply
-	nil,                               // 19: PresignUploadReply.HeadersEntry
+	(*PingRequest)(nil),                   // 0: PingRequest
+	(*PingReply)(nil),                     // 1: PingReply
+	(*CreateFolderRequest)(nil),           // 2: CreateFolderRequest
+	(*CreateFolderReply)(nil),             // 3: CreateFolderReply
+	(*RenameFileRequest)(nil),             // 4: RenameFileRequest
+	(*RenameFileReply)(nil),               // 5: RenameFileReply
+	(*RenameFolderRequest)(nil),           // 6: RenameFolderRequest
+	(*RenameFolderReply)(nil),             // 7: RenameFolderReply
+	(*ListFolderContentsRequest)(nil),     // 8: ListFolderContentsRequest
+	(*ListFolderContentsReply)(nil),       // 9: ListFolderContentsReply
+	(*GetFileRequest)(nil),                // 10: GetFileRequest
+	(*GetFolderRequest)(nil),              // 11: GetFolderRequest
+	(*FileMetadataReply)(nil),             // 12: FileMetadataReply
+	(*FolderMetadataReply)(nil),           // 13: FolderMetadataReply
+	(*PresignUploadRequest)(nil),          // 14: PresignUploadRequest
+	(*PresignUploadReply)(nil),            // 15: PresignUploadReply
+	(*ConfirmUploadRequest)(nil),          // 16: ConfirmUploadRequest
+	(*PresignDownloadRequest)(nil),        // 17: PresignDownloadRequest
+	(*PresignDownloadReply)(nil),          // 18: PresignDownloadReply
+	(*StartBatchDownloadRequest)(nil),     // 19: StartBatchDownloadRequest
+	(*StartBatchDownloadReply)(nil),       // 20: StartBatchDownloadReply
+	(*GetBatchDownloadStatusRequest)(nil), // 21: GetBatchDownloadStatusRequest
+	(*GetBatchDownloadStatusReply)(nil),   // 22: GetBatchDownloadStatusReply
+	nil,                                   // 23: PresignUploadReply.HeadersEntry
 }
 var file_file_proto_depIdxs = []int32{
 	13, // 0: ListFolderContentsReply.folders:type_name -> FolderMetadataReply
 	12, // 1: ListFolderContentsReply.files:type_name -> FileMetadataReply
-	19, // 2: PresignUploadReply.headers:type_name -> PresignUploadReply.HeadersEntry
+	23, // 2: PresignUploadReply.headers:type_name -> PresignUploadReply.HeadersEntry
 	0,  // 3: File.Ping:input_type -> PingRequest
 	2,  // 4: File.CreateFolder:input_type -> CreateFolderRequest
 	4,  // 5: File.RenameFile:input_type -> RenameFileRequest
@@ -1283,18 +1510,22 @@ var file_file_proto_depIdxs = []int32{
 	14, // 10: File.PresignUpload:input_type -> PresignUploadRequest
 	16, // 11: File.ConfirmUpload:input_type -> ConfirmUploadRequest
 	17, // 12: File.PresignDownload:input_type -> PresignDownloadRequest
-	1,  // 13: File.Ping:output_type -> PingReply
-	3,  // 14: File.CreateFolder:output_type -> CreateFolderReply
-	5,  // 15: File.RenameFile:output_type -> RenameFileReply
-	7,  // 16: File.RenameFolder:output_type -> RenameFolderReply
-	9,  // 17: File.ListFolderContents:output_type -> ListFolderContentsReply
-	12, // 18: File.GetFile:output_type -> FileMetadataReply
-	13, // 19: File.GetFolder:output_type -> FolderMetadataReply
-	15, // 20: File.PresignUpload:output_type -> PresignUploadReply
-	12, // 21: File.ConfirmUpload:output_type -> FileMetadataReply
-	18, // 22: File.PresignDownload:output_type -> PresignDownloadReply
-	13, // [13:23] is the sub-list for method output_type
-	3,  // [3:13] is the sub-list for method input_type
+	19, // 13: File.StartBatchDownload:input_type -> StartBatchDownloadRequest
+	21, // 14: File.GetBatchDownloadStatus:input_type -> GetBatchDownloadStatusRequest
+	1,  // 15: File.Ping:output_type -> PingReply
+	3,  // 16: File.CreateFolder:output_type -> CreateFolderReply
+	5,  // 17: File.RenameFile:output_type -> RenameFileReply
+	7,  // 18: File.RenameFolder:output_type -> RenameFolderReply
+	9,  // 19: File.ListFolderContents:output_type -> ListFolderContentsReply
+	12, // 20: File.GetFile:output_type -> FileMetadataReply
+	13, // 21: File.GetFolder:output_type -> FolderMetadataReply
+	15, // 22: File.PresignUpload:output_type -> PresignUploadReply
+	12, // 23: File.ConfirmUpload:output_type -> FileMetadataReply
+	18, // 24: File.PresignDownload:output_type -> PresignDownloadReply
+	20, // 25: File.StartBatchDownload:output_type -> StartBatchDownloadReply
+	22, // 26: File.GetBatchDownloadStatus:output_type -> GetBatchDownloadStatusReply
+	15, // [15:27] is the sub-list for method output_type
+	3,  // [3:15] is the sub-list for method input_type
 	3,  // [3:3] is the sub-list for extension type_name
 	3,  // [3:3] is the sub-list for extension extendee
 	0,  // [0:3] is the sub-list for field type_name
@@ -1311,7 +1542,7 @@ func file_file_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_file_proto_rawDesc), len(file_file_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   20,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

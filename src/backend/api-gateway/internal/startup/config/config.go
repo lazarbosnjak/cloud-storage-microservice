@@ -1,6 +1,7 @@
 package config
 
 import (
+	configReader "common/config"
 	"log/slog"
 	"time"
 )
@@ -32,36 +33,41 @@ type Config struct {
 	BreakerFailureThreshold     uint
 	BreakerCooldown             time.Duration
 	BreakerIntervalCounter      time.Duration
+
+	CookieSecure bool
 }
 
 func NewConfig(logger *slog.Logger) *Config {
-	tlsConfigFiles := loadTLSConfigFiles()
+	conf := configReader.NewConfigHandler(*logger)
 
 	return &Config{
-		GrpcServerPort:              getString("GRPC_PORT"),
-		RestServerPort:              getString("REST_PORT"),
-		GracefulShutdownTimeout:     getDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
-		UserServiceGRPCAddr:         getString("USER_SERVICE_GRPC_ADDR"),
-		AuthServiceGRPCAddr:         getString("AUTH_SERVICE_GRPC_ADDR"),
-		JwtPublicKeyPath:            getString("JWT_PUBLIC_KEY_PATH"),
-		FileServiceGRPCAddr:         getString("FILE_SERVICE_GRPC_ADDR"),
-		NotificationServiceGRPCAddr: getString("NOTIFICATION_SERVICE_GRPC_ADDR"),
+		GrpcServerPort:              conf.ReadString("GRPC_PORT"),
+		RestServerPort:              conf.ReadString("REST_PORT"),
+		GracefulShutdownTimeout:     conf.ReadDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
+		UserServiceGRPCAddr:         conf.ReadString("USER_SERVICE_GRPC_ADDR"),
+		AuthServiceGRPCAddr:         conf.ReadString("AUTH_SERVICE_GRPC_ADDR"),
+		JwtPublicKeyPath:            conf.ReadString("JWT_PUBLIC_KEY_PATH"),
+		FileServiceGRPCAddr:         conf.ReadString("FILE_SERVICE_GRPC_ADDR"),
+		NotificationServiceGRPCAddr: conf.ReadString("NOTIFICATION_SERVICE_GRPC_ADDR"),
+		SharingServiceGRPCAddr:      conf.ReadString("SHARING_SERVICE_GRPC_ADDR"),
 
-		SiloProxyPort:        getString("SILO_PROXY_PORT"),
-		SiloInternalEndpoint: getString("SILO_INTERNAL_ENDPOINT"),
+		SiloProxyPort:        conf.ReadString("SILO_PROXY_PORT"),
+		SiloInternalEndpoint: conf.ReadString("SILO_INTERNAL_ENDPOINT"),
 
-		RateLimitRPS:        getUInt("RATE_LIMIT_RPS"),
-		RateLimitBucketSize: getUInt("RATE_LIMIT_BUCKET_SIZE"),
-		RateLimitIdleTTL:    getDuration("RATE_LIMIT_IDLE_TTL"),
+		RateLimitRPS:        uint(conf.ReadUint32("RATE_LIMIT_RPS")),
+		RateLimitBucketSize: uint(conf.ReadUint32("RATE_LIMIT_BUCKET_SIZE")),
+		RateLimitIdleTTL:    conf.ReadDuration("RATE_LIMIT_IDLE_TTL"),
 
-		TracingServiceName:  getString("TRACING_SERVICE_NAME"),
-		TracingOTLPEndpoint: getString("TRACING_OTLP_ENDPOINT"),
+		TracingServiceName:  conf.ReadString("TRACING_SERVICE_NAME"),
+		TracingOTLPEndpoint: conf.ReadString("TRACING_OTLP_ENDPOINT"),
 
-		TLSConfigFiles: tlsConfigFiles,
+		TLSConfigFiles: loadTLSConfigFiles(conf),
 
-		DefaultGlobalRequestTimeout: getDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
-		BreakerFailureThreshold:     getUInt("BREAKER_FAILURE_THRESHOLD"),
-		BreakerCooldown:             getDuration("BREAKER_COOLDOWN"),
-		BreakerIntervalCounter:      getDuration("BREAKER_INTERVAL_COUNTER"),
+		DefaultGlobalRequestTimeout: conf.ReadDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+		BreakerFailureThreshold:     uint(conf.ReadUint32("BREAKER_FAILURE_THRESHOLD")),
+		BreakerCooldown:             conf.ReadDuration("BREAKER_COOLDOWN"),
+		BreakerIntervalCounter:      conf.ReadDuration("BREAKER_INTERVAL_COUNTER"),
+
+		CookieSecure: conf.ReadBool("COOKIE_SECURE"),
 	}
 }

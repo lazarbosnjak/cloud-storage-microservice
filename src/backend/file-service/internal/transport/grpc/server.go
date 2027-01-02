@@ -32,6 +32,7 @@ type Server struct {
 	presignUploadHandler   *file.PresignHandler
 	confirmUploadHandler   *file.ConfirmHandler
 	presignDownloadHandler *file.DownloadHandler
+	batchDownloadHandler   *file.BatchDownloadHandler
 }
 
 func NewServer(
@@ -45,6 +46,7 @@ func NewServer(
 	presignUploadHandler *file.PresignHandler,
 	confirmUploadHandler *file.ConfirmHandler,
 	presignDownloadHandler *file.DownloadHandler,
+	batchDownloadHandler   *file.BatchDownloadHandler,
 ) *Server {
 	return &Server{
 		pingHandler:            pingHandler,
@@ -57,6 +59,7 @@ func NewServer(
 		presignUploadHandler:   presignUploadHandler,
 		confirmUploadHandler:   confirmUploadHandler,
 		presignDownloadHandler: presignDownloadHandler,
+		batchDownloadHandler:   batchDownloadHandler,
 	}
 }
 
@@ -425,5 +428,53 @@ func (s *Server) PresignDownload(
 	return &pb.PresignDownloadReply{
 		Url:       result.URL,
 		ExpiresAt: formatTime(result.ExpiresAt),
+	}, nil
+}
+
+func (s *Server) StartBatchDownload(
+	ctx context.Context,
+	req *pb.StartBatchDownloadRequest,
+) (*pb.StartBatchDownloadReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.batchDownloadHandler.Start(
+		ctx,
+		file.BatchDownloadCommand{
+			FileIDs:   req.GetFileIds(),
+			FolderIDs: req.GetFolderIds(),
+			OwnerID:   req.GetOwnerId(),
+		},
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.StartBatchDownloadReply{
+		JobId: result.JobID,
+	}, nil
+}
+
+func (s *Server) GetBatchDownloadStatus(
+	ctx context.Context,
+	req *pb.GetBatchDownloadStatusRequest,
+) (*pb.GetBatchDownloadStatusReply, error) {
+	if req == nil {
+		return nil, status.Error(codes.InvalidArgument, "request cannot be nil")
+	}
+
+	result, err := s.batchDownloadHandler.GetStatus(
+		ctx,
+		req.GetJobId(),
+		req.GetOwnerId(),
+	)
+	if err != nil {
+		return nil, mapError(err)
+	}
+
+	return &pb.GetBatchDownloadStatusReply{
+		Status: result.Status,
+		Url:    result.URL,
 	}, nil
 }

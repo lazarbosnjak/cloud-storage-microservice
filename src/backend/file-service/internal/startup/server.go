@@ -168,16 +168,17 @@ func (s *Server) run() error {
 		grantSigner,
 		s.config.SiloUploadURLTTL,
 		s.config.SiloGrantTTL,
-		s.config.SiloMaxUploadSize,
 	)
 	confirmUploadHandler := file.NewConfirmHandler(fileRepository, userClient, siloClient, grantSigner)
 	presignDownloadHandler := file.NewDownloadHandler(fileRepository, siloClient, s.config.SiloDownloadURLTTL)
+	batchDownloadHandler := file.NewBatchDownloadHandler(fileRepository, folderRepository, siloClient, s.config.SiloDownloadURLTTL)
 
 	objectSweeper := sweeper.NewSweeper(
 		fileRepository,
 		siloClient,
 		s.config.SweeperInterval,
 		s.config.SweeperEnabled,
+		s.config.SweeperOrphanMinAge,
 	)
 
 	pb.RegisterFileServer(
@@ -193,6 +194,7 @@ func (s *Server) run() error {
 			presignUploadHandler,
 			confirmUploadHandler,
 			presignDownloadHandler,
+			batchDownloadHandler,
 		),
 	)
 

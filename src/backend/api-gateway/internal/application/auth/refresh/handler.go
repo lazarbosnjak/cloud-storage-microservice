@@ -21,12 +21,14 @@ type Response struct {
 }
 
 type Handler struct {
-	client auth.Client
+	client       auth.Client
+	secureCookie bool
 }
 
-func NewHandler(client auth.Client) *Handler {
+func NewHandler(client auth.Client, secureCookie bool) *Handler {
 	return &Handler{
-		client: client,
+		client:       client,
+		secureCookie: secureCookie,
 	}
 }
 
@@ -45,8 +47,8 @@ func (h *Handler) Handle(ctx context.Context, request Request) (*Response, error
 		Name:     "refresh_token",
 		Value:    res.RefreshToken,
 		Path:     "/api/auth",
-		MaxAge:   int(time.Hour * 24 * 7),
-		Secure:   true,
+		MaxAge:   int((time.Hour * 24 * 7).Seconds()),
+		Secure:   h.secureCookie,
 		HttpOnly: true,
 		SameSite: http.SameSiteLaxMode, // TODO: research this
 	}

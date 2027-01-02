@@ -242,3 +242,39 @@ func (c *GRPCClient) PresignDownload(
 		ExpiresAt: reply.GetExpiresAt(),
 	}, nil
 }
+
+func (c *GRPCClient) StartBatchDownload(
+	ctx context.Context,
+	fileIDs []string,
+	folderIDs []string,
+	ownerID string,
+) (*appfile.BatchDownloadStartResult, error) {
+	reply, err := c.client.StartBatchDownload(ctx, &filePb.StartBatchDownloadRequest{
+		FileIds:   fileIDs,
+		FolderIds: folderIDs,
+		OwnerId:   ownerID,
+	})
+	if err != nil {
+		c.logger.Error("start batch download failed", "error", err)
+		return nil, err
+	}
+	return &appfile.BatchDownloadStartResult{JobID: reply.GetJobId()}, nil
+}
+
+func (c *GRPCClient) GetBatchDownloadStatus(
+	ctx context.Context,
+	jobID, ownerID string,
+) (*appfile.BatchDownloadStatusResult, error) {
+	reply, err := c.client.GetBatchDownloadStatus(ctx, &filePb.GetBatchDownloadStatusRequest{
+		JobId:   jobID,
+		OwnerId: ownerID,
+	})
+	if err != nil {
+		c.logger.Error("get batch download status failed", "error", err)
+		return nil, err
+	}
+	return &appfile.BatchDownloadStatusResult{
+		Status: reply.GetStatus(),
+		URL:    reply.GetUrl(),
+	}, nil
+}

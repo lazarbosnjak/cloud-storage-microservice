@@ -4,6 +4,8 @@ import (
 	"log/slog"
 	"os"
 
+	"github.com/joho/godotenv"
+
 	"file-service/internal/startup"
 	"file-service/internal/startup/config"
 )
@@ -11,6 +13,10 @@ import (
 func main() {
 	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	slog.SetDefault(logger)
+
+	if err := godotenv.Load(); err != nil && !os.IsNotExist(err) {
+		logger.Error("failed to load .env file", "error", err)
+	}
 
 	cfg, err := config.NewConfig()
 	if err != nil {

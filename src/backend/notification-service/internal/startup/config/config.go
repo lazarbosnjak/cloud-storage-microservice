@@ -1,6 +1,10 @@
 package config
 
-import "time"
+import (
+	configReader "common/config"
+	"log/slog"
+	"time"
+)
 
 type Config struct {
 	GrpcPort                string
@@ -14,12 +18,13 @@ type Config struct {
 }
 
 func NewConfig() *Config {
+	conf := configReader.NewConfigHandler(*slog.Default())
 	return &Config{
-		GrpcPort:                getString("GRPC_PORT"),
-		GracefulShutdownTimeout: getDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
-		Cassandra:               newCassandraConfig(),
-		Tracing:                 newTracingConfig(),
+		GrpcPort:                conf.ReadString("GRPC_PORT"),
+		GracefulShutdownTimeout: conf.ReadDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
+		Cassandra:               newCassandraConfig(conf),
+		Tracing:                 newTracingConfig(conf),
 
-		TLSConfigFiles: loadTLSConfigFiles(),
+		TLSConfigFiles: loadTLSConfigFiles(conf),
 	}
 }

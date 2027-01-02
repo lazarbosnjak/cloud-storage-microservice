@@ -14,6 +14,8 @@ service File {
   rpc PresignUpload (PresignUploadRequest) returns (PresignUploadReply) {}
   rpc ConfirmUpload (ConfirmUploadRequest) returns (FileMetadataReply) {}
   rpc PresignDownload (PresignDownloadRequest) returns (PresignDownloadReply) {}
+  rpc StartBatchDownload (StartBatchDownloadRequest) returns (StartBatchDownloadReply) {}
+  rpc GetBatchDownloadStatus (GetBatchDownloadStatusRequest) returns (GetBatchDownloadStatusReply) {}
 }
 
 message PingRequest {}
@@ -122,4 +124,24 @@ message PresignDownloadRequest {
 message PresignDownloadReply {
   string url = 1;
   string expires_at = 2;
+}
+
+message StartBatchDownloadRequest {
+  repeated string file_ids = 1;
+  repeated string folder_ids = 2;
+  string owner_id = 3;
+}
+
+message StartBatchDownloadReply {
+  string job_id = 1;
+}
+
+message GetBatchDownloadStatusRequest {
+  string job_id = 1;
+  string owner_id = 2;
+}
+
+message GetBatchDownloadStatusReply {
+  string status = 1;
+  string url = 2;
 }

@@ -2,10 +2,9 @@ package config
 
 import (
 	"log/slog"
-	"os"
-	"strconv"
-	"strings"
 	"time"
+
+	configReader "common/config"
 )
 
 type Config struct {
@@ -47,113 +46,56 @@ type Config struct {
 	MinioAccessKey     string
 	MinioSecretKey     string
 	SiloUploadURLTTL   time.Duration
-	SiloMaxUploadSize  int64
 	SiloDownloadURLTTL time.Duration
 
-	SweeperEnabled  bool
-	SweeperInterval time.Duration
+	SweeperEnabled      bool
+	SweeperInterval     time.Duration
+	SweeperOrphanMinAge time.Duration
 }
 
 func NewConfig() (*Config, error) {
+	conf := configReader.NewConfigHandler(*slog.Default())
 
 	return &Config{
-		GRPCPort:                read("GRPC_PORT"),
-		GracefulShutdownTimeout: readDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
+		GRPCPort:                conf.ReadString("GRPC_PORT"),
+		GracefulShutdownTimeout: conf.ReadDuration("GRACEFUL_SHUTDOWN_TIMEOUT"),
 
-		MongoHost:              read("MONGO_HOST"),
-		MongoPort:              read("MONGO_PORT"),
-		MongoUsername:          read("MONGO_INITDB_ROOT_USERNAME"),
-		MongoPassword:          read("MONGO_INITDB_ROOT_PASSWORD"),
-		MongoDB:                read("MONGO_DB"),
-		MongoPingTimeout:       readDuration("MONGO_PING_TIMEOUT"),
-		MongoDisconnectTimeout: readDuration("MONGO_DISCONNECT_TIMEOUT"),
+		MongoHost:              conf.ReadString("MONGO_HOST"),
+		MongoPort:              conf.ReadString("MONGO_PORT"),
+		MongoUsername:          conf.ReadString("MONGO_INITDB_ROOT_USERNAME"),
+		MongoPassword:          conf.ReadString("MONGO_INITDB_ROOT_PASSWORD"),
+		MongoDB:                conf.ReadString("MONGO_DB"),
+		MongoPingTimeout:       conf.ReadDuration("MONGO_PING_TIMEOUT"),
+		MongoDisconnectTimeout: conf.ReadDuration("MONGO_DISCONNECT_TIMEOUT"),
 
-		UserServiceAddress: read("USER_SERVICE_ADDRESS"),
-		UserServiceTimeout: readDuration("USER_SERVICE_TIMEOUT"),
-		PingDelay:          readDuration("PING_DELAY"),
+		UserServiceAddress: conf.ReadString("USER_SERVICE_ADDRESS"),
+		UserServiceTimeout: conf.ReadDuration("USER_SERVICE_TIMEOUT"),
+		PingDelay:          conf.ReadDuration("PING_DELAY"),
 
-		TracingOTLPEndpoint: read("TRACING_OTLP_ENDPOINT"),
-		TracingServiceName:  read("TRACING_SERVICE_NAME"),
+		TracingOTLPEndpoint: conf.ReadString("TRACING_OTLP_ENDPOINT"),
+		TracingServiceName:  conf.ReadString("TRACING_SERVICE_NAME"),
 
-		TLSConfigFiles: loadTLSConfigFiles(),
+		TLSConfigFiles: loadTLSConfigFiles(conf),
 
-		DefaultGlobalRequestTimeout: readDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
-		BreakerFailureThreshold:     uint(readInteger("BREAKER_FAILURE_THRESHOLD")),
-		BreakerCooldown:             readDuration("BREAKER_COOLDOWN"),
-		BreakerIntervalCounter:      readDuration("BREAKER_INTERVAL_COUNTER"),
+		DefaultGlobalRequestTimeout: conf.ReadDuration("DEFAULT_GLOBAL_REQUEST_TIMEOUT"),
+		BreakerFailureThreshold:     uint(conf.ReadInteger("BREAKER_FAILURE_THRESHOLD")),
+		BreakerCooldown:             conf.ReadDuration("BREAKER_COOLDOWN"),
+		BreakerIntervalCounter:      conf.ReadDuration("BREAKER_INTERVAL_COUNTER"),
 
-		SiloEndpoint:       read("SILO_HOST") + ":" + read("SILO_PORT"),
-		SiloPublicEndpoint: read("SILO_PUBLIC_ENDPOINT"),
-		SiloRegion:         read("SILO_REGION"),
-		SiloGrantSecret:    read("SILO_GRANT_SECRET"),
-		SiloGrantTTL:       readDuration("SILO_GRANT_TTL"),
-		SiloAccessKey:      read("SILO_ACCESS_KEY"),
-		SiloSecretKey:      read("SILO_SECRET_KEY"),
-		SiloBucket:         read("SILO_BUCKET"),
-		SiloPingTimeout:    readDuration("SILO_PING_TIMEOUT"),
-		SiloUploadURLTTL:   readDuration("SILO_UPLOAD_URL_TTL"),
-		SiloMaxUploadSize:  readInt64("SILO_MAX_UPLOAD_SIZE"),
-		SiloDownloadURLTTL: readDuration("SILO_DOWNLOAD_URL_TTL"),
+		SiloEndpoint:       conf.ReadString("SILO_HOST") + ":" + conf.ReadString("SILO_PORT"),
+		SiloPublicEndpoint: conf.ReadString("SILO_PUBLIC_ENDPOINT"),
+		SiloRegion:         conf.ReadString("SILO_REGION"),
+		SiloGrantSecret:    conf.ReadString("SILO_GRANT_SECRET"),
+		SiloGrantTTL:       conf.ReadDuration("SILO_GRANT_TTL"),
+		SiloAccessKey:      conf.ReadString("SILO_ACCESS_KEY"),
+		SiloSecretKey:      conf.ReadString("SILO_SECRET_KEY"),
+		SiloBucket:         conf.ReadString("SILO_BUCKET"),
+		SiloPingTimeout:    conf.ReadDuration("SILO_PING_TIMEOUT"),
+		SiloUploadURLTTL:   conf.ReadDuration("SILO_UPLOAD_URL_TTL"),
+		SiloDownloadURLTTL: conf.ReadDuration("SILO_DOWNLOAD_URL_TTL"),
 
-		SweeperEnabled:  readBool("SWEEPER_ENABLED"),
-		SweeperInterval: readDuration("SWEEPER_INTERVAL"),
+		SweeperEnabled:      conf.ReadBool("SWEEPER_ENABLED"),
+		SweeperInterval:     conf.ReadDuration("SWEEPER_INTERVAL"),
+		SweeperOrphanMinAge: conf.ReadDuration("SWEEPER_ORPHAN_MIN_AGE"),
 	}, nil
-}
-
-// reads key
-func read(key string) string {
-	value, ok := os.LookupEnv(key)
-	if !ok || value == "" {
-		slog.Error("env variable %s not found", "key", key)
-		os.Exit(1)
-		return ""
-	}
-
-	return value
-}
-
-// reads key and converts to duration
-func readDuration(key string) time.Duration {
-	value := read(key)
-
-	duration, err := time.ParseDuration(value)
-	if err != nil {
-		slog.Error("parsing duration", "error", err)
-		return 0
-	}
-
-	return duration
-}
-
-// reads key and converts to integer
-func readInteger(key string) int {
-	value := read(key)
-
-	number, err := strconv.Atoi(value)
-	if err != nil {
-		slog.Error("convert string to int", "error", err)
-		return 0
-	}
-
-	return number
-}
-
-// reads key and converts to int64
-func readInt64(key string) int64 {
-	value := read(key)
-
-	number, err := strconv.ParseInt(value, 10, 64)
-	if err != nil {
-		slog.Error("parsing int64", "key", key, "error", err)
-		return 0
-	}
-
-	return number
-}
-
-// reads key and converts to bool
-func readBool(key string) bool {
-	value := strings.ToLower(read(key))
-
-	return value == "true" || value == "1"
 }

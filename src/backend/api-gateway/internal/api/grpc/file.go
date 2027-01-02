@@ -308,3 +308,59 @@ func (s *Server) PresignDownload(
 		ExpiresAt: result.ExpiresAt,
 	}, nil
 }
+
+func (s *Server) StartBatchDownload(
+	ctx context.Context,
+	req *pb.GatewayStartBatchDownloadRequest,
+) (*pb.GatewayStartBatchDownloadReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req == nil || (len(req.GetFileIds()) == 0 && len(req.GetFolderIds()) == 0) {
+		return nil, status.Error(codes.InvalidArgument, "file ids or folder ids are required")
+	}
+
+	result, err := s.Handlers.FileHandler.StartBatchDownload(
+		ctx,
+		req.GetFileIds(),
+		req.GetFolderIds(),
+		ownerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayStartBatchDownloadReply{
+		JobId: result.JobID,
+	}, nil
+}
+
+func (s *Server) GetBatchDownloadStatus(
+	ctx context.Context,
+	req *pb.GatewayGetBatchDownloadStatusRequest,
+) (*pb.GatewayGetBatchDownloadStatusReply, error) {
+	ownerID, err := ownerIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	if req == nil || req.GetJobId() == "" {
+		return nil, status.Error(codes.InvalidArgument, "job id is required")
+	}
+
+	result, err := s.Handlers.FileHandler.GetBatchDownloadStatus(
+		ctx,
+		req.GetJobId(),
+		ownerID,
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &pb.GatewayGetBatchDownloadStatusReply{
+		Status: result.Status,
+		Url:    result.URL,
+	}, nil
+}
