@@ -36,6 +36,9 @@ export class FileBrowser implements OnInit {
   readonly successMessage = signal('');
   readonly selectedFileIds = signal<Set<string>>(new Set());
   readonly selectedFolderIds = signal<Set<string>>(new Set());
+  readonly previewContent = signal('');
+  readonly previewFileName = signal('');
+  readonly showPreview = signal(false);
 
   readonly storage = signal<StorageMetadata | null>(null);
   readonly storageError = signal('');
@@ -466,6 +469,54 @@ export class FileBrowser implements OnInit {
     } finally {
       this.loading.set(false);
     }
+  }
+
+  isTextFile(file: FileMetadata): boolean {
+    const contentType = (file.contentType || '').toLowerCase();
+    if (contentType.startsWith('text/')) return true;
+    const textTypes = [
+      'application/json',
+      'application/xml',
+      'application/javascript',
+      'application/x-sh',
+    ];
+    if (textTypes.includes(contentType)) return true;
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const textExts = [
+      'txt', 'md', 'json', 'xml', 'html', 'htm', 'css', 'scss',
+      'js', 'ts', 'jsx', 'tsx', 'py', 'go', 'java', 'c', 'cpp', 'h',
+      'cs', 'rb', 'php', 'sql', 'sh', 'bash', 'zsh', 'yaml', 'yml',
+      'toml', 'ini', 'cfg', 'conf', 'log', 'env', 'gitignore',
+    ];
+    return textExts.includes(ext);
+  }
+
+  async previewFile(file: FileMetadata): Promise<void> {
+    if (!this.checkSession()) return;
+
+    this.errorMessage.set('');
+    this.successMessage.set('');
+
+    try {
+      const urlResponse = await firstValueFrom(
+        this.fileService.getDownloadUrl(file.id),
+      );
+      const blob = await firstValueFrom(
+        this.fileService.getDownloadBlobFromUrl(urlResponse.url),
+      );
+      const text = await blob.text();
+      this.previewContent.set(text);
+      this.previewFileName.set(file.name);
+      this.showPreview.set(true);
+    } catch (error) {
+      this.showError(error);
+    }
+  }
+
+  closePreview(): void {
+    this.showPreview.set(false);
+    this.previewContent.set('');
+    this.previewFileName.set('');
   }
 
   async loadStorage(): Promise<void> {
