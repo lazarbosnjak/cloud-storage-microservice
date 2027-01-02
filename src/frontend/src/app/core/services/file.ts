@@ -173,10 +173,10 @@ export class FileService {
     );
   }
 
-  startBatchDownload(fileIds: string[]): Observable<{ job_id?: string; jobId?: string }> {
+  startBatchDownload(fileIds: string[], folderIds: string[]): Observable<{ job_id?: string; jobId?: string }> {
     return this.http.post<{ job_id?: string; jobId?: string }>(
       '/api/files/batch-download',
-      { file_ids: fileIds },
+      { file_ids: fileIds, folder_ids: folderIds },
       {
         headers: this.getHeaders(),
       },

@@ -35,6 +35,7 @@ export class FileBrowser implements OnInit {
   readonly errorMessage = signal('');
   readonly successMessage = signal('');
   readonly selectedFileIds = signal<Set<string>>(new Set());
+  readonly selectedFolderIds = signal<Set<string>>(new Set());
 
   readonly storage = signal<StorageMetadata | null>(null);
   readonly storageError = signal('');
@@ -108,6 +109,7 @@ export class FileBrowser implements OnInit {
       this.folders.set(response.folders ?? []);
       this.path.set(path);
       this.selectedFileIds.set(new Set());
+      this.selectedFolderIds.set(new Set());
     } catch (error) {
       this.showError(error);
     } finally {
@@ -357,10 +359,19 @@ export class FileBrowser implements OnInit {
     }
   }
 
-  readonly allFilesSelected = computed(() => {
+  readonly allSelected = computed(() => {
     const files = this.files();
-    const selected = this.selectedFileIds();
-    return files.length > 0 && files.every((f) => selected.has(f.id));
+    const folders = this.folders();
+    const selectedFiles = this.selectedFileIds();
+    const selectedFolders = this.selectedFolderIds();
+    const allFilesSelected = files.length > 0 && files.every((f) => selectedFiles.has(f.id));
+    const allFoldersSelected = folders.length > 0 && folders.every((f) => selectedFolders.has(f.id));
+    const hasFiles = files.length > 0;
+    const hasFolders = folders.length > 0;
+    if (!hasFiles && !hasFolders) return false;
+    if (hasFiles && !allFilesSelected) return false;
+    if (hasFolders && !allFoldersSelected) return false;
+    return true;
   });
 
   toggleFileSelection(fileId: string): void {
@@ -375,11 +386,25 @@ export class FileBrowser implements OnInit {
     });
   }
 
+  toggleFolderSelection(folderId: string): void {
+    this.selectedFolderIds.update((set) => {
+      const next = new Set(set);
+      if (next.has(folderId)) {
+        next.delete(folderId);
+      } else {
+        next.add(folderId);
+      }
+      return next;
+    });
+  }
+
   toggleSelectAll(): void {
-    if (this.allFilesSelected()) {
+    if (this.allSelected()) {
       this.selectedFileIds.set(new Set());
+      this.selectedFolderIds.set(new Set());
     } else {
       this.selectedFileIds.set(new Set(this.files().map((f) => f.id)));
+      this.selectedFolderIds.set(new Set(this.folders().map((f) => f.id)));
     }
   }
 
@@ -389,7 +414,8 @@ export class FileBrowser implements OnInit {
     }
 
     const fileIds = Array.from(this.selectedFileIds());
-    if (fileIds.length === 0) {
+    const folderIds = Array.from(this.selectedFolderIds());
+    if (fileIds.length === 0 && folderIds.length === 0) {
       return;
     }
 
@@ -399,7 +425,7 @@ export class FileBrowser implements OnInit {
 
     try {
       const startResponse = await firstValueFrom(
-        this.fileService.startBatchDownload(fileIds),
+        this.fileService.startBatchDownload(fileIds, folderIds),
       );
       const jobId = startResponse.job_id ?? startResponse.jobId;
       if (!jobId) {
@@ -433,7 +459,8 @@ export class FileBrowser implements OnInit {
       URL.revokeObjectURL(objectUrl);
 
       this.selectedFileIds.set(new Set());
-      this.successMessage.set(`Downloaded ${fileIds.length} file(s) as ZIP.`);
+      this.selectedFolderIds.set(new Set());
+      this.successMessage.set(`Downloaded ${fileIds.length + folderIds.length} item(s) as ZIP.`);
     } catch (error) {
       this.showError(error);
     } finally {

@@ -42,9 +42,9 @@
         <button
           type="button"
           (click)="downloadSelected()"
-          [disabled]="loading() || selectedFileIds().size === 0"
+          [disabled]="loading() || (selectedFileIds().size === 0 && selectedFolderIds().size === 0)"
           class="bg-green-600 text-white px-4 py-2 rounded disabled:opacity-50">
-          Download Selected ({{ selectedFileIds().size }})
+          Download Selected ({{ selectedFileIds().size + selectedFolderIds().size }})
         </button>
 
         <button
@@ -173,7 +173,7 @@
             <th class="p-3 w-10">
               <input
                 type="checkbox"
-                [checked]="allFilesSelected()"
+                [checked]="allSelected()"
                 (change)="toggleSelectAll()"
                 class="cursor-pointer"
               />
@@ -197,7 +197,14 @@
 
             <tr class="border-b hover:bg-gray-100">
 
-              <td class="p-3"></td>
+              <td class="p-3">
+                <input
+                  type="checkbox"
+                  [checked]="selectedFolderIds().has(folder.id)"
+                  (change)="toggleFolderSelection(folder.id)"
+                  class="cursor-pointer"
+                />
+              </td>
 
               <td class="p-3">
 
