@@ -39,6 +39,8 @@ export class FileBrowser implements OnInit {
   readonly previewContent = signal('');
   readonly previewFileName = signal('');
   readonly showPreview = signal(false);
+  readonly previewType = signal<'text' | 'image'>('text');
+  readonly previewImageUrl = signal('');
 
   readonly storage = signal<StorageMetadata | null>(null);
   readonly storageError = signal('');
@@ -471,6 +473,14 @@ export class FileBrowser implements OnInit {
     }
   }
 
+  isImageFile(file: FileMetadata): boolean {
+    const contentType = (file.contentType || '').toLowerCase();
+    if (contentType.startsWith('image/')) return true;
+    const ext = file.name.split('.').pop()?.toLowerCase() || '';
+    const imageExts = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'ico'];
+    return imageExts.includes(ext);
+  }
+
   isTextFile(file: FileMetadata): boolean {
     const contentType = (file.contentType || '').toLowerCase();
     if (contentType.startsWith('text/')) return true;
@@ -504,9 +514,19 @@ export class FileBrowser implements OnInit {
       const blob = await firstValueFrom(
         this.fileService.getDownloadBlobFromUrl(urlResponse.url),
       );
-      const text = await blob.text();
-      this.previewContent.set(text);
+
       this.previewFileName.set(file.name);
+
+      if (this.isImageFile(file)) {
+        const objectUrl = URL.createObjectURL(blob);
+        this.previewImageUrl.set(objectUrl);
+        this.previewType.set('image');
+      } else {
+        const text = await blob.text();
+        this.previewContent.set(text);
+        this.previewType.set('text');
+      }
+
       this.showPreview.set(true);
     } catch (error) {
       this.showError(error);
@@ -514,9 +534,15 @@ export class FileBrowser implements OnInit {
   }
 
   closePreview(): void {
+    const imageUrl = this.previewImageUrl();
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl);
+    }
     this.showPreview.set(false);
     this.previewContent.set('');
     this.previewFileName.set('');
+    this.previewImageUrl.set('');
+    this.previewType.set('text');
   }
 
   async loadStorage(): Promise<void> {

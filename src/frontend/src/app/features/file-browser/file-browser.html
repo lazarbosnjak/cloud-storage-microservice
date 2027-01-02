@@ -305,7 +305,7 @@
 
                 <div class="flex flex-wrap gap-2">
 
-                  @if (isTextFile(file)) {
+                  @if (isTextFile(file) || isImageFile(file)) {
                     <button
                       type="button"
                       (click)="previewFile(file)"
@@ -374,7 +374,11 @@
         </button>
       </div>
       <div class="p-4 overflow-auto flex-1">
-        <pre class="text-sm font-mono whitespace-pre-wrap break-words">{{ previewContent() }}</pre>
+        @if (previewType() === 'image') {
+          <img [src]="previewImageUrl()" [alt]="previewFileName()" class="max-w-full max-h-[60vh] mx-auto" />
+        } @else {
+          <pre class="text-sm font-mono whitespace-pre-wrap break-words">{{ previewContent() }}</pre>
+        }
       </div>
     </div>
   </div>
